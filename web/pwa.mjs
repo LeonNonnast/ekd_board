@@ -15,7 +15,7 @@ export function publicOffline() {
             !Object.keys(item.modules).some(
               (id) =>
                 /node_modules\/(echarts|zrender)\//.test(id) ||
-                id.includes("/src/history/") ||
+                id.endsWith("/src/history/HistoryChart.vue") ||
                 id.endsWith("/src/views/History.vue"),
             )
           );

@@ -1,6 +1,65 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    money: {
+      title: "Geld",
+      prices: "Strompreise",
+      invite:
+        "Möchten Sie sehen, was Ihre Anlage in Euro bedeutet? Dafür brauchen wir zwei Zahlen von Ihrer Stromrechnung.",
+      enter: "Strompreise eintragen",
+      importQuestion: "Was zahlen Sie für Strom aus dem Netz?",
+      exportQuestion: "Was bekommen Sie fürs Einspeisen?",
+      importHelp: "Steht auf Ihrer Stromrechnung als Arbeitspreis.",
+      exportHelp: "Steht in der Abrechnung Ihres Netzbetreibers.",
+      unit: "Cent pro kWh",
+      unknown: "Weiß ich nicht",
+      recognized: "{price} ct/kWh",
+      valid: "Gültig seit",
+      periods: "Gültig seit und weitere Zeiträume",
+      add: "Preis hat sich geändert? Weiteren Zeitraum hinzufügen",
+      end: "Gültig bis (ausschließlich)",
+      remove: "Zeitraum entfernen",
+      save: "Speichern",
+      cancel: "Abbrechen",
+      invalid:
+        "Bitte geben Sie einen Preis wie 35,5 oder 0,35 und ein gültiges Datum ein.",
+      overlap:
+        "Die Zeiträume überschneiden sich. Bitte ändern Sie die Datumsgrenzen.",
+      saved: "Gespeichert. Die Berechnung verwendet jetzt Ihre Strompreise.",
+      note: "Schätzung auf Basis Ihrer Preisangaben, ohne Grundgebühr.",
+      imported: "Kosten für Netzstrom",
+      exported: "Einspeisevergütung",
+      minimum: "mindestens {amount}",
+      missing: "Für diesen Betrag fehlen Messwerte oder gültige Preise.",
+      calculation: "Menge × Preis = Betrag",
+      month: "Dieser Monat",
+      months: "Monatsbeträge",
+      explain: "Euro-Werte verstehen",
+      blocked:
+        "Eine Ersparnis und die Aussage, ob sich die Anlage gelohnt hat, lassen sich aus den verfügbaren Messwerten nicht verlässlich berechnen.",
+      gaps: "Nicht eingerechnete Zeitabschnitte",
+      missing_price: "Kein gültiger Preis",
+      price_boundary: "Preiswechsel innerhalb eines Messabschnitts",
+      stored:
+        "Ihre Einstellungen speichern wir im Konto. Messwerte bewahren wir nur mit Ihrer Einwilligung auf; Ihr Schlüssel bleibt beim Anschauen vorübergehend im Serverspeicher.",
+      understood: "Verstanden",
+      name: "Anlagenname",
+      rename: "Umbenennen",
+      more: "Mehr",
+      appearance: "Darstellung",
+      renameSaved: "Anlagenname gespeichert.",
+      storage: "Gespeicherte Einstellungen",
+      noContinuity:
+        "Für gespeicherte Einstellungen melden Sie sich mit Ihrem bisherigen Schlüssel an.",
+      until: "Offenes Ende",
+      period: "Zeitraum",
+      unavailable: "Kein Betrag verfügbar",
+      pricePlaceholder: "z. B. 35,5",
+      dateHelp:
+        "Ein neuer Zeitraum beginnt am gewählten Datum um 00:00 Uhr in Deutschland.",
+      signOut: "Abmelden",
+      back: "Zurück zur Karte",
+    },
     past: {
       period: "Zeitraum",
       day: "Tag",
@@ -208,7 +267,7 @@ export const messages = {
       partial: "Für zwei Stunden fehlen Messwerte.",
       support: "Hilfe",
       storage:
-        "Konto, Einstellungen und Sitzungen liegen auf unseren Servern. Messwerte bewahren wir nur mit Ihrer Einwilligung auf.",
+        "Konto, Einstellungen (Anlagennamen, zeitgültige Strompreise, Sprache, Darstellung, Startseiten-Layout und ausgeblendete Hinweise) und Sitzungen liegen auf unseren Servern. Messwerte bewahren wir nur mit Ihrer Einwilligung auf.",
     },
     connect: "Anlage verbinden",
     example: "Erst mal ein Beispiel ansehen",
@@ -220,7 +279,7 @@ export const messages = {
     faqControlText: "Nein. Der Zugriff liest ausschließlich Daten.",
     faqStorage: "Was wird gespeichert?",
     faqStorageText:
-      "Konto, Einstellungen und Sitzungen liegen auf unseren Servern. Messwerte bewahren wir nur mit Ihrer Einwilligung auf.",
+      "Konto, Einstellungen (Anlagennamen, zeitgültige Strompreise, Sprache, Darstellung, Startseiten-Layout und ausgeblendete Hinweise) und Sitzungen liegen auf unseren Servern. Messwerte bewahren wir nur mit Ihrer Einwilligung auf.",
     auth: {
       support: "Details für den Support",
       supportCode: "Kennung",
@@ -265,7 +324,7 @@ export const messages = {
       trustKey:
         "Beim Anschauen bleibt Ihr Schlüssel nur vorübergehend verschlüsselt im Serverspeicher.",
       trustData:
-        "Konto, Einstellungen und Sitzungen speichern wir auf unseren Servern. Messwerte nur mit Ihrer Einwilligung.",
+        "Konto, Einstellungen (Anlagennamen, zeitgültige Strompreise, Sprache, Darstellung, Startseiten-Layout und ausgeblendete Hinweise) und Sitzungen speichern wir auf unseren Servern. Messwerte nur mit Ihrer Einwilligung.",
       phishing: "Wir fragen nie per E-Mail oder Telefon nach Ihrem Schlüssel.",
       welcome:
         "Bitte melden Sie sich erneut an. Ihr Schlüssel wird nur vorübergehend im Serverspeicher gehalten.",
@@ -348,7 +407,7 @@ export const messages = {
     livePrivacy:
       "Beim Aufruf dieser Seite verarbeitet der Server technische Verbindungsdaten. Es werden keine Anlagendaten bei EKD abgerufen.",
     syncPrivacy:
-      "Bei einer Anmeldung werden Konto, Einstellungen und Sitzungen auf unseren Servern gespeichert. Messdaten und Schlüssel werden nur mit gesonderter Einwilligung dauerhaft aufbewahrt.",
+      "Bei einer Anmeldung werden Konto, Einstellungen (Anlagennamen, zeitgültige Strompreise, Sprache, Darstellung, Startseiten-Layout und ausgeblendete Hinweise) und Sitzungen auf unseren Servern gespeichert. Messdaten und Schlüssel werden nur mit gesonderter Einwilligung dauerhaft aufbewahrt.",
     privacyDetails: "Details zur Datenverarbeitung",
     independent: "Unabhängiges Angebot, nicht von EKD.",
     back: "Zur Startseite",
@@ -379,7 +438,7 @@ export const messages = {
       },
       {
         title: "Anmeldung, Konto und Einstellungen",
-        text: "Wenn Sie sich mit Ihrem EKD-Schlüssel anmelden, verarbeitet unser Server den Schlüssel und fragt Ihre berechtigten Anlagen bei EKD ab. Konto, Anlagenzuordnung, Einstellungen und Sitzungen werden auf unseren Servern gespeichert. Grundlage ist Art. 6 Abs. 1 lit. b DSGVO zur Bereitstellung der angeforderten Analyse. Der Schlüssel wird verschlüsselt im Serverspeicher gehalten, längstens für die Sitzung; ein Serverneustart beendet diese Verfügbarkeit. Im Modus Nur anschauen werden Schlüssel und Messdaten nicht dauerhaft gespeichert. EKD erhält den Schlüssel zur Authentifizierung und die zum Abruf erforderlichen Anlagen- und Zeitangaben.",
+        text: "Wenn Sie sich mit Ihrem EKD-Schlüssel anmelden, verarbeitet unser Server den Schlüssel und fragt Ihre berechtigten Anlagen bei EKD ab. Konto, Anlagenzuordnung, Einstellungen (Anlagennamen, zeitgültige Strompreise, Sprache, Darstellung, Startseiten-Layout und ausgeblendete Hinweise) und Sitzungen werden auf unseren Servern gespeichert. Grundlage ist Art. 6 Abs. 1 lit. b DSGVO zur Bereitstellung der angeforderten Analyse. Der Schlüssel wird verschlüsselt im Serverspeicher gehalten, längstens für die Sitzung; ein Serverneustart beendet diese Verfügbarkeit. Im Modus Nur anschauen werden Schlüssel und Messdaten nicht dauerhaft gespeichert. EKD erhält den Schlüssel zur Authentifizierung und die zum Abruf erforderlichen Anlagen- und Zeitangaben.",
       },
       {
         title: "Technisch notwendiges Sitzungs-Cookie",
@@ -401,6 +460,63 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    money: {
+      title: "Money",
+      prices: "Electricity prices",
+      invite:
+        "Would you like to see what your system means in euros? We need two numbers from your electricity bills.",
+      enter: "Enter electricity prices",
+      importQuestion: "What do you pay for electricity from the grid?",
+      exportQuestion:
+        "What do you receive for feeding electricity into the grid?",
+      importHelp: "Find the unit rate on your electricity bill.",
+      exportHelp: "Find this on your grid operator’s statement.",
+      unit: "Cents per kWh",
+      unknown: "I don’t know",
+      recognized: "{price} ct/kWh",
+      valid: "Valid from",
+      periods: "Valid from and other periods",
+      add: "Has your price changed? Add another period",
+      end: "Valid until (exclusive)",
+      remove: "Remove period",
+      save: "Save",
+      cancel: "Cancel",
+      invalid: "Enter a price such as 35.5 or 0.35 and a valid date.",
+      overlap: "These periods overlap. Please change the date boundaries.",
+      saved: "Saved. Calculations now use your electricity prices.",
+      note: "Estimate based on your prices, excluding standing charges.",
+      imported: "Grid electricity cost",
+      exported: "Feed-in payment",
+      minimum: "at least {amount}",
+      missing: "Readings or applicable prices are missing for this amount.",
+      calculation: "Amount × price = total",
+      month: "This month",
+      months: "Monthly amounts",
+      explain: "Understanding euro amounts",
+      blocked:
+        "The available readings cannot reliably show savings or whether your system has paid for itself.",
+      gaps: "Excluded intervals",
+      missing_price: "No applicable price",
+      price_boundary: "Price change within a measurement interval",
+      stored:
+        "We store your settings in your account. We retain readings only with your consent; while viewing, your key remains temporarily in server memory.",
+      understood: "Understood",
+      name: "System name",
+      rename: "Rename",
+      more: "More",
+      appearance: "Appearance",
+      renameSaved: "System name saved.",
+      storage: "Stored settings",
+      noContinuity:
+        "To access stored settings, sign in with your previous key.",
+      until: "Open-ended",
+      period: "Period",
+      unavailable: "No amount available",
+      pricePlaceholder: "e.g. 35.5",
+      dateHelp: "A new period starts at 00:00 in Germany on the selected date.",
+      signOut: "Sign out",
+      back: "Back to the card",
+    },
     past: {
       period: "Period",
       day: "Day",
@@ -771,7 +887,7 @@ export const messages = {
       },
       {
         title: "Sign-in, account and settings",
-        text: "If you sign in with your EKD key, our server processes the key and requests your authorised installations from EKD. Your account, installation assignments, settings and sessions are stored on our servers. The legal basis is Article 6(1)(b) GDPR to provide the requested analysis. The key is held encrypted in server memory for at most the session duration; restarting the server ends its availability. In viewing mode, keys and measurements are not stored persistently. EKD receives the key for authentication and the installation and time parameters needed for retrieval.",
+        text: "If you sign in with your EKD key, our server processes the key and requests your authorised installations from EKD. Your account, installation assignments, settings (system names, time-valid electricity prices, language, appearance, home layout and dismissed hints) and sessions are stored on our servers. The legal basis is Article 6(1)(b) GDPR to provide the requested analysis. The key is held encrypted in server memory for at most the session duration; restarting the server ends its availability. In viewing mode, keys and measurements are not stored persistently. EKD receives the key for authentication and the installation and time parameters needed for retrieval.",
       },
       {
         title: "Necessary session cookie",

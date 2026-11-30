@@ -29,12 +29,13 @@ type Sentence struct {
 	Values map[string]any `json:"values"`
 }
 type Result struct {
-	OmittedIntervals  []kpi.OmittedInterval `json:"omittedIntervals"`
-	ID                string                `json:"id"`
-	DefinitionVersion string                `json:"definitionVersion"`
-	DefinitionHash    string                `json:"definitionHash"`
-	Result            Measurement           `json:"result"`
-	Assumptions       []string              `json:"assumptions"`
+	OmittedIntervals     []kpi.OmittedInterval `json:"omittedIntervals"`
+	ID                   string                `json:"id"`
+	DefinitionVersion    string                `json:"definitionVersion"`
+	ConfigurationVersion string                `json:"configurationVersion,omitempty"`
+	DefinitionHash       string                `json:"definitionHash"`
+	Result               Measurement           `json:"result"`
+	Assumptions          []string              `json:"assumptions"`
 }
 type Measurement struct {
 	Value    any          `json:"value"`
@@ -43,9 +44,10 @@ type Measurement struct {
 	Coverage gen.Coverage `json:"coverage"`
 }
 type Response struct {
-	Window     gen.Window `json:"window"`
-	Results    []Result   `json:"results"`
-	Conclusion Sentence   `json:"conclusion"`
+	Money      *MoneyDetails `json:"money,omitempty"`
+	Window     gen.Window    `json:"window"`
+	Results    []Result      `json:"results"`
+	Conclusion Sentence      `json:"conclusion"`
 }
 
 type Snapshot struct {
@@ -147,7 +149,14 @@ func Evaluate(ctx context.Context, snap Snapshot, ids []string, data []provider.
 			return out, fmt.Errorf("unknown definition")
 		}
 		key := kpi.Key(info.ID, info.Version)
-		r, err := snap.Catalog.Evaluate(ctx, key, Bundle(data, snap.Catalog.Inputs(key), ec), ec)
+		evaluationContext := ec
+		if ec.Thresholds != nil {
+			thresholds := snap.Catalog.DefaultThresholds(key)
+			thresholds.BatteryEmptyPercent = ec.Thresholds.BatteryEmptyPercent
+			thresholds.BatteryFullPercent = ec.Thresholds.BatteryFullPercent
+			evaluationContext.Thresholds = &thresholds
+		}
+		r, err := snap.Catalog.Evaluate(ctx, key, Bundle(data, snap.Catalog.Inputs(key), evaluationContext), evaluationContext)
 		if err != nil {
 			return out, err
 		}
@@ -155,7 +164,7 @@ func Evaluate(ctx context.Context, snap Snapshot, ids []string, data []provider.
 			r.Value = nil
 			r.Status = "unavailable"
 		}
-		out.Results = append(out.Results, Result{ID: id, DefinitionVersion: strconv.Itoa(info.Version), DefinitionHash: info.Hash, Result: Measure(r, ec), Assumptions: r.Assumptions, OmittedIntervals: r.OmittedIntervals})
+		out.Results = append(out.Results, Result{ConfigurationVersion: r.ConfigurationVersion, ID: id, DefinitionVersion: strconv.Itoa(info.Version), DefinitionHash: info.Hash, Result: Measure(r, ec), Assumptions: r.Assumptions, OmittedIntervals: r.OmittedIntervals})
 	}
 	out.Conclusion = Conclusion(out.Results)
 	return out, nil

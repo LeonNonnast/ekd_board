@@ -6,6 +6,7 @@ import (
 	"github.com/LeonNonnast/ekd_board/internal/live"
 	"io"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/LeonNonnast/ekd_board/internal/api/gen"
@@ -19,7 +20,7 @@ func (s *Service) productRoutes(w http.ResponseWriter, r *http.Request) bool {
 		s.preferences(w, r)
 		return true
 	}
-	return s.kpiRoutes(w, r)
+	return s.settingRoutes(w, r) || s.kpiRoutes(w, r)
 }
 
 func daySeries(data provider.Data, channels []string, from, to time.Time) live.DayResponse {
@@ -50,7 +51,17 @@ func (s *Service) preferences(w http.ResponseWriter, r *http.Request) {
 		fail(w, 403, "continuity_required")
 		return
 	}
-	q := authsql.New(s.db)
+	tx, err := s.db.BeginTx(r.Context(), nil)
+	if err != nil {
+		respondError(w, err)
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+	q := authsql.New(tx)
+	if err = lockSettingSession(r, q, access, current); err != nil {
+		respondError(w, err)
+		return
+	}
 	if r.Method == "PUT" {
 		r.Body = http.MaxBytesReader(w, r.Body, 16384)
 		var value gen.Preferences
@@ -60,12 +71,62 @@ func (s *Service) preferences(w http.ResponseWriter, r *http.Request) {
 			fail(w, 400, "invalid_request")
 			return
 		}
+		if value.DismissedHints != nil {
+			if len(*value.DismissedHints) > 100 {
+				fail(w, 400, "invalid_request")
+				return
+			}
+			for _, hint := range *value.DismissedHints {
+				if len(hint) == 0 || len(hint) > 100 {
+					fail(w, 400, "invalid_request")
+					return
+				}
+			}
+		}
+		if value.OfferDeclinedUntil != nil && (value.OfferDeclinedUntil.Year() < 1 || value.OfferDeclinedUntil.Year() > 9999) {
+			fail(w, 400, "invalid_request")
+			return
+		}
+
 		for _, card := range value.HomeLayout {
 			if len(card.CardId) == 0 || len(card.CardId) > 100 {
 				fail(w, 400, "invalid_request")
 				return
 			}
 		}
+
+		// A stale tab must not resurrect one-time hints dismissed elsewhere.
+		if err = q.LockAccountSettings(r.Context(), access.AccountID.UUID); err != nil {
+			respondError(w, err)
+			return
+		}
+		existing, err := q.GetPreferences(r.Context(), access.AccountID.UUID)
+		if err != nil {
+			respondError(w, err)
+			return
+		}
+		var previous gen.Preferences
+		if json.Unmarshal(existing, &previous) != nil {
+			fail(w, 500, "internal_error")
+			return
+		}
+		hints := []string{}
+		for _, list := range []*[]string{previous.DismissedHints, value.DismissedHints} {
+			if list == nil {
+				continue
+			}
+			for _, hint := range *list {
+				if !slices.Contains(hints, hint) {
+					hints = append(hints, hint)
+				}
+			}
+		}
+		if len(hints) > 100 {
+			fail(w, 400, "invalid_request")
+			return
+		}
+		slices.Sort(hints)
+		value.DismissedHints = &hints
 		raw, err := json.Marshal(value)
 		if err != nil {
 			respondError(w, err)
@@ -85,6 +146,10 @@ func (s *Service) preferences(w http.ResponseWriter, r *http.Request) {
 	var value gen.Preferences
 	if json.Unmarshal(defaults, &value) != nil || json.Unmarshal(raw, &value) != nil {
 		fail(w, 500, "internal_error")
+		return
+	}
+	if err = tx.Commit(); err != nil {
+		respondError(w, err)
 		return
 	}
 	writeJSON(w, value)

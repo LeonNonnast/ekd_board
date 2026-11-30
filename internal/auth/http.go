@@ -144,9 +144,25 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 			case r.URL.Path == "/v1/me" && r.Method == "GET":
 				s.writeMe(w, session)
 			case r.URL.Path == "/v1/installations" && r.Method == "GET":
+				names := map[uuid.UUID]string{}
+				if session.Authorized && session.AccountID.Valid {
+					scope, e := parseScope(session.ScopeInstallations)
+					if e != nil {
+						respondError(w, e)
+						return false
+					}
+					rows, e := authsql.New(s.db).ScopedNames(ctx, authsql.ScopedNamesParams{AccountID: session.AccountID.UUID, Scope: scopeText(scope)})
+					if e != nil {
+						respondError(w, e)
+						return false
+					}
+					for _, row := range rows {
+						names[row.ID] = row.Name
+					}
+				}
 				items := make([]gen.Installation, 0, len(installations))
 				for id := range installations {
-					items = append(items, gen.Installation{Id: id, Name: "", Timezone: "Europe/Berlin", Channels: []gen.Channel{}})
+					items = append(items, gen.Installation{Id: id, Name: names[id], Timezone: "Europe/Berlin", Channels: []gen.Channel{}})
 				}
 				slices.SortFunc(items, func(a, b gen.Installation) int { return strings.Compare(a.Id.String(), b.Id.String()) })
 				writeJSON(w, items)

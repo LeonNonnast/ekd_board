@@ -61,3 +61,5 @@ P5-T3 lokal: eingebetteter Startkatalog und LIVE-Analytics über bestehende Auth
 
 
 P6-T1 lokal: `/app/verlauf` nutzt die vorhandene LIVE-KPI-/Series-API, ohne neuen Serverhandler, Migration oder Pflichtvariable. ECharts im separaten, vom PWA-Precache ausgeschlossenen History-Chunk. [ADR-025](adr/025-verlauf-native-intervalle.md), [TASK-018](tasks/018-verlauf.md).
+
+P6-T2: Migration 5 (Tariftabelle mit `btree_gist`-Exclusion-Constraint); bestehende Kontopräferenzen/Anlageneinstellungen an REST/UI angeschlossen. Neue Seiten Geld, Strompreise und Mehr; genaue Tarifbeträge aus vorhandenem KPI-Kern. Keine neue Pflichtvariable oder private LIVE-Persistenz. Lokale Nachweise: [TASK-019](tasks/019-tarife-geld-einstellungen.md).

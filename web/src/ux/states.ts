@@ -12,6 +12,7 @@ export const states = {
   provider_unavailable: { key: "auth.unavailable", action: "retry" },
   login_rate_limited: { key: "auth.loginLimit", action: "wait" },
   session_expired: { key: "auth.welcome", action: "login" },
+  tariff_overlap: { key: "money.overlap", action: "retry" },
   account_conflict: { key: "auth.conflict", action: "live" },
   continuity_required: { key: "auth.continuity", action: "live" },
   account_mismatch: { key: "auth.mismatch", action: "key" },

@@ -4,6 +4,9 @@ import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import Dashboard from "./Dashboard.vue";
+const Money = defineAsyncComponent(() => import("./Money.vue"));
+const Tariffs = defineAsyncComponent(() => import("./Tariffs.vue"));
+const More = defineAsyncComponent(() => import("./More.vue"));
 const History = defineAsyncComponent(() => import("./History.vue"));
 import SupportDetails from "../components/SupportDetails.vue";
 import { ApiError, getInstallations, getMe } from "../api/client";
@@ -59,9 +62,19 @@ function choose(id: string) {
 </script>
 <template>
   <component
-    :is="route.path === '/app/verlauf' ? History : Dashboard"
+    :is="
+      route.path === '/app/verlauf'
+        ? History
+        : route.path === '/app/geld'
+          ? Money
+          : route.path === '/app/strompreise'
+            ? Tariffs
+            : route.path === '/app/mehr'
+              ? More
+              : Dashboard
+    "
     v-if="route.path !== '/app/anlagen' && selected && !error"
-    :key="selected.id"
+    :key="selected.id + route.path"
     :installation="selected"
     :authorized="me.data.value?.account.access === 'authorized'"
     :multiple="(installations.data.value?.length ?? 0) > 1"

@@ -32,8 +32,10 @@ watch(current, (value) => {
   </div>
   <aside v-if="current" class="app-status" :aria-label="t('ui.statusLabel')">
     <span aria-hidden="true">ⓘ </span>{{ t(`ui.status.${current}`) }}
-    <span v-if="current === 'limited' && retryAt && Number.isFinite(minutes)">{{
-      t("ui.countdown", { minutes })
-    }}</span>
+    <time
+      v-if="current === 'limited' && retryAt && Number.isFinite(minutes)"
+      :datetime="retryAt"
+      >{{ t("ui.countdown", { minutes }) }}</time
+    >
   </aside>
 </template>

@@ -4,6 +4,13 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 30.11.2026 – P6-T2 Strompreise und Geld
+
+- Kontogebundene zeitgültige Strompreise, Ganzzahl-Speicherung und PostgreSQL-Sperre gegen Überschneidungen; Anschluss an die exakte KPI-Rechnung.
+- Geldseite mit Vergütung/Netzkosten, Preisaufschlüsselung, Monatsbalken und benannten Lücken; keine unbelegte Ersparnis. Jetzt-Karte mit Rücksprung nach dem Speichern.
+- Anlagen umbenennen, Sprache/Darstellung und Hinweise im Konto erhalten, auch nach Abmelden; DE/EN-Handbuch und Datenschutz ergänzt.
+- Migration 5 benötigt btree_gist; keine neue Pflichtvariable oder Go-/npm-Abhängigkeit.
+
 ## 30.11.2026 – P4-T4 Beispiel-Anlage und Hilfe
 
 - Öffentliche Jetzt-Demo mit Simulator-JSON, Tag mit Lücke/Nacht und gemeinsamem Dashboard; reproduzierbar per `make demo-data`.

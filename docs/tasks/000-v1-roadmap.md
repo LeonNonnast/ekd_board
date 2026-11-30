@@ -602,3 +602,5 @@ P5-T2-Implementierungsnachweis: [TASK-016](016-kpi-engine-registry.md), [ADR-023
 P5-T3-Implementierungsnachweis: [TASK-017](017-kpi-katalog-api.md), [ADR-024](../adr/024-kpi-katalog-live-api.md). Startkatalog und autorisierte LIVE-KPI-/Series-API, exakter Geldkern, Dashboard-Fazit aus API-Werten. Kein Sync-DB-Adapter oder Tarifformular; B06/B07 ohne belegte Voraussetzungen offen.
 
 P6-T1-Implementierungsnachweis: [TASK-018](018-verlauf.md), [ADR-025](../adr/025-verlauf-native-intervalle.md). Verlauf mit Zeitnavigation, nativen Diagrammen/Tabellen, Backend-Karten/Erklärungen und seriellen Vergleichen. ECharts bleibt außerhalb von Startimporten und öffentlichem Vorabladen. Keine neue Migration oder Pflichtvariable; Retention-Angebot bleibt P7 vorbehalten.
+
+P6-T2 lokal implementiert: [TASK-019](019-tarife-geld-einstellungen.md), [ADR-026](../adr/026-tarife-und-einstellungen.md). Strompreise/Geld/Monatskarte und erhaltene Kontoeinstellungen; Orchestrator-/SQL-/KPI-/Security-Review und G07 bleiben offen.

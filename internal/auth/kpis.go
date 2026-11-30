@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/LeonNonnast/ekd_board/internal/live"
+	"github.com/google/uuid"
 	"net/http"
 	"slices"
 	"sort"
@@ -191,6 +192,16 @@ func (s *Service) kpiRoutes(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	ec := analytics.Context(data, from, to)
+	installationID, _ := uuid.Parse(parts[2])
+	ec.Tariffs, err = s.tariffContext(r, installationID)
+	if err != nil {
+		respondError(w, err)
+		return true
+	}
+	if err = s.applySettingThresholds(r, installationID, &ec); err != nil {
+		respondError(w, err)
+		return true
+	}
 	// A request consisting only of disabled definitions performs no provider I/O.
 	if ec.DataAsOf.IsZero() {
 		ec.DataAsOf = now
@@ -203,6 +214,13 @@ func (s *Service) kpiRoutes(w http.ResponseWriter, r *http.Request) bool {
 	if parts[3] == "series" {
 		writeJSON(w, analytics.Series(snap, channels, data, out, ec))
 		return true
+	}
+	if requested["G01"] && requested["G02"] && containsDefinition(snap, "E03") && containsDefinition(snap, "E04") {
+		out.Money, err = analytics.MoneyBreakdown(r.Context(), snap, data, ec)
+		if err != nil {
+			respondError(w, err)
+			return true
+		}
 	}
 	writeJSON(w, out)
 	return true

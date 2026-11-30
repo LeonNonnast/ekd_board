@@ -49,6 +49,7 @@ func TestKPIAuthAndBudgetMigrationRoundTrip(t *testing.T) {
 	if err = Up(ctx, database); err != nil {
 		t.Fatal(err)
 	}
+	var exists bool
 	p, err := provider(database)
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +57,13 @@ func TestKPIAuthAndBudgetMigrationRoundTrip(t *testing.T) {
 	if _, err = p.Down(ctx); err != nil {
 		t.Fatal(err)
 	}
-	var exists bool
+	if err = database.QueryRowContext(ctx, "SELECT to_regclass('tariff') IS NOT NULL").Scan(&exists); err != nil || exists {
+		t.Fatal("tariff rollback", exists, err)
+	}
+	if _, err = p.Down(ctx); err != nil {
+		t.Fatal(err)
+	}
+
 	if err = database.QueryRowContext(ctx, "SELECT to_regclass('kpi_definition') IS NOT NULL").Scan(&exists); err != nil || exists {
 		t.Fatal("KPI rollback", exists, err)
 	}

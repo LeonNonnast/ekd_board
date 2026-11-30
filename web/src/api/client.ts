@@ -142,3 +142,36 @@ export function getHistoryKpis(
     { signal },
   );
 }
+
+export type Tariffs = components["schemas"]["Tariffs"];
+export type Settings = components["schemas"]["Settings"];
+const installationPath = (id: string, suffix: string) =>
+  `/v1/installations/${encodeURIComponent(id)}/${suffix}`;
+export const getTariffs = (id: string, signal?: AbortSignal) =>
+  request<Tariffs>(installationPath(id, "tariffs"), { signal });
+export const getSettings = (id: string, signal?: AbortSignal) =>
+  request<Settings>(installationPath(id, "settings"), { signal });
+export const saveTariffs = (id: string, value: Tariffs, signal?: AbortSignal) =>
+  request<Tariffs>(installationPath(id, "tariffs"), {
+    method: "PUT",
+    signal,
+    headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+    body: JSON.stringify(value),
+  });
+export const saveSettings = (
+  id: string,
+  value: Settings,
+  signal?: AbortSignal,
+) =>
+  request<Settings>(installationPath(id, "settings"), {
+    method: "PUT",
+    signal,
+    headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+    body: JSON.stringify(value),
+  });
+export const logout = () =>
+  fetch("/v1/auth/logout", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "X-CSRF-Protection": "1" },
+  });

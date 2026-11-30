@@ -1041,7 +1041,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Conflict:
-      description: account_conflict or account_mismatch. Isolated LIVE may remain available; never merge accounts.
+      description: account_conflict, account_mismatch or tariff_overlap. Isolated LIVE may remain available; never merge accounts.
       headers: *id004
       content:
         application/json:
@@ -1092,6 +1092,7 @@ components:
       - continuity_required
       - account_mismatch
       - invalid_request
+      - tariff_overlap
       - csrf_rejected
       - not_found
       - internal_error
@@ -1238,6 +1239,15 @@ components:
           type: boolean
           default: false
           description: Account-scoped dismissal of the one-time live explanation.
+        dismissedHints:
+          type: array
+          maxItems: 100
+          items:
+            type: string
+            maxLength: 100
+        offerDeclinedUntil:
+          type: string
+          format: date-time
         homeLayout:
           type: array
           items:
@@ -1727,6 +1737,9 @@ components:
           type: string
         definitionVersion:
           type: string
+        configurationVersion:
+          type: string
+          description: Configuration fingerprint for reproducible evaluations.
         definitionHash:
           type: string
         result:
@@ -1769,10 +1782,57 @@ components:
             type: number
             format: double
       required: [key, values]
+    MoneyRow:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum: [import, export]
+        rate:
+          type: string
+        energy:
+          $ref: '#/components/schemas/KpiResult'
+        amount:
+          $ref: '#/components/schemas/KpiResult'
+      required: [start, end, kind, rate, energy, amount]
+    MoneyMonth:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          format: date-time
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/KpiResult'
+      required: [start, results]
+    MoneyDetails:
+      type: object
+      additionalProperties: false
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoneyRow'
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoneyMonth'
+      required: [rows, months]
     Kpis:
       type: object
       additionalProperties: false
       properties:
+        money:
+          $ref: '#/components/schemas/MoneyDetails'
         window:
           $ref: '#/components/schemas/Window'
         results:
@@ -1788,7 +1848,8 @@ components:
       properties:
         name:
           type: string
-          minLength: 1
+          minLength: 0
+          description: Empty until a display name is chosen; PUT requires a nonblank name.
           maxLength: 200
         thresholds:
           type: array
@@ -1816,15 +1877,14 @@ components:
       required:
       - name
       - thresholds
-      description: Threshold IDs, defaults and accepted ranges are supplied by backend definitions; no frontend
-        formulas.
+      description: Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas.
     TariffRate:
       type: object
       additionalProperties: false
       properties:
         value:
           type: string
-          pattern: ^[0-9]+(\.[0-9]{1,6})?$
+          pattern: ^[0-9]+(\.[0-9]{1,2})?$
         unit:
           type: string
           enum:
@@ -1854,8 +1914,6 @@ components:
       required:
       - start
       - end
-      - importRate
-      - exportRate
       description: Half-open validity, null end means open-ended; overlapping tariffs rejected atomically.
     Tariffs:
       type: object

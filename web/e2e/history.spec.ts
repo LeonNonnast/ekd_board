@@ -1,7 +1,9 @@
+import { readingDate } from "./clock";
 import { test, expect, devices, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 async function login(page: Page, profile='pv_batterie_wallbox_waermepumpe', connected?: () => void) {
+  await page.clock.setFixedTime(readingDate());
   await page.goto('/app/anmelden');
   await expect(page.getByRole('button',{name:'Anmelden',exact:true})).toBeEnabled();
   await page.locator('#api-key').fill(`v1_1_synthetic_${profile}_${randomUUID().replaceAll('-','')}`);
@@ -65,7 +67,7 @@ test('history gap, DST, comparison sequence, details, calendar and English',asyn
   await page.locator('details .icon-button').first().click();
   await expect(page.getByRole('dialog')).toContainText('Berechnung');
   await page.keyboard.press('Escape');
-  await page.locator('#language').selectOption('en');
+  await Promise.all([page.waitForResponse(response=>response.url().endsWith('/v1/preferences')&&response.request().method()==='PUT'&&response.status()===200),page.locator('#language').selectOption('en')]);
   await expect(page.locator('.history-page')).toContainText('at least');
   for (const period of ['week','month','year']) {
     await page.goto(`/app/verlauf?period=${period}&date=2025-11-01`);
@@ -73,7 +75,7 @@ test('history gap, DST, comparison sequence, details, calendar and English',asyn
   }
   await page.goto('/app/verlauf?period=day&date=2026-10-25');
   await expect(page.locator('.history-chart')).toBeVisible();
-  await page.getByRole('button',{name:'Als Tabelle anzeigen'}).click();
+  await page.getByRole('button',{name:'Show as a table'}).click();
   await expect(page.locator('.history-table')).toContainText('GMT+1');
   await expect(page.locator('.history-table')).toContainText('GMT+2');
   await context.close();

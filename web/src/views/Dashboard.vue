@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -20,6 +20,7 @@ import {
 import { LiveStream, type Snapshot, type LiveEvent } from "../live/stream";
 import { conclusionText } from "../live/conclusion";
 import DayTimeline from "../live/DayTimeline.vue";
+import MoneySummary from "../money/MoneySummary.vue";
 import Flow from "../live/Flow.vue";
 const props = defineProps<{
   installation: Installation;
@@ -30,6 +31,8 @@ const props = defineProps<{
 }>();
 const { t, locale } = useI18n();
 const router = useRouter();
+const monthCard = ref<HTMLElement>();
+const tariffsSaved = !!window.history.state.tariffsSaved;
 const cache = useQueryClient();
 const snapshot = ref<Snapshot>();
 const series = ref<Series>();
@@ -51,7 +54,10 @@ async function updatePreferences(value: Preferences) {
   preferenceBusy.value = true;
   preferenceError.value = undefined;
   try {
-    const result = await savePreferences(value, controller.signal);
+    const result = await savePreferences(
+      { ...value, language: locale.value === "en" ? "en" : "de" },
+      controller.signal,
+    );
     if (!ended) preferences.value = result;
   } catch (error) {
     await handle(error);
@@ -245,7 +251,17 @@ async function dismiss() {
   if (!preferences.value) return;
   try {
     preferences.value = await savePreferences(
-      { ...preferences.value, arrivalDismissed: true },
+      {
+        ...preferences.value,
+        language: locale.value === "en" ? "en" : "de",
+        arrivalDismissed: true,
+        dismissedHints: [
+          ...new Set([
+            ...(preferences.value.dismissedHints ?? []),
+            "settings-storage",
+          ]),
+        ],
+      },
       controller.signal,
     );
   } catch (error) {
@@ -262,6 +278,22 @@ function visibility() {
   if (dayController.signal.aborted) dayController = new AbortController();
   void today();
 }
+let returnedToMonth = false;
+watch([snapshot, todayLoading, preferences, status], async () => {
+  if (
+    returnedToMonth ||
+    window.location.hash !== "#month" ||
+    todayLoading.value ||
+    !preferences.value ||
+    (!snapshot.value && !status.value)
+  )
+    return;
+  returnedToMonth = true;
+  // Wait for the cards above the target to settle before restoring its position.
+  await nextTick();
+  monthCard.value?.scrollIntoView({ block: "start" });
+  monthCard.value?.focus({ preventScroll: true });
+});
 onMounted(() => {
   if (props.demo) {
     preferences.value = {
@@ -325,7 +357,7 @@ onUnmounted(() => {
   <AppShell
     :demo="!!demo"
     :selected-id="installation.id"
-    :enabled="demo ? ['jetzt'] : ['jetzt', 'verlauf']"
+    :enabled="demo ? ['jetzt'] : ['jetzt', 'verlauf', 'geld', 'mehr']"
     :active="active"
     :retry-at="retryAt"
     @reconnect="stream?.reconnect()"
@@ -421,10 +453,18 @@ onUnmounted(() => {
         </button>
       </div>
       <aside
-        v-if="preferences && !preferences.arrivalDismissed"
+        v-if="
+          !demo &&
+          preferences &&
+          (!preferences.arrivalDismissed ||
+            !preferences.dismissedHints?.includes('settings-storage'))
+        "
         class="arrival"
       >
-        <p>{{ t("live.arrival") }}</p>
+        <p v-if="!preferences.arrivalDismissed">{{ t("live.arrival") }}</p>
+        <p v-if="!preferences.dismissedHints?.includes('settings-storage')">
+          {{ t("money.stored") }}
+        </p>
         <button class="plain-button" @click="dismiss">
           {{ t("live.understood") }}
         </button>
@@ -549,7 +589,23 @@ onUnmounted(() => {
           </li>
         </ul>
       </section>
-      <details v-if="preferences" class="dashboard-card preferences">
+      <section
+        v-if="!demo && authorized && visible('month')"
+        id="month"
+        ref="monthCard"
+        tabindex="-1"
+        class="dashboard-card"
+      >
+        <h2>{{ t("money.month") }}</h2>
+        <p v-if="tariffsSaved" role="status">{{ t("money.saved") }}</p>
+        <MoneySummary :id="installation.id" :authorized="authorized" compact />
+      </section>
+      <details
+        v-if="preferences"
+        id="layout"
+        class="dashboard-card preferences"
+        :open="$route.hash === '#layout'"
+      >
         <summary>{{ t("live.customize") }}</summary>
         <p v-if="preferenceError" role="status">
           {{
@@ -571,7 +627,7 @@ onUnmounted(() => {
           <option value="detailed">{{ t("live.detailed") }}</option>
           <option value="analysis">{{ t("live.analysis") }}</option></select
         ><label
-          v-for="card in ['today', 'battery', 'devices']"
+          v-for="card in ['today', 'battery', 'devices', 'month']"
           :key="card"
           class="card-choice"
           ><input
@@ -579,7 +635,7 @@ onUnmounted(() => {
             :checked="visible(card)"
             :disabled="preferenceBusy"
             @change="toggleCard(card, $event)"
-          />{{ t(`live.${card}`) }}</label
+          />{{ t(card === "month" ? "money.month" : `live.${card}`) }}</label
         >
       </details>
     </div>

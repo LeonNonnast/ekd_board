@@ -200,7 +200,8 @@ function startSwipe(e: TouchEvent) {
   touchX = e.touches[0]?.clientX ?? 0;
   ignoreSwipe =
     e.target instanceof Element &&
-    e.target.closest('.history-chart, input[type="range"], .history-plot') !== null;
+    e.target.closest('.history-chart, input[type="range"], .history-plot') !==
+      null;
 }
 function swipe(e: TouchEvent) {
   if (ignoreSwipe) return;
@@ -435,7 +436,7 @@ onUnmounted(() => {
 </script>
 <template>
   <AppShell
-    :enabled="['jetzt', 'verlauf']"
+    :enabled="['jetzt', 'verlauf', 'geld', 'mehr']"
     :selected-id="installation.id"
     @reconnect="load"
   >
@@ -465,15 +466,15 @@ onUnmounted(() => {
           :disabled="date <= '2000-01-01'"
           @click="navigate(shift(date, period, -1))"
         >
-          ‹
-        </button><button
+          ‹</button
+        ><button
           ref="calendarTrigger"
           class="plain-button"
           aria-haspopup="dialog"
           @click="openCalendar"
         >
-          {{ title }}
-        </button><button
+          {{ title }}</button
+        ><button
           class="icon-button"
           :aria-label="t('past.next')"
           :disabled="next > today()"
@@ -496,15 +497,17 @@ onUnmounted(() => {
           <p class="history-conclusion">
             {{ sentence || t("history.unavailable") }}
           </p>
-          <label class="history-compare">{{ t("past.compare")
-          }}<select
-            v-model="comparisonMode"
-            :disabled="busy || comparing || detailBusy"
+          <label class="history-compare"
+            >{{ t("past.compare")
+            }}<select
+              v-model="comparisonMode"
+              :disabled="busy || comparing || detailBusy"
+            >
+              <option value="">{{ t("past.without") }}</option>
+              <option value="previous">{{ t("past.prior") }}</option>
+              <option value="year">{{ t("past.priorYear") }}</option>
+            </select></label
           >
-            <option value="">{{ t("past.without") }}</option>
-            <option value="previous">{{ t("past.prior") }}</option>
-            <option value="year">{{ t("past.priorYear") }}</option>
-          </select></label>
           <p v-if="comparing" role="status">
             {{ t("past.loadingComparison") }}
           </p>
@@ -605,14 +608,13 @@ onUnmounted(() => {
                 </div>
                 <p>
                   <template v-if="item.result.quality === 'partial'">
-                    {{ t("ui.atLeast") }}
-                  </template>{{
+                    {{ t("ui.atLeast") }} </template>{{
                     typeof item.result.value === "number"
                       ? new Intl.NumberFormat(locale, {
-                        maximumFractionDigits: 1,
-                      }).format(item.result.value)
+                          maximumFractionDigits: 1,
+                        }).format(item.result.value)
                       : typeof item.result.value === "object" &&
-                        item.result.value
+                          item.result.value
                         ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(item.result.value.min)} – ${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(item.result.value.max)}`
                         : t("ui.noReading")
                   }}

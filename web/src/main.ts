@@ -39,6 +39,11 @@ const router = createRouter({
       meta: { appShell: true },
       component: () => import("./views/Installations.vue"),
     },
+    ...["geld", "strompreise", "mehr"].map((page) => ({
+      path: `/app/${page}`,
+      meta: { appShell: true },
+      component: () => import("./views/Installations.vue"),
+    })),
     {
       path: "/impressum",
       component: () => import("./views/Legal.vue"),

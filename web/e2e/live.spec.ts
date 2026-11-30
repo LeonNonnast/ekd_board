@@ -1,7 +1,9 @@
+import { readingDate } from "./clock";
 import { test, expect, devices, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 async function login(page: Page, profile: string) {
+  await page.clock.setFixedTime(readingDate());
   await page.goto('/app/anmelden');
   await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeEnabled();
   await page.locator('#api-key').fill(`v1_1_synthetic_${profile}_${randomUUID().replaceAll('-', '')}`);
@@ -23,10 +25,13 @@ for (const profile of ['nur_pv', 'pv_batterie', 'pv_batterie_wallbox_waermepumpe
       await page.locator('#api-key').fill(`v1_1_synthetic_livepause_${randomUUID().replaceAll('-', '')}`);
       await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
       await expect(page.locator('.app-status')).toContainText('Nächster Versuch');
-      const minutes = Number((await page.locator('.app-status').textContent())?.match(/etwa (\d+) Minuten/)?.[1]);
-      expect(minutes).toBeGreaterThan(1);
-      await page.clock.fastForward(60000);
-      await expect(page.locator('.app-status')).toContainText(`${minutes - 1} Minuten`);
+      const retryAt = await page.locator('.app-status time').getAttribute('datetime');
+      expect(retryAt).toBeTruthy();
+      // Freeze between minute boundaries using the actual server retry deadline.
+      await page.clock.pauseAt(new Date(Date.parse(retryAt!) - 150000));
+      await expect(page.locator('.app-status')).toContainText('3 Minuten');
+      await page.clock.runFor(60000);
+      await expect(page.locator('.app-status')).toContainText('2 Minuten');
       await expect(page.getByRole('button', { name: 'Aktualisieren', exact: true })).toBeDisabled();
     } else {
       await login(page, profile);
@@ -126,7 +131,7 @@ test('English readings, touch timeline and account display preferences', async (
   const context = await browser.newContext({ ...devices['Pixel 7'], ignoreHTTPSErrors: true, extraHTTPHeaders: { 'X-E2E-Context': randomUUID() } });
   const page = await context.newPage();
   await login(page, 'pv_batterie_wallbox_waermepumpe');
-  await page.locator('#language').selectOption('en');
+  await Promise.all([page.waitForResponse(response=>response.url().endsWith('/v1/preferences')&&response.request().method()==='PUT'&&response.status()===200),page.locator('#language').selectOption('en')]);
   await expect(page.locator('.today-summary')).toContainText('Today so far');
   await expect(page.getByRole('slider')).toBeVisible();
   await page.getByRole('slider').fill('2');
@@ -138,9 +143,9 @@ test('English readings, touch timeline and account display preferences', async (
   await page.getByRole('checkbox', { name: 'Battery', exact: true }).uncheck();
   await expect(page.getByRole('heading', { name: 'Battery', exact: true })).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('.live-age')).toContainText('Abgerufen');
-  // Language selector itself belongs to the later account page; layout persists here.
+  await expect(page.locator('.live-age')).toContainText('Retrieved');
+  // Language and layout persist together across reloads.
   await expect(page.locator('.timeline table')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Batterie', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Battery', exact: true })).toHaveCount(0);
   await context.close();
 });

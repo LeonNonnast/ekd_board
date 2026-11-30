@@ -82,6 +82,17 @@ func TestPreferencesAccountIsolation(t *testing.T) {
 	if err := json.Unmarshal(monotonic.Body.Bytes(), &prefs); err != nil || prefs.ArrivalDismissed == nil || !*prefs.ArrivalDismissed {
 		t.Fatal(monotonic.Body.String())
 	}
+	// Dismissals are monotone across stale full-document writes from another tab.
+	hints := []string{"settings-storage"}
+	prefs.DismissedHints = &hints
+	raw, _ = json.Marshal(prefs)
+	mustStatus(t, h.request("PUT", path, string(raw), owner), 200, "")
+	mustStatus(t, h.request("PUT", path, string(stale), owner), 200, "")
+	retained := h.request("GET", path, "", owner)
+	if !strings.Contains(retained.Body.String(), "settings-storage") {
+		t.Fatal(retained.Body.String())
+	}
+
 	fresh := h.request("GET", path, "", other)
 	if err := json.Unmarshal(fresh.Body.Bytes(), &prefs); err != nil || prefs.ArrivalDismissed == nil || *prefs.ArrivalDismissed {
 		t.Fatal(fresh.Body.String())

@@ -124,6 +124,7 @@ const (
 	ErrorCodeProviderUnavailable ErrorCode = "provider_unavailable"
 	ErrorCodeScopeRevoked        ErrorCode = "scope_revoked"
 	ErrorCodeSessionExpired      ErrorCode = "session_expired"
+	ErrorCodeTariffOverlap       ErrorCode = "tariff_overlap"
 )
 
 // Valid indicates whether the value is a known member of the ErrorCode enum.
@@ -162,6 +163,8 @@ func (e ErrorCode) Valid() bool {
 	case ErrorCodeScopeRevoked:
 		return true
 	case ErrorCodeSessionExpired:
+		return true
+	case ErrorCodeTariffOverlap:
 		return true
 	default:
 		return false
@@ -450,6 +453,24 @@ func (e MoneyUnit) Valid() bool {
 	}
 }
 
+// Defines values for MoneyRowKind.
+const (
+	MoneyRowKindExport MoneyRowKind = "export"
+	MoneyRowKindImport MoneyRowKind = "import"
+)
+
+// Valid indicates whether the value is a known member of the MoneyRowKind enum.
+func (e MoneyRowKind) Valid() bool {
+	switch e {
+	case MoneyRowKindExport:
+		return true
+	case MoneyRowKindImport:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Period.
 const (
 	Day   Period = "day"
@@ -631,6 +652,7 @@ const (
 	SyncStatusReasonProviderUnavailable SyncStatusReason = "provider_unavailable"
 	SyncStatusReasonScopeRevoked        SyncStatusReason = "scope_revoked"
 	SyncStatusReasonSessionExpired      SyncStatusReason = "session_expired"
+	SyncStatusReasonTariffOverlap       SyncStatusReason = "tariff_overlap"
 )
 
 // Valid indicates whether the value is a known member of the SyncStatusReason enum.
@@ -669,6 +691,8 @@ func (e SyncStatusReason) Valid() bool {
 	case SyncStatusReasonScopeRevoked:
 		return true
 	case SyncStatusReasonSessionExpired:
+		return true
+	case SyncStatusReasonTariffOverlap:
 		return true
 	default:
 		return false
@@ -987,7 +1011,7 @@ type Export struct {
 		Settings    []struct {
 			InstallationId openapi_types.UUID `json:"installationId"`
 
-			// Settings Threshold IDs, defaults and accepted ranges are supplied by backend definitions; no frontend formulas.
+			// Settings Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas.
 			Settings Settings `json:"settings"`
 			Tariffs  Tariffs  `json:"tariffs"`
 		} `json:"settings"`
@@ -1091,10 +1115,13 @@ type KpiMeasurement_Value struct {
 
 // KpiResult defines model for KpiResult.
 type KpiResult struct {
-	Assumptions       []string `json:"assumptions"`
-	DefinitionHash    string   `json:"definitionHash"`
-	DefinitionVersion string   `json:"definitionVersion"`
-	Id                string   `json:"id"`
+	Assumptions []string `json:"assumptions"`
+
+	// ConfigurationVersion Configuration fingerprint for reproducible evaluations.
+	ConfigurationVersion *string `json:"configurationVersion,omitempty"`
+	DefinitionHash       string  `json:"definitionHash"`
+	DefinitionVersion    string  `json:"definitionVersion"`
+	Id                   string  `json:"id"`
 
 	// OmittedIntervals Observed native energy buckets omitted from money because no single valid price covers them.
 	OmittedIntervals *[]struct {
@@ -1116,8 +1143,9 @@ type KpiResult_Result struct {
 // Kpis defines model for Kpis.
 type Kpis struct {
 	// Conclusion Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations.
-	Conclusion Conclusion  `json:"conclusion"`
-	Results    []KpiResult `json:"results"`
+	Conclusion Conclusion    `json:"conclusion"`
+	Money      *MoneyDetails `json:"money,omitempty"`
+	Results    []KpiResult   `json:"results"`
 
 	// Window Half-open [start,end); local period boundaries converted to UTC. Week starts Monday; date selects containing period.
 	Window Window `json:"window"`
@@ -1192,6 +1220,31 @@ type Money struct {
 // MoneyUnit defines model for Money.Unit.
 type MoneyUnit string
 
+// MoneyDetails defines model for MoneyDetails.
+type MoneyDetails struct {
+	Months []MoneyMonth `json:"months"`
+	Rows   []MoneyRow   `json:"rows"`
+}
+
+// MoneyMonth defines model for MoneyMonth.
+type MoneyMonth struct {
+	Results []KpiResult `json:"results"`
+	Start   time.Time   `json:"start"`
+}
+
+// MoneyRow defines model for MoneyRow.
+type MoneyRow struct {
+	Amount KpiResult    `json:"amount"`
+	End    time.Time    `json:"end"`
+	Energy KpiResult    `json:"energy"`
+	Kind   MoneyRowKind `json:"kind"`
+	Rate   string       `json:"rate"`
+	Start  time.Time    `json:"start"`
+}
+
+// MoneyRowKind defines model for MoneyRow.Kind.
+type MoneyRowKind string
+
 // Period defines model for Period.
 type Period string
 
@@ -1199,13 +1252,15 @@ type Period string
 type Preferences struct {
 	// ArrivalDismissed Account-scoped dismissal of the one-time live explanation.
 	ArrivalDismissed *bool                  `json:"arrivalDismissed,omitempty"`
+	DismissedHints   *[]string              `json:"dismissedHints,omitempty"`
 	DisplayMode      PreferencesDisplayMode `json:"displayMode"`
 	HomeLayout       []struct {
 		CardId  string `json:"cardId"`
 		Visible bool   `json:"visible"`
 	} `json:"homeLayout"`
-	Language Language         `json:"language"`
-	Theme    PreferencesTheme `json:"theme"`
+	Language           Language         `json:"language"`
+	OfferDeclinedUntil *time.Time       `json:"offerDeclinedUntil,omitempty"`
+	Theme              PreferencesTheme `json:"theme"`
 }
 
 // PreferencesDisplayMode defines model for Preferences.DisplayMode.
@@ -1253,8 +1308,9 @@ type SeriesPoint struct {
 	Start time.Time `json:"start"`
 }
 
-// Settings Threshold IDs, defaults and accepted ranges are supplied by backend definitions; no frontend formulas.
+// Settings Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas.
 type Settings struct {
+	// Name Empty until a display name is chosen; PUT requires a nonblank name.
 	Name       string `json:"name"`
 	Thresholds []struct {
 		Id    string                 `json:"id"`
@@ -1334,10 +1390,10 @@ type Tariff struct {
 	End *time.Time `json:"end"`
 
 	// ExportRate Exact decimal string, no binary floating point for money.
-	ExportRate TariffRate `json:"exportRate"`
+	ExportRate *TariffRate `json:"exportRate,omitempty"`
 
 	// ImportRate Exact decimal string, no binary floating point for money.
-	ImportRate TariffRate `json:"importRate"`
+	ImportRate *TariffRate `json:"importRate,omitempty"`
 
 	// Start UTC timestamp ending in Z.
 	Start time.Time `json:"start"`

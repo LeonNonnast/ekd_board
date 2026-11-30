@@ -92,3 +92,14 @@ type Session struct {
 	ScopeCheckedAt     time.Time
 	ValidUntil         sql.NullTime
 }
+
+type Tariff struct {
+	AccountID      uuid.UUID
+	InstallationID uuid.UUID
+	ValidFrom      time.Time
+	ValidUntil     sql.NullTime
+	// Hundredths of one cent per kWh; NULL means unknown
+	ImportCtPerKwh sql.NullInt64
+	// Hundredths of one cent per kWh; NULL means unknown
+	ExportCtPerKwh sql.NullInt64
+}

@@ -132,3 +132,9 @@ Mit einer **disposable lokalen Testdatenbank**: `DATABASE_URL=… ./bin/server k
 
 
 P6-T1 Verlauf: keine neue Umgebungsvariable, Migration oder Betreiberaktion. ECharts wird erst beim Aufruf von `/app/verlauf` geladen; der öffentliche Service Worker lädt den Chart-Chunk nicht vor. Datenabrufe einschließlich Vergleichen und nutzerinitiierter Datentag-Suche verwenden unverändert das gemeinsame Kontobudget. [ADR-025](adr/025-verlauf-native-intervalle.md).
+
+## Tarife und Einstellungen (P6-T2)
+
+Migration 5 installiert bei Bedarf PostgreSQL `btree_gist` im Schema `public`. Die Migrationsrolle benötigt dafür die erforderliche Datenbankberechtigung; alternativ Extension vorab durch die Administration installieren. Keine Railway-Variable ändern. Rollback entfernt nur die Tariftabelle; die gemeinsam nutzbare Extension bleibt installiert. Ein Rollback von Migration 5 verwirft gespeicherte Tarife: vorher Backup/Restore-Nachweis und Betriebsfreigabe gemäß G07. Server erwartet Schema-Version 5. Keine zusätzliche Pflichtvariable oder neue Credential-Persistenz.
+
+`tariff` enthält konto-/anlagengebundene Preise in Hundertstel-Cent und halb offene Gültigkeit. Ein vollständiger PUT ersetzt atomar; 409 `tariff_overlap` erhält den vorherigen Bestand. Settings/Präferenzen sind von LIVE-Messdaten getrennte personenbezogene Kontodaten. Sie bleiben bei Logout erhalten und sind bei späterem Export/Löschen (P8) einzuschließen; bis dahin erfolgt die Betroffenenanfrage über die im Datenschutz genannte Kontaktadresse. FK-Cascades umfassen Tarif- und Einstellungsdatensätze bei Kontolöschung. Keine Messdaten im Tarifbestand.

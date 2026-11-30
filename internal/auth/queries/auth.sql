@@ -61,3 +61,27 @@ SELECT value FROM preferences WHERE account_id = $1;
 
 -- name: SavePreferences :exec
 UPDATE preferences SET value = sqlc.arg(value)::jsonb || jsonb_build_object('arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE((sqlc.arg(value)::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1;
+
+-- name: GetSettings :one
+SELECT value FROM installation_settings WHERE account_id = $1 AND installation_id = $2;
+
+-- name: SaveSettings :exec
+UPDATE installation_settings SET value = $3 WHERE account_id = $1 AND installation_id = $2;
+
+-- name: RenameInstallation :exec
+UPDATE installation SET display_name = $3 WHERE account_id = $1 AND id = $2;
+
+-- name: ScopedNames :many
+SELECT id, COALESCE(display_name, '')::text AS name FROM installation WHERE account_id = $1 AND external_uuid = ANY(string_to_array(sqlc.arg(scope)::text, ',')::uuid[]);
+
+-- name: GetTariffs :many
+SELECT * FROM tariff WHERE account_id = $1 AND installation_id = $2 ORDER BY valid_from;
+
+-- name: DeleteTariffs :exec
+DELETE FROM tariff WHERE account_id = $1 AND installation_id = $2;
+
+-- name: InsertTariff :exec
+INSERT INTO tariff(account_id, installation_id, valid_from, valid_until, import_ct_per_kwh, export_ct_per_kwh) VALUES ($1, $2, $3, $4, $5, $6);
+
+-- name: LockAccountSettings :exec
+SELECT id FROM account WHERE id = $1 FOR UPDATE;

@@ -106,3 +106,22 @@ func TestScopedObservationsCannotMixCoverage(t *testing.T) {
 		}
 	}
 }
+
+func TestTariffChangeMidMonthExactTotal(t *testing.T) {
+	c := starting(t)
+	loc, _ := time.LoadLocation("Europe/Berlin")
+	start := time.Date(2026, 10, 1, 0, 0, 0, 0, loc).UTC()
+	change := time.Date(2026, 10, 15, 0, 0, 0, 0, loc).UTC()
+	end := time.Date(2026, 11, 1, 0, 0, 0, 0, loc).UTC()
+	value := 1000.0
+	points := []Interval{}
+	for at := start; at.Before(end); at = at.Add(time.Hour) {
+		points = append(points, Interval{Start: at, End: at.Add(time.Hour), Value: &value, Status: "complete"})
+	}
+	ec := EvalContext{Start: start, End: end, DataAsOf: end, Timezone: "Europe/Berlin", Tariffs: map[string][]Tariff{"import": {{start, change, "35.5"}, {change, end, "40"}}}}
+	result, err := c.Evaluate(t.Context(), "G01@1", Bundle{"grid_import": points}, ec)
+	// 336 h × 0.355 EUR + 409 h × 0.40 EUR (25-hour DST day).
+	if err != nil || result.Value != "282.880000" || result.Status != "complete" {
+		t.Fatal(result, err)
+	}
+}

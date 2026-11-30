@@ -65,3 +65,11 @@ func (c *Catalog) Role(key string) string {
 	}
 	return ""
 }
+
+// DefaultThresholds returns a copy of the active definition's defaults.
+func (c *Catalog) DefaultThresholds(key string) Thresholds {
+	if n := c.definitions[key]; n != nil {
+		return n.def.Thresholds
+	}
+	return Thresholds{}
+}

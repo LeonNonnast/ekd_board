@@ -365,7 +365,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        ErrorCode: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented";
+        ErrorCode: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented";
         Error: {
             code: components["schemas"]["ErrorCode"];
             requestId: string;
@@ -417,6 +417,9 @@ export interface components {
              * @default false
              */
             arrivalDismissed: boolean;
+            dismissedHints?: string[];
+            /** Format: date-time */
+            offerDeclinedUntil?: string;
             homeLayout: {
                 cardId: string;
                 visible: boolean;
@@ -637,6 +640,8 @@ export interface components {
         KpiResult: {
             id: string;
             definitionVersion: string;
+            /** @description Configuration fingerprint for reproducible evaluations. */
+            configurationVersion?: string;
             definitionHash: string;
             result: components["schemas"]["KpiMeasurement"] | components["schemas"]["Money"];
             /** @description Observed native energy buckets omitted from money because no single valid price covers them. */
@@ -658,13 +663,35 @@ export interface components {
                 [key: string]: number;
             };
         };
+        MoneyRow: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            /** @enum {string} */
+            kind: "import" | "export";
+            rate: string;
+            energy: components["schemas"]["KpiResult"];
+            amount: components["schemas"]["KpiResult"];
+        };
+        MoneyMonth: {
+            /** Format: date-time */
+            start: string;
+            results: components["schemas"]["KpiResult"][];
+        };
+        MoneyDetails: {
+            rows: components["schemas"]["MoneyRow"][];
+            months: components["schemas"]["MoneyMonth"][];
+        };
         Kpis: {
+            money?: components["schemas"]["MoneyDetails"];
             window: components["schemas"]["Window"];
             results: components["schemas"]["KpiResult"][];
             conclusion: components["schemas"]["Conclusion"];
         };
-        /** @description Threshold IDs, defaults and accepted ranges are supplied by backend definitions; no frontend formulas. */
+        /** @description Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas. */
         Settings: {
+            /** @description Empty until a display name is chosen; PUT requires a nonblank name. */
             name: string;
             thresholds: {
                 id: string;
@@ -688,8 +715,8 @@ export interface components {
             start: string;
             /** Format: date-time */
             end: string | null;
-            importRate: components["schemas"]["TariffRate"];
-            exportRate: components["schemas"]["TariffRate"];
+            importRate?: components["schemas"]["TariffRate"];
+            exportRate?: components["schemas"]["TariffRate"];
         };
         Tariffs: {
             timezone: components["schemas"]["Timezone"];
@@ -730,7 +757,7 @@ export interface components {
             /** @enum {string} */
             state: "disabled" | "queued" | "running" | "paused" | "complete";
             /** @enum {string|null} */
-            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
+            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
             completedRequests: number;
             remainingRequests: number | null;
             estimatedRemainingSeconds: number | null;
@@ -816,7 +843,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description account_conflict or account_mismatch. Isolated LIVE may remain available; never merge accounts. */
+        /** @description account_conflict, account_mismatch or tariff_overlap. Isolated LIVE may remain available; never merge accounts. */
         Conflict: {
             headers: {
                 "Cache-Control": components["headers"]["NoStore"];

@@ -137,3 +137,27 @@ func TestReadMinimalEndpointPlan(t *testing.T) {
 		t.Fatal(seen, err)
 	}
 }
+
+func TestMoneyBreakdownUsesSameExactEngine(t *testing.T) {
+	snap := catalog(t)
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	end := start.Add(time.Hour)
+	change := start.Add(30 * time.Minute)
+	value := 250.0
+	data := []provider.Data{{FetchedAt: end, Series: []provider.Series{{Channel: provider.GridImport, Unit: provider.WattHour, Samples: []provider.Sample{{From: start, To: change, Value: &value, Quality: provider.Complete}, {From: change, To: end, Value: &value, Quality: provider.Complete}}}}}}
+	ec := Context(data, start, end)
+	ec.Tariffs = map[string][]kpi.Tariff{"import": {{Start: start, End: change, CentsPerKWh: "30"}, {Start: change, End: end, CentsPerKWh: "40"}}}
+	details, err := MoneyBreakdown(t.Context(), snap, data, ec)
+	if err != nil || len(details.Rows) != 2 || len(details.Months) != 1 {
+		t.Fatal(details, err)
+	}
+	if details.Rows[0].Amount.Result.Value != "0.075000" || details.Rows[1].Amount.Result.Value != "0.100000" || details.Rows[0].Energy.Result.Value != 0.25 || details.Months[0].Results[0].Result.Value != "0.175000" || details.Months[0].Results[1].Result.Value != nil {
+		t.Fatal(details)
+	}
+	ec.Tariffs["import"][0].End = start.Add(15 * time.Minute)
+	ec.Tariffs["import"][1].Start = ec.Tariffs["import"][0].End
+	details, err = MoneyBreakdown(t.Context(), snap, data, ec)
+	if err != nil || details.Rows[0].Amount.Result.Value != nil || details.Months[0].Results[0].Result.Value != nil {
+		t.Fatal(details, err)
+	}
+}

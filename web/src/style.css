@@ -1459,3 +1459,150 @@ summary:focus-visible {
   font-size: 1.25rem;
   overflow-wrap: normal;
 }
+
+.money-page {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 1.5rem;
+}
+.money-page h1,
+.money-page h2,
+.money-page h3,
+.money-page p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.money-page .dashboard-card,
+.money-summary {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.tariff-form {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.tariff-form fieldset {
+  margin: 0;
+  border: 1px solid currentColor;
+  min-width: 0;
+}
+.tariff-form input,
+.tariff-form select,
+.money-page select {
+  min-height: 48px;
+  max-width: 100%;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+}
+.tariff-form label {
+  font-weight: 600;
+}
+.tariff-form details {
+  display: grid;
+  gap: 0.75rem;
+}
+.tariff-form details[open] > * + * {
+  margin-top: 1rem;
+}
+.money-page summary {
+  min-height: 48px;
+  padding-block: 0.75rem;
+  cursor: pointer;
+}
+.price-input {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.price-input input {
+  width: 10rem;
+}
+.money-actions,
+.money-period,
+.more-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.money-actions {
+  position: sticky;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  background: var(--app-background);
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+}
+.money-headline {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+.money-row,
+.money-months article {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid currentColor;
+}
+.euro-bar-row {
+  display: grid;
+  gap: 0.5rem;
+}
+.euro-bar-track {
+  height: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.euro-bar {
+  height: 100%;
+  background: currentColor;
+}
+.euro-bar.export {
+  background: repeating-linear-gradient(
+    45deg,
+    currentColor 0 3px,
+    transparent 3px 6px
+  );
+}
+#month,
+#layout {
+  scroll-margin-block: 6rem;
+}
+.tariff-form details input,
+.tariff-form details label {
+  display: block;
+  width: 100%;
+}
+.money-summary > .icon-button {
+  justify-self: start;
+  width: 48px;
+}
+@media (min-width: 768px) {
+  .money-actions {
+    position: static;
+  }
+}
+.tariff-form input {
+  scroll-margin-block: 6rem 12rem;
+}
+.tariff-form details {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tariff-form input {
+  min-width: 0;
+}
+.tariff-form,
+.tariff-form fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}
+.price-input {
+  min-width: 0;
+}

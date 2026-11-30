@@ -175,6 +175,20 @@ func (q *Queries) DeleteSession(ctx context.Context, idHash []byte) error {
 	return err
 }
 
+const deleteTariffs = `-- name: DeleteTariffs :exec
+DELETE FROM tariff WHERE account_id = $1 AND installation_id = $2
+`
+
+type DeleteTariffsParams struct {
+	AccountID      uuid.UUID
+	InstallationID uuid.UUID
+}
+
+func (q *Queries) DeleteTariffs(ctx context.Context, arg DeleteTariffsParams) error {
+	_, err := q.db.ExecContext(ctx, deleteTariffs, arg.AccountID, arg.InstallationID)
+	return err
+}
+
 const findAccounts = `-- name: FindAccounts :many
 SELECT DISTINCT account_id FROM provider_installation WHERE provider = 'ekd' AND external_uuid = ANY(string_to_array($1::text, ',')::uuid[]) ORDER BY account_id
 `
@@ -211,6 +225,86 @@ func (q *Queries) GetPreferences(ctx context.Context, accountID uuid.UUID) (json
 	var value json.RawMessage
 	err := row.Scan(&value)
 	return value, err
+}
+
+const getSettings = `-- name: GetSettings :one
+SELECT value FROM installation_settings WHERE account_id = $1 AND installation_id = $2
+`
+
+type GetSettingsParams struct {
+	AccountID      uuid.UUID
+	InstallationID uuid.UUID
+}
+
+func (q *Queries) GetSettings(ctx context.Context, arg GetSettingsParams) (json.RawMessage, error) {
+	row := q.db.QueryRowContext(ctx, getSettings, arg.AccountID, arg.InstallationID)
+	var value json.RawMessage
+	err := row.Scan(&value)
+	return value, err
+}
+
+const getTariffs = `-- name: GetTariffs :many
+SELECT account_id, installation_id, valid_from, valid_until, import_ct_per_kwh, export_ct_per_kwh FROM tariff WHERE account_id = $1 AND installation_id = $2 ORDER BY valid_from
+`
+
+type GetTariffsParams struct {
+	AccountID      uuid.UUID
+	InstallationID uuid.UUID
+}
+
+func (q *Queries) GetTariffs(ctx context.Context, arg GetTariffsParams) ([]Tariff, error) {
+	rows, err := q.db.QueryContext(ctx, getTariffs, arg.AccountID, arg.InstallationID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Tariff{}
+	for rows.Next() {
+		var i Tariff
+		if err := rows.Scan(
+			&i.AccountID,
+			&i.InstallationID,
+			&i.ValidFrom,
+			&i.ValidUntil,
+			&i.ImportCtPerKwh,
+			&i.ExportCtPerKwh,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const insertTariff = `-- name: InsertTariff :exec
+INSERT INTO tariff(account_id, installation_id, valid_from, valid_until, import_ct_per_kwh, export_ct_per_kwh) VALUES ($1, $2, $3, $4, $5, $6)
+`
+
+type InsertTariffParams struct {
+	AccountID      uuid.UUID
+	InstallationID uuid.UUID
+	ValidFrom      time.Time
+	ValidUntil     sql.NullTime
+	ImportCtPerKwh sql.NullInt64
+	ExportCtPerKwh sql.NullInt64
+}
+
+func (q *Queries) InsertTariff(ctx context.Context, arg InsertTariffParams) error {
+	_, err := q.db.ExecContext(ctx, insertTariff,
+		arg.AccountID,
+		arg.InstallationID,
+		arg.ValidFrom,
+		arg.ValidUntil,
+		arg.ImportCtPerKwh,
+		arg.ExportCtPerKwh,
+	)
+	return err
 }
 
 const listScopedInstallations = `-- name: ListScopedInstallations :many
@@ -273,6 +367,15 @@ func (q *Queries) LoadSession(ctx context.Context, idHash []byte) (Session, erro
 	return i, err
 }
 
+const lockAccountSettings = `-- name: LockAccountSettings :exec
+SELECT id FROM account WHERE id = $1 FOR UPDATE
+`
+
+func (q *Queries) LockAccountSettings(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.ExecContext(ctx, lockAccountSettings, id)
+	return err
+}
+
 const lockInstallation = `-- name: LockInstallation :exec
 SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))
 `
@@ -308,6 +411,21 @@ func (q *Queries) RefreshScope(ctx context.Context, arg RefreshScopeParams) erro
 	return err
 }
 
+const renameInstallation = `-- name: RenameInstallation :exec
+UPDATE installation SET display_name = $3 WHERE account_id = $1 AND id = $2
+`
+
+type RenameInstallationParams struct {
+	AccountID   uuid.UUID
+	ID          uuid.UUID
+	DisplayName sql.NullString
+}
+
+func (q *Queries) RenameInstallation(ctx context.Context, arg RenameInstallationParams) error {
+	_, err := q.db.ExecContext(ctx, renameInstallation, arg.AccountID, arg.ID, arg.DisplayName)
+	return err
+}
+
 const rotateSession = `-- name: RotateSession :exec
 UPDATE session SET id_hash = $2, rotated_at = $3 WHERE id_hash = $1
 `
@@ -335,6 +453,58 @@ type SavePreferencesParams struct {
 func (q *Queries) SavePreferences(ctx context.Context, arg SavePreferencesParams) error {
 	_, err := q.db.ExecContext(ctx, savePreferences, arg.AccountID, arg.Value)
 	return err
+}
+
+const saveSettings = `-- name: SaveSettings :exec
+UPDATE installation_settings SET value = $3 WHERE account_id = $1 AND installation_id = $2
+`
+
+type SaveSettingsParams struct {
+	AccountID      uuid.UUID
+	InstallationID uuid.UUID
+	Value          json.RawMessage
+}
+
+func (q *Queries) SaveSettings(ctx context.Context, arg SaveSettingsParams) error {
+	_, err := q.db.ExecContext(ctx, saveSettings, arg.AccountID, arg.InstallationID, arg.Value)
+	return err
+}
+
+const scopedNames = `-- name: ScopedNames :many
+SELECT id, COALESCE(display_name, '')::text AS name FROM installation WHERE account_id = $1 AND external_uuid = ANY(string_to_array($2::text, ',')::uuid[])
+`
+
+type ScopedNamesParams struct {
+	AccountID uuid.UUID
+	Scope     string
+}
+
+type ScopedNamesRow struct {
+	ID   uuid.UUID
+	Name string
+}
+
+func (q *Queries) ScopedNames(ctx context.Context, arg ScopedNamesParams) ([]ScopedNamesRow, error) {
+	rows, err := q.db.QueryContext(ctx, scopedNames, arg.AccountID, arg.Scope)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ScopedNamesRow{}
+	for rows.Next() {
+		var i ScopedNamesRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const touchSession = `-- name: TouchSession :exec

@@ -16,6 +16,7 @@ sql:
       - internal/migrations/00001_foundation.sql
       - internal/migrations/00002_provider_budget.sql
       - internal/migrations/00003_auth.sql
+      - internal/migrations/00005_tariffs.sql
     queries: internal/auth/queries
     gen:
       go:
