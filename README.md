@@ -77,3 +77,5 @@ App-Bausteine für Folgeseiten: [ADR-020](docs/adr/020-app-bausteine.md), [TASK-
 P4-T3: [Jetzt-Dashboard und Nachweise](docs/tasks/013-jetzt-dashboard.md), [ADR-021](docs/adr/021-jetzt-native-tageswerte.md). Live-Satz, Energiefluss und Tageszusammenfassung mit ehrlichem Abrufalter, Details als Sheet, Batterie/Geräte nur mit Daten und gespeicherter Darstellung. Keine Monats-/Geld-/Sync-Funktionen.
 
 P4-T4: Öffentliche [Demo und Hilfe](docs/tasks/014-demo-hilfe-pwa.md) unter `/beispiel` und `/hilfe`, ohne Anmeldung oder Produkt-API-Abrufe. `make demo-data` erzeugt den synthetischen Tag mit Lücke und den Nachtzustand reproduzierbar; in `make generate-check` enthalten. Ein eigener Service Worker speichert ausschließlich öffentliche Seiten und Build-Assets für Offline-Nutzung; private App-/API-/Exportantworten sind ausgeschlossen. [ADR-022](docs/adr/022-oeffentliche-demo-offline.md).
+
+KPI-Definitionsvertrag (P5-T1): [ADR-012](docs/adr/012-kpi-dsl.md), [Schema und synthetische DE/EN-Beispiele](contracts/kpi/README.md), [Spike-/Gate-Nachweis](docs/tasks/015-kpi-dsl-spike.md). DSL entschieden; produktive Engine, Registry-Migration und CLI folgen P5-T2.

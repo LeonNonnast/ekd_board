@@ -319,6 +319,8 @@ TRD: TRD-001 R06; TRD-004 U48, U58, U59, S13, S14.
 
 ### P5-T1: ADR KPI-DSL und Zeitreihenmodell (mit Spike)
 
+Status: Entscheidung, Schema und gemessener temporärer Spike dokumentiert; Orchestrator-/KPI-Review offen. [ADR-012](../adr/012-kpi-dsl.md), [TASK-015](015-kpi-dsl-spike.md). Keine Engine-/CLI-Implementierung in diesem Task.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. AGENTS.md (Daten und KPI), TRD-001 R02/R03, TRD-004 §3.4–3.7, §9 (KPI-Definitionen mit lokalisierten Erklärtexten, Schwellen-Standardwerte U31) und contracts/providers/ekd/contract.md lesen.
 
 ZIEL: docs/adr/012-kpi-dsl.md entscheidet die Ausdruckssprache für die deklarative, versionierte KPI-Engine. Leitfrage: der kleinste sichere Weg zu den UX-relevanten Kennzahlen, ohne die AGENTS-Pflichten zu verletzen (AST-, Typ- und Einheitenprüfung, DAG, Testvektoren, Ressourcenlimits, kein I/O, kein eval, kein implizites Jetzt).

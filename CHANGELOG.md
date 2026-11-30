@@ -18,6 +18,8 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- docs(kpi): ADR-012 entscheidet begrenztes CEL mit Einheitenprüfung, Zeitreihen-/Qualitätsregeln, versionierten Schwellen und atomarer CLI-Registry. JSON-Schema und DE/EN-Beispiele E01/E09/B05; gemessener temporärer Spike archiviert und entfernt. E10/Ersparnis bleiben bis zur gesonderten Herkunftsbestätigung gesperrt; Engine/CLI folgen P5-T2.
+
 - fix(landing): Hotfix der Live-Seite (32fa20b) zusammengeführt; Inhalte waren in P2-T2 bereits übernommen: Texte nach ADR-015, keine Status-/Preisversprechen, vollständige Rechtstexte, `/app/login` bis zur echten Anmeldung umgeleitet.
 - feat: lokale App-Bausteine für Navigation, priorisierte Statusbänder, ehrliche Zahlen, Erklärfenster, Fehler, Ladezustände und Themes. DE/EN, Kontrast-/Tokenprüfung und Entwicklungs-/Test-Storyboard mit Komponenten-/Browserprüfungen; ADR-020/TASK-012. Keine neue Dependency oder öffentliche Funktion.
 

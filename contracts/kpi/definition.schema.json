@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ekd-board:kpi:definition:1",
+  "title": "KPI definition v1",
+  "description": "ADR-012. Structural checks only; semantic validation and resource limits are mandatory before import/activation.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "dsl": {
+      "const": "cel-kpi/v1"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "version": {
+      "$ref": "#/$defs/version"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "disabled"
+      ]
+    },
+    "name": {
+      "$ref": "#/$defs/localized"
+    },
+    "description": {
+      "$ref": "#/$defs/localized"
+    },
+    "explain": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "was": {
+          "$ref": "#/$defs/localized"
+        },
+        "wie": {
+          "$ref": "#/$defs/localized"
+        },
+        "vollstaendigkeit": {
+          "$ref": "#/$defs/localized"
+        }
+      },
+      "required": [
+        "was",
+        "wie",
+        "vollstaendigkeit"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 0,
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9_]{0,39}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "alias": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^kpi_[a-zA-Z0-9_]{1,36}$"
+          },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/version"
+          },
+          "hash": {
+            "$ref": "#/$defs/hash"
+          }
+        },
+        "required": [
+          "alias",
+          "id",
+          "version",
+          "hash"
+        ]
+      },
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "formula": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "enum": [
+            "W",
+            "kW",
+            "Wh",
+            "kWh",
+            "%",
+            "h",
+            "ct/kWh",
+            "EUR",
+            "1"
+          ]
+        },
+        "shape": {
+          "enum": [
+            "scalar",
+            "range"
+          ]
+        }
+      },
+      "required": [
+        "unit",
+        "shape"
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minCoverage": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.95
+        },
+        "zeroDenominator": {
+          "const": "unavailable"
+        },
+        "alignment": {
+          "const": "common_whole_intervals"
+        },
+        "nonFinite": {
+          "const": "invalid"
+        },
+        "belowMinCoverage": {
+          "const": "unavailable"
+        }
+      },
+      "required": [
+        "minCoverage",
+        "zeroDenominator",
+        "alignment",
+        "nonFinite",
+        "belowMinCoverage"
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          },
+          "description": {
+            "$ref": "#/$defs/localized"
+          },
+          "requiresEvidence": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "description",
+          "requiresEvidence"
+        ]
+      },
+      "maxItems": 32
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batteryFullPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 95
+        },
+        "batteryEmptyPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 5
+        },
+        "nightStart": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "default": "22:00"
+        },
+        "nightEnd": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "default": "06:00"
+        }
+      },
+      "required": [
+        "batteryFullPercent",
+        "batteryEmptyPercent",
+        "nightStart",
+        "nightEnd"
+      ]
+    },
+    "testVectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "context": {
+            "$ref": "#/$defs/context"
+          },
+          "inputs": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 16,
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/interval"
+              },
+              "maxItems": 1000
+            }
+          },
+          "expected": {
+            "$ref": "#/$defs/expected"
+          },
+          "confirmedAssumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            },
+            "maxItems": 32,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "context",
+          "inputs",
+          "expected",
+          "confirmedAssumptions"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dsl",
+    "id",
+    "version",
+    "status",
+    "name",
+    "description",
+    "explain",
+    "inputs",
+    "dependencies",
+    "formula",
+    "result",
+    "quality",
+    "assumptions",
+    "thresholds",
+    "testVectors"
+  ],
+  "$defs": {
+    "localized": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "de": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "de",
+        "en"
+      ]
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "instant": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,9})?Z$",
+      "format": "date-time"
+    },
+    "hash": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Z][A-Z0-9_]{1,39}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "integration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "step_left",
+            "trapezoid"
+          ]
+        },
+        "maxGapSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        }
+      },
+      "required": [
+        "method",
+        "maxGapSeconds"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "enum": [
+            "pv",
+            "house",
+            "total_load",
+            "grid_import",
+            "grid_export",
+            "battery_charge",
+            "battery_discharge",
+            "battery_soc",
+            "wallbox",
+            "heat_pump",
+            "heating_rod"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "power",
+            "energy",
+            "percent"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "W",
+            "Wh",
+            "%"
+          ]
+        },
+        "integration": {
+          "$ref": "#/$defs/integration"
+        }
+      },
+      "required": [
+        "channel",
+        "kind",
+        "unit"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "power"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "W"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "integration"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "energy"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "Wh"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "percent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "%"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/instant"
+        },
+        "end": {
+          "$ref": "#/$defs/instant"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "dataAsOf": {
+          "$ref": "#/$defs/instant"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "timezone",
+        "dataAsOf"
+      ]
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/instant"
+        },
+        "end": {
+          "$ref": "#/$defs/instant"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "invalid"
+          ]
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "value",
+        "status"
+      ]
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/range"
+            },
+            {
+              "$ref": "#/$defs/decimal"
+            }
+          ]
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "unavailable",
+            "invalid"
+          ]
+        },
+        "absoluteTolerance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.001
+        }
+      },
+      "required": [
+        "value",
+        "coverage",
+        "status",
+        "absoluteTolerance"
+      ]
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+      "maxLength": 40
+    }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "properties": {
+            "inputs": {
+              "minProperties": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "dependencies": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "properties": {
+              "unit": {
+                "const": "EUR"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "properties": {
+              "shape": {
+                "const": "scalar"
+              }
+            }
+          },
+          "testVectors": {
+            "items": {
+              "properties": {
+                "expected": {
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/decimal"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

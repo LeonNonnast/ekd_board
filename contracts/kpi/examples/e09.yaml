@@ -1,0 +1,91 @@
+schemaVersion: 1
+dsl: cel-kpi/v1
+id: E09
+version: 1
+status: candidate
+name:
+  de: Anteil aus dem Netz
+  en: Share from the grid
+description:
+  de: Dieser Anteil Ihres Verbrauchs kam aus dem Netz.
+  en: This share of your use came from the grid.
+explain:
+  was:
+    de: Dieser Anteil Ihres Verbrauchs kam aus dem Netz.
+    en: This share of your use came from the grid.
+  wie:
+    de: Strom aus dem Netz wird durch den Verbrauch geteilt. Beide Strommengen stammen
+      aus denselben vollständig gemeldeten Zeitabschnitten.
+    en: Energy from the grid is divided by energy used. Both amounts cover the same
+      fully reported intervals.
+  vollstaendigkeit:
+    de: Fehlende Zeitabschnitte werden nicht ergänzt. Die Erklärung nennt den Zeitraum
+      und die fehlenden Messwerte.
+    en: Missing intervals are not filled. The explanation identifies the period and
+      missing readings.
+inputs:
+  imported:
+    channel: grid_import
+    kind: energy
+    unit: Wh
+  load:
+    channel: total_load
+    kind: energy
+    unit: Wh
+dependencies: []
+formula: ratioPercent(sumEnergy(imported), sumEnergy(load))
+result:
+  unit: '%'
+  shape: scalar
+quality:
+  minCoverage: 0.95
+  zeroDenominator: unavailable
+  alignment: common_whole_intervals
+  nonFinite: invalid
+  belowMinCoverage: unavailable
+assumptions:
+- code: grid_load_boundary
+  description:
+    de: Netzbezug und Verbrauch müssen dieselbe Messgrenze haben. Netzladung der Batterie
+      darf den Anteil nicht verfälschen.
+    en: Grid import and use must share a measurement boundary. Battery charging from
+      the grid must not distort the share.
+  requiresEvidence: true
+thresholds:
+  batteryFullPercent: 95
+  batteryEmptyPercent: 5
+  nightStart: '22:00'
+  nightEnd: 06:00
+testVectors:
+- name: synthetic complete intervals
+  context:
+    start: '2026-01-01T00:00:00Z'
+    end: '2026-01-01T01:00:00Z'
+    timezone: Europe/Berlin
+    dataAsOf: '2026-01-01T01:00:00Z'
+  inputs:
+    imported:
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T00:30:00Z'
+      value: 1000
+      status: complete
+    - start: '2026-01-01T00:30:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 1000
+      status: complete
+    load:
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T00:30:00Z'
+      value: 1000
+      status: complete
+    - start: '2026-01-01T00:30:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 9000
+      status: complete
+  expected:
+    value: 20
+    coverage: 1
+    status: complete
+    absoluteTolerance: 1.0e-06
+  confirmedAssumptions:
+  - grid_load_boundary
