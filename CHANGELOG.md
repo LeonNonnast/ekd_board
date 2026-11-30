@@ -18,6 +18,7 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- fix(landing): Hotfix der Live-Seite (32fa20b) zusammengeführt; Inhalte waren in P2-T2 bereits übernommen: Texte nach ADR-015, keine Status-/Preisversprechen, vollständige Rechtstexte, `/app/login` bis zur echten Anmeldung umgeleitet.
 - feat: lokale App-Bausteine für Navigation, priorisierte Statusbänder, ehrliche Zahlen, Erklärfenster, Fehler, Ladezustände und Themes. DE/EN, Kontrast-/Tokenprüfung und Entwicklungs-/Test-Storyboard mit Komponenten-/Browserprüfungen; ADR-020/TASK-012. Keine neue Dependency oder öffentliche Funktion.
 
 - fix: Live-Streams unterscheiden Widerruf, Shutdown und langsame Empfänger; keine falsche Abmeldung bei Deployment oder weiterhin freigegebener Anlage. Schlüsselbezogene Abruffehler bleiben sitzungsgebunden, Scope-Budgetpausen behalten retryAt, Poll-Abbruch meldet Nichtverfügbarkeit. SSE-Schreibdeadline unter Auth-Fencing auf 100 ms reduziert; Regressionen und ADR-019 ergänzt.
