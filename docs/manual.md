@@ -62,3 +62,9 @@ EN: “See an example first” opens `/beispiel` with clearly labelled synthetic
 DE: Fehlende Messwerte sind keine gemessene Null. Summen enthalten nur vorhandene vollständige Messabschnitte. Angaben zur Stromherkunft setzen bestätigte Messgrenzen voraus. In unvollständigen Zeiträumen werden keine Werte hochgerechnet.
 
 EN: A missing reading is not a measured zero. Totals include only available whole measurement intervals. Statements about where electricity came from require confirmed measurement boundaries. Incomplete periods are not extrapolated.
+
+## Zusammenfassung und Berechnungsstand / Summary and calculation reference
+
+DE: Der Tagessatz verwendet dieselben Berechnungen wie die Zahlen. Bei unvollständigen Messungen sagt er „mindestens“ und nennt fehlende Messwerte. Für Herkunftsanteile reichen bloße Stromsummen nicht aus; ohne bestätigte Messgrenzen wird keine solche Aussage angezeigt. Die Schnittstelle liefert Zeitraum, Zeitzone, Abrufstand und Berechnungsreferenz für die Erklärung. Eurobeträge benötigen eigene, zeitlich passende Preise; die Berechnung enthält keine Grundgebühr.
+
+EN: The daily sentence uses the same calculations as the figures. Incomplete readings are marked “at least” with a missing-readings note. Energy totals alone do not prove where electricity came from; such statements require confirmed measurement boundaries. The interface supplies the period, time zone, retrieval reference and calculation reference for explanations. Euro amounts require your applicable prices and exclude standing charges.

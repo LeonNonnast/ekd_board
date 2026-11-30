@@ -23,7 +23,13 @@ type Range struct {
 	Min float64 `json:"min"`
 	Max float64 `json:"max"`
 }
+type OmittedInterval struct {
+	Start  time.Time `json:"start"`
+	End    time.Time `json:"end"`
+	Reason string    `json:"reason"`
+}
 type KpiResult struct {
+	OmittedIntervals     []OmittedInterval `json:"omittedIntervals"`
 	Value                any               `json:"value"`
 	Unit                 string            `json:"unit"`
 	Coverage             float64           `json:"coverage"`
@@ -73,6 +79,9 @@ type evaluation struct {
 	coverage                      float64
 	partial, invalid, unavailable bool
 	failure                       error
+	context                       EvalContext
+	thresholds                    Thresholds
+	omitted                       []OmittedInterval
 }
 
 // Evaluate expects a channel-keyed, immutable bundle and an explicit reproducibility context.
@@ -96,8 +105,8 @@ func (c *Catalog) Evaluate(ctx context.Context, key string, bundle Bundle, ec Ev
 	if config == "" {
 		config = "definition"
 	}
-	result := KpiResult{Unit: d.Result.Unit, Status: "unavailable", Assumptions: []string{}, DefinitionVersion: d.Version, Hash: d.hash, DataAsOf: ec.DataAsOf, Start: ec.Start, End: ec.End, Timezone: ec.Timezone, DSLVersion: DSLVersion, KernelVersion: KernelVersion, Dependencies: map[string]string{}, Thresholds: thresholds, ConfigurationVersion: config}
-	ev := &evaluation{budget: &budget{ctx: ctx}, series: map[string]*series{}}
+	result := KpiResult{OmittedIntervals: []OmittedInterval{}, Unit: d.Result.Unit, Status: "unavailable", Assumptions: []string{}, DefinitionVersion: d.Version, Hash: d.hash, DataAsOf: ec.DataAsOf, Start: ec.Start, End: ec.End, Timezone: ec.Timezone, DSLVersion: DSLVersion, KernelVersion: KernelVersion, Dependencies: map[string]string{}, Thresholds: thresholds, ConfigurationVersion: config}
+	ev := &evaluation{context: ec, thresholds: thresholds, budget: &budget{ctx: ctx}, series: map[string]*series{}}
 	assumptions := map[string]bool{}
 	for _, n := range nodes {
 		for _, in := range n.def.Inputs {
@@ -152,6 +161,7 @@ func (c *Catalog) Evaluate(ctx context.Context, key string, bundle Bundle, ec Ev
 			return result, problem("evaluation", n.def.key(), "formula", "program construction failed: "+e.Error())
 		}
 		out, _, e := prog.ContextEval(ctx, vars)
+		result.OmittedIntervals = append([]OmittedInterval{}, ev.omitted...)
 		if ev.failure != nil {
 			return result, ev.failure
 		}
@@ -163,6 +173,7 @@ func (c *Catalog) Evaluate(ctx context.Context, key string, bundle Bundle, ec Ev
 			return result, nil
 		}
 		if ev.unavailable {
+			result.Coverage = ev.coverage
 			return result, nil
 		}
 		if e != nil {
@@ -182,6 +193,12 @@ func (c *Catalog) Evaluate(ctx context.Context, key string, bundle Bundle, ec Ev
 				return result, nil
 			}
 			native = map[string]float64{"min": m["min"], "max": m["max"]}
+		} else if n.def.Result.Unit == "EUR" {
+			native = out.Value()
+			if _, ok := native.(string); !ok {
+				result.Status = "invalid"
+				return result, nil
+			}
 		} else {
 			native = out.Value()
 			if integer, ok := native.(int64); ok {
@@ -193,6 +210,7 @@ func (c *Catalog) Evaluate(ctx context.Context, key string, bundle Bundle, ec Ev
 				return result, nil
 			}
 		}
+		result.Coverage = ev.coverage
 		if ev.coverage+1e-12 < n.def.Quality.MinCoverage {
 			ev.unavailable = true
 		}
@@ -401,7 +419,7 @@ func (ev *evaluation) bindings() []cel.EnvOption {
 	binary := func(name, id string, fn func(ref.Val, ref.Val) ref.Val) cel.EnvOption {
 		return cel.Function(name, cel.Overload(id, []*cel.Type{n, n}, n, cel.BinaryBinding(fn)))
 	}
-	return []cel.EnvOption{
+	return append(ev.extendedBindings(), []cel.EnvOption{
 		unary("sumEnergy", "sum_energy", s, ev.aggregate("sum")),
 		unary("timeMean", "time_mean", s, ev.aggregate("mean")),
 		unary("peak", "peak", s, ev.aggregate("peak")),
@@ -437,7 +455,7 @@ func (ev *evaluation) bindings() []cel.EnvOption {
 			}
 			return a.(types.Int).Divide(b)
 		}))),
-	}
+	}...)
 }
 func (c *Catalog) testVectors(ctx context.Context, key string) error {
 	ctx, cancel := context.WithTimeout(ctx, c.definitions[key].remaining)
@@ -489,6 +507,10 @@ func (c *Catalog) testVectors(ctx context.Context, key string) error {
 func equalValue(a, b any, tolerance float64) bool {
 	if a == nil || b == nil {
 		return a == nil && b == nil
+	}
+	if x, ok := a.(string); ok {
+		y, ok := b.(string)
+		return ok && x == y
 	}
 	if x, ok := a.(float64); ok {
 		y, ok := b.(float64)

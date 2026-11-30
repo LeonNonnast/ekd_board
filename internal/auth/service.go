@@ -10,6 +10,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"github.com/LeonNonnast/ekd_board/internal/kpi"
+	seed "github.com/LeonNonnast/ekd_board/kpi"
 	"math"
 	"net/http"
 	"net/netip"
@@ -42,6 +45,7 @@ type Factory func(string) provider.Provider
 // mu serializes credential/session updates and finite response emission.
 // Provider I/O and downstream handlers run outside mu; their results are fenced.
 type Service struct {
+	kpis           *kpi.Catalog
 	db             *sql.DB
 	credentials    *memory.Store
 	budget         *budget.Store
@@ -61,6 +65,14 @@ func New(db *sql.DB, origin string, verifierKey []byte, factory Factory, trusted
 	if db == nil || len(verifierKey) != 32 || factory == nil || !strings.HasPrefix(origin, "https://") {
 		return nil, errors.New("auth configuration invalid")
 	}
+	sources, err := seed.Sources()
+	if err != nil {
+		return nil, err
+	}
+	catalog, err := kpi.Compile(context.Background(), sources)
+	if err != nil {
+		return nil, fmt.Errorf("starting KPI catalog: %w", err)
+	}
 	mem, err := memory.New()
 	if err != nil {
 		return nil, err
@@ -75,7 +87,7 @@ func New(db *sql.DB, origin string, verifierKey []byte, factory Factory, trusted
 		mem.Close()
 		return nil, err
 	}
-	return &Service{liveCache: cached.New(budget.New(db), 256, 16<<20), db: db, credentials: mem, budget: budget.New(db), pre: pre, limits: l, factory: factory, trustedProxies: append([]netip.Prefix(nil), trustedProxies...), origin: strings.TrimSuffix(origin, "/"), verifierKey: append([]byte(nil), verifierKey...)}, nil
+	return &Service{kpis: catalog, liveCache: cached.New(budget.New(db), 256, 16<<20), db: db, credentials: mem, budget: budget.New(db), pre: pre, limits: l, factory: factory, trustedProxies: append([]netip.Prefix(nil), trustedProxies...), origin: strings.TrimSuffix(origin, "/"), verifierKey: append([]byte(nil), verifierKey...)}, nil
 }
 func (s *Service) Close() {
 	s.mu.Lock()

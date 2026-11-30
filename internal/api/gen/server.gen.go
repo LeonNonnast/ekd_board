@@ -81,6 +81,30 @@ func (e Channel) Valid() bool {
 	}
 }
 
+// Defines values for ConclusionKey.
+const (
+	HistoryEnergy        ConclusionKey = "history.energy"
+	HistoryEnergyPartial ConclusionKey = "history.energyPartial"
+	HistoryNotFromGrid   ConclusionKey = "history.notFromGrid"
+	HistoryUnavailable   ConclusionKey = "history.unavailable"
+)
+
+// Valid indicates whether the value is a known member of the ConclusionKey enum.
+func (e ConclusionKey) Valid() bool {
+	switch e {
+	case HistoryEnergy:
+		return true
+	case HistoryEnergyPartial:
+		return true
+	case HistoryNotFromGrid:
+		return true
+	case HistoryUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ErrorCode.
 const (
 	ErrorCodeAccountConflict     ErrorCode = "account_conflict"
@@ -267,6 +291,75 @@ func (e HeartbeatEventType) Valid() bool {
 	}
 }
 
+// Defines values for KpiDefinitionStatus.
+const (
+	KpiDefinitionStatusCandidate KpiDefinitionStatus = "candidate"
+	KpiDefinitionStatusDisabled  KpiDefinitionStatus = "disabled"
+)
+
+// Valid indicates whether the value is a known member of the KpiDefinitionStatus enum.
+func (e KpiDefinitionStatus) Valid() bool {
+	switch e {
+	case KpiDefinitionStatusCandidate:
+		return true
+	case KpiDefinitionStatusDisabled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for KpiMeasurementUnit.
+const (
+	KpiMeasurementUnitH       KpiMeasurementUnit = "h"
+	KpiMeasurementUnitKW      KpiMeasurementUnit = "kW"
+	KpiMeasurementUnitKWh     KpiMeasurementUnit = "kWh"
+	KpiMeasurementUnitN1      KpiMeasurementUnit = "1"
+	KpiMeasurementUnitPercent KpiMeasurementUnit = "%"
+	KpiMeasurementUnitW       KpiMeasurementUnit = "W"
+	KpiMeasurementUnitWh      KpiMeasurementUnit = "Wh"
+)
+
+// Valid indicates whether the value is a known member of the KpiMeasurementUnit enum.
+func (e KpiMeasurementUnit) Valid() bool {
+	switch e {
+	case KpiMeasurementUnitH:
+		return true
+	case KpiMeasurementUnitKW:
+		return true
+	case KpiMeasurementUnitKWh:
+		return true
+	case KpiMeasurementUnitN1:
+		return true
+	case KpiMeasurementUnitPercent:
+		return true
+	case KpiMeasurementUnitW:
+		return true
+	case KpiMeasurementUnitWh:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for KpiResultOmittedIntervalsReason.
+const (
+	MissingPrice  KpiResultOmittedIntervalsReason = "missing_price"
+	PriceBoundary KpiResultOmittedIntervalsReason = "price_boundary"
+)
+
+// Valid indicates whether the value is a known member of the KpiResultOmittedIntervalsReason enum.
+func (e KpiResultOmittedIntervalsReason) Valid() bool {
+	switch e {
+	case MissingPrice:
+		return true
+	case PriceBoundary:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Language.
 const (
 	De Language = "de"
@@ -344,13 +437,13 @@ func (e LiveStatus) Valid() bool {
 
 // Defines values for MoneyUnit.
 const (
-	Ct MoneyUnit = "ct"
+	EUR MoneyUnit = "EUR"
 )
 
 // Valid indicates whether the value is a known member of the MoneyUnit enum.
 func (e MoneyUnit) Valid() bool {
 	switch e {
-	case Ct:
+	case EUR:
 		return true
 	default:
 		return false
@@ -828,6 +921,15 @@ type AccountAccess string
 // Channel defines model for Channel.
 type Channel string
 
+// Conclusion Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations.
+type Conclusion struct {
+	Key    ConclusionKey      `json:"key"`
+	Values map[string]float64 `json:"values"`
+}
+
+// ConclusionKey defines model for Conclusion.Key.
+type ConclusionKey string
+
 // ConsentChange Grant requires matching current terms. Revocation increments generation, deletes credentials, stops jobs and fences in-flight commits. Logout alone does not revoke.
 type ConsentChange struct {
 	DeleteMeasurements *bool `json:"deleteMeasurements,omitempty"`
@@ -943,25 +1045,68 @@ type Installation struct {
 
 // KpiDefinition Backend definitions own all computations. Explanation text uses everyday language in both locales.
 type KpiDefinition struct {
+	Explanation  LocalizedExplanation `json:"explanation"`
 	Explanations struct {
 		De LocalizedExplanation `json:"de"`
 		En LocalizedExplanation `json:"en"`
 	} `json:"explanations"`
-	Hash             string    `json:"hash"`
-	Id               string    `json:"id"`
-	RequiredChannels []Channel `json:"requiredChannels"`
-	Unit             string    `json:"unit"`
-	Version          string    `json:"version"`
+	Hash             string              `json:"hash"`
+	Id               string              `json:"id"`
+	RequiredChannels []Channel           `json:"requiredChannels"`
+	Status           KpiDefinitionStatus `json:"status"`
+	Unit             string              `json:"unit"`
+	Version          string              `json:"version"`
+}
+
+// KpiDefinitionStatus defines model for KpiDefinition.Status.
+type KpiDefinitionStatus string
+
+// KpiMeasurement defines model for KpiMeasurement.
+type KpiMeasurement struct {
+	// Coverage Valid common duration / requested duration, never an average of daily ratios.
+	Coverage Coverage           `json:"coverage"`
+	Quality  Quality            `json:"quality"`
+	Unit     KpiMeasurementUnit `json:"unit"`
+
+	// Value Number, decimal EUR string, or observed min/max. Missing and invalid values are null.
+	Value KpiMeasurement_Value `json:"value"`
+}
+
+// KpiMeasurementUnit defines model for KpiMeasurement.Unit.
+type KpiMeasurementUnit string
+
+// KpiMeasurementValue0 defines model for KpiMeasurement.Value.0.
+type KpiMeasurementValue0 = float64
+
+// KpiMeasurementValue1 defines model for KpiMeasurement.Value.1.
+type KpiMeasurementValue1 struct {
+	Max float64 `json:"max"`
+	Min float64 `json:"min"`
+}
+
+// KpiMeasurement_Value Number, decimal EUR string, or observed min/max. Missing and invalid values are null.
+type KpiMeasurement_Value struct {
+	union json.RawMessage
 }
 
 // KpiResult defines model for KpiResult.
 type KpiResult struct {
-	Assumptions       []string         `json:"assumptions"`
-	DefinitionHash    string           `json:"definitionHash"`
-	DefinitionVersion string           `json:"definitionVersion"`
-	Id                string           `json:"id"`
-	Result            KpiResult_Result `json:"result"`
+	Assumptions       []string `json:"assumptions"`
+	DefinitionHash    string   `json:"definitionHash"`
+	DefinitionVersion string   `json:"definitionVersion"`
+	Id                string   `json:"id"`
+
+	// OmittedIntervals Observed native energy buckets omitted from money because no single valid price covers them.
+	OmittedIntervals *[]struct {
+		End    time.Time                       `json:"end"`
+		Reason KpiResultOmittedIntervalsReason `json:"reason"`
+		Start  time.Time                       `json:"start"`
+	} `json:"omittedIntervals,omitempty"`
+	Result KpiResult_Result `json:"result"`
 }
+
+// KpiResultOmittedIntervalsReason defines model for KpiResult.OmittedIntervals.Reason.
+type KpiResultOmittedIntervalsReason string
 
 // KpiResult_Result defines model for KpiResult.Result.
 type KpiResult_Result struct {
@@ -970,7 +1115,9 @@ type KpiResult_Result struct {
 
 // Kpis defines model for Kpis.
 type Kpis struct {
-	Results []KpiResult `json:"results"`
+	// Conclusion Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations.
+	Conclusion Conclusion  `json:"conclusion"`
+	Results    []KpiResult `json:"results"`
 
 	// Window Half-open [start,end); local period boundaries converted to UTC. Week starts Monday; date selects containing period.
 	Window Window `json:"window"`
@@ -1072,11 +1219,16 @@ type Quality string
 
 // Series defines model for Series.
 type Series struct {
-	Series []struct {
-		Channel       Channel            `json:"channel"`
-		MaxGapSeconds *int               `json:"maxGapSeconds,omitempty"`
-		Method        SeriesSeriesMethod `json:"method"`
-		Points        []SeriesPoint      `json:"points"`
+	// Conclusion Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations.
+	Conclusion *Conclusion `json:"conclusion,omitempty"`
+	Series     []struct {
+		Channel           Channel            `json:"channel"`
+		DefinitionHash    *string            `json:"definitionHash,omitempty"`
+		DefinitionId      *string            `json:"definitionId,omitempty"`
+		DefinitionVersion *string            `json:"definitionVersion,omitempty"`
+		MaxGapSeconds     *int               `json:"maxGapSeconds,omitempty"`
+		Method            SeriesSeriesMethod `json:"method"`
+		Points            []SeriesPoint      `json:"points"`
 
 		// Total Unknown values are null, never zero. unavailable/invalid require null. Units are explicit; monetary totals use Money, tariff rates use TariffRate.
 		Total *Value `json:"total,omitempty"`
@@ -1376,6 +1528,12 @@ type PutTariffsParams struct {
 // PutTariffsParamsXCSRFProtection defines parameters for PutTariffs.
 type PutTariffsParamsXCSRFProtection string
 
+// GetKpiDefinitionsParams defines parameters for GetKpiDefinitions.
+type GetKpiDefinitionsParams struct {
+	// AcceptLanguage Supported DE/EN language ranges with q weights. Authorized preference is the fallback.
+	AcceptLanguage *string `json:"Accept-Language,omitempty"`
+}
+
 // PutPreferencesParams defines parameters for PutPreferences.
 type PutPreferencesParams struct {
 	// XCSRFProtection Fixed same-origin intent marker; required in addition to exact Origin and Fetch Metadata checks, including login. Not a secret or session token.
@@ -1409,22 +1567,84 @@ type PutPreferencesJSONRequestBody = Preferences
 // PutSyncConsentJSONRequestBody defines body for PutSyncConsent for application/json ContentType.
 type PutSyncConsentJSONRequestBody = ConsentChange
 
-// AsValue returns the union data inside the KpiResult_Result as a Value
-func (t KpiResult_Result) AsValue() (Value, error) {
-	var body Value
+// AsKpiMeasurementValue0 returns the union data inside the KpiMeasurement_Value as a KpiMeasurementValue0
+func (t KpiMeasurement_Value) AsKpiMeasurementValue0() (KpiMeasurementValue0, error) {
+	var body KpiMeasurementValue0
 	err := runtime.JSONUnmarshal(t.union, &body)
 	return body, err
 }
 
-// FromValue overwrites any union data inside the KpiResult_Result as the provided Value
-func (t *KpiResult_Result) FromValue(v Value) error {
+// FromKpiMeasurementValue0 overwrites any union data inside the KpiMeasurement_Value as the provided KpiMeasurementValue0
+func (t *KpiMeasurement_Value) FromKpiMeasurementValue0(v KpiMeasurementValue0) error {
 	b, err := runtime.JSONMarshal(v)
 	t.union = b
 	return err
 }
 
-// MergeValue performs a merge with any union data inside the KpiResult_Result, using the provided Value
-func (t *KpiResult_Result) MergeValue(v Value) error {
+// MergeKpiMeasurementValue0 performs a merge with any union data inside the KpiMeasurement_Value, using the provided KpiMeasurementValue0
+func (t *KpiMeasurement_Value) MergeKpiMeasurementValue0(v KpiMeasurementValue0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsKpiMeasurementValue1 returns the union data inside the KpiMeasurement_Value as a KpiMeasurementValue1
+func (t KpiMeasurement_Value) AsKpiMeasurementValue1() (KpiMeasurementValue1, error) {
+	var body KpiMeasurementValue1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromKpiMeasurementValue1 overwrites any union data inside the KpiMeasurement_Value as the provided KpiMeasurementValue1
+func (t *KpiMeasurement_Value) FromKpiMeasurementValue1(v KpiMeasurementValue1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeKpiMeasurementValue1 performs a merge with any union data inside the KpiMeasurement_Value, using the provided KpiMeasurementValue1
+func (t *KpiMeasurement_Value) MergeKpiMeasurementValue1(v KpiMeasurementValue1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t KpiMeasurement_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *KpiMeasurement_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsKpiMeasurement returns the union data inside the KpiResult_Result as a KpiMeasurement
+func (t KpiResult_Result) AsKpiMeasurement() (KpiMeasurement, error) {
+	var body KpiMeasurement
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromKpiMeasurement overwrites any union data inside the KpiResult_Result as the provided KpiMeasurement
+func (t *KpiResult_Result) FromKpiMeasurement(v KpiMeasurement) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeKpiMeasurement performs a merge with any union data inside the KpiResult_Result, using the provided KpiMeasurement
+func (t *KpiResult_Result) MergeKpiMeasurement(v KpiMeasurement) error {
 	b, err := runtime.JSONMarshal(v)
 	if err != nil {
 		return err
@@ -1690,7 +1910,7 @@ type ServerInterface interface {
 	PutTariffs(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params PutTariffsParams)
 	// GetKpiDefinitions GetKpiDefinitions
 	// (GET /v1/kpis/definitions)
-	GetKpiDefinitions(w http.ResponseWriter, r *http.Request)
+	GetKpiDefinitions(w http.ResponseWriter, r *http.Request, params GetKpiDefinitionsParams)
 	// GetMe GetMe
 	// (GET /v1/me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -1800,7 +2020,7 @@ func (_ Unimplemented) PutTariffs(w http.ResponseWriter, r *http.Request, id ope
 
 // GetKpiDefinitions GetKpiDefinitions
 // (GET /v1/kpis/definitions)
-func (_ Unimplemented) GetKpiDefinitions(w http.ResponseWriter, r *http.Request) {
+func (_ Unimplemented) GetKpiDefinitions(w http.ResponseWriter, r *http.Request, params GetKpiDefinitionsParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2491,8 +2711,35 @@ func (siw *ServerInterfaceWrapper) PutTariffs(w http.ResponseWriter, r *http.Req
 // GetKpiDefinitions operation middleware
 func (siw *ServerInterfaceWrapper) GetKpiDefinitions(w http.ResponseWriter, r *http.Request) {
 
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetKpiDefinitionsParams
+
+	headers := r.Header
+
+	// ------------- Optional header parameter "Accept-Language" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Accept-Language")]; found {
+		var AcceptLanguage string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Accept-Language", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Accept-Language", valueList[0], &AcceptLanguage, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Accept-Language", Err: err})
+			return
+		}
+
+		params.AcceptLanguage = &AcceptLanguage
+
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetKpiDefinitions(w, r)
+		siw.Handler.GetKpiDefinitions(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -7159,6 +7406,7 @@ func (response PutTariffsdefaultJSONResponse) VisitPutTariffsResponse(w http.Res
 }
 
 type GetKpiDefinitionsRequestObject struct {
+	Params GetKpiDefinitionsParams
 }
 
 type GetKpiDefinitionsResponseObject interface {
@@ -9754,8 +10002,10 @@ func (sh *strictHandler) PutTariffs(w http.ResponseWriter, r *http.Request, id o
 }
 
 // GetKpiDefinitions operation middleware
-func (sh *strictHandler) GetKpiDefinitions(w http.ResponseWriter, r *http.Request) {
+func (sh *strictHandler) GetKpiDefinitions(w http.ResponseWriter, r *http.Request, params GetKpiDefinitionsParams) {
 	var request GetKpiDefinitionsRequestObject
+
+	request.Params = params
 
 	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
 		return sh.ssi.GetKpiDefinitions(ctx, request.(GetKpiDefinitionsRequestObject))

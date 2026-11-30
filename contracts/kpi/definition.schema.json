@@ -268,6 +268,13 @@
       },
       "minItems": 1,
       "maxItems": 100
+    },
+    "role": {
+      "enum": [
+        "energy_total",
+        "level_range",
+        "detail"
+      ]
     }
   },
   "required": [
@@ -483,6 +490,60 @@
         },
         "dataAsOf": {
           "$ref": "#/$defs/instant"
+        },
+        "tariffs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "import": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "$ref": "#/$defs/instant"
+                  },
+                  "end": {
+                    "$ref": "#/$defs/instant"
+                  },
+                  "centsPerKWh": {
+                    "$ref": "#/$defs/decimal"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end",
+                  "centsPerKWh"
+                ]
+              }
+            },
+            "export": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "$ref": "#/$defs/instant"
+                  },
+                  "end": {
+                    "$ref": "#/$defs/instant"
+                  },
+                  "centsPerKWh": {
+                    "$ref": "#/$defs/decimal"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end",
+                  "centsPerKWh"
+                ]
+              }
+            }
+          }
         }
       },
       "required": [

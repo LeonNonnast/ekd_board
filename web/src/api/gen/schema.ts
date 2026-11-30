@@ -401,7 +401,7 @@ export interface components {
         Money: {
             value: string | null;
             /** @enum {string} */
-            unit: "ct";
+            unit: "EUR";
             quality: components["schemas"]["Quality"];
             coverage: components["schemas"]["Coverage"];
         };
@@ -587,7 +587,11 @@ export interface components {
         };
         Series: {
             window: components["schemas"]["Window"];
+            conclusion?: components["schemas"]["Conclusion"];
             series: {
+                definitionId?: string;
+                definitionVersion?: string;
+                definitionHash?: string;
                 channel: components["schemas"]["Channel"];
                 /** @enum {string} */
                 method: "native" | "integration";
@@ -607,6 +611,9 @@ export interface components {
             id: string;
             version: string;
             hash: string;
+            /** @enum {string} */
+            status: "candidate" | "disabled";
+            explanation: components["schemas"]["LocalizedExplanation"];
             explanations: {
                 de: components["schemas"]["LocalizedExplanation"];
                 en: components["schemas"]["LocalizedExplanation"];
@@ -614,16 +621,47 @@ export interface components {
             unit: string;
             requiredChannels: components["schemas"]["Channel"][];
         };
+        KpiMeasurement: {
+            /** @description Number, decimal EUR string, or observed min/max. Missing and invalid values are null. */
+            value: (number | null) | {
+                /** Format: double */
+                min: number;
+                /** Format: double */
+                max: number;
+            };
+            /** @enum {string} */
+            unit: "W" | "kW" | "Wh" | "kWh" | "%" | "h" | "1";
+            quality: components["schemas"]["Quality"];
+            coverage: components["schemas"]["Coverage"];
+        };
         KpiResult: {
             id: string;
             definitionVersion: string;
             definitionHash: string;
-            result: components["schemas"]["Value"] | components["schemas"]["Money"];
+            result: components["schemas"]["KpiMeasurement"] | components["schemas"]["Money"];
+            /** @description Observed native energy buckets omitted from money because no single valid price covers them. */
+            omittedIntervals?: {
+                /** Format: date-time */
+                start: string;
+                /** Format: date-time */
+                end: string;
+                /** @enum {string} */
+                reason: "missing_price" | "price_boundary";
+            }[];
             assumptions: string[];
+        };
+        /** @description Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations. */
+        Conclusion: {
+            /** @enum {string} */
+            key: "history.energy" | "history.energyPartial" | "history.notFromGrid" | "history.unavailable";
+            values: {
+                [key: string]: number;
+            };
         };
         Kpis: {
             window: components["schemas"]["Window"];
             results: components["schemas"]["KpiResult"][];
+            conclusion: components["schemas"]["Conclusion"];
         };
         /** @description Threshold IDs, defaults and accepted ranges are supplied by backend definitions; no frontend formulas. */
         Settings: {
@@ -1144,7 +1182,10 @@ export interface operations {
     GetKpiDefinitions: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Supported DE/EN language ranges with q weights. Authorized preference is the fallback. */
+                "Accept-Language"?: string;
+            };
             path?: never;
             cookie?: never;
         };

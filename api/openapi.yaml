@@ -455,6 +455,13 @@ paths:
       - Product
       security:
       - sessionCookie: []
+      parameters:
+      - name: Accept-Language
+        in: header
+        required: false
+        schema:
+          type: string
+        description: Supported DE/EN language ranges with q weights. Authorized preference is the fallback.
       responses:
         '200':
           description: Successful private response.
@@ -1199,7 +1206,7 @@ components:
         unit:
           type: string
           enum:
-          - ct
+          - EUR
         quality:
           $ref: '#/components/schemas/Quality'
         coverage:
@@ -1588,12 +1595,20 @@ components:
       properties:
         window:
           $ref: '#/components/schemas/Window'
+        conclusion:
+          $ref: '#/components/schemas/Conclusion'
         series:
           type: array
           items:
             type: object
             additionalProperties: false
             properties:
+              definitionId:
+                type: string
+              definitionVersion:
+                type: string
+              definitionHash:
+                type: string
               channel:
                 $ref: '#/components/schemas/Channel'
               method:
@@ -1644,6 +1659,11 @@ components:
           type: string
         hash:
           type: string
+        status:
+          type: string
+          enum: [candidate, disabled]
+        explanation:
+          $ref: '#/components/schemas/LocalizedExplanation'
         explanations:
           type: object
           additionalProperties: false
@@ -1666,9 +1686,39 @@ components:
       - version
       - hash
       - explanations
+      - status
+      - explanation
       - unit
       - requiredChannels
       description: Backend definitions own all computations. Explanation text uses everyday language in both locales.
+    KpiMeasurement:
+      type: object
+      additionalProperties: false
+      properties:
+        value:
+          description: Number, decimal EUR string, or observed min/max. Missing and invalid values are null.
+          oneOf:
+          - type: number
+            format: double
+            nullable: true
+          - type: object
+            additionalProperties: false
+            properties:
+              min:
+                type: number
+                format: double
+              max:
+                type: number
+                format: double
+            required: [min, max]
+        unit:
+          type: string
+          enum: [W, kW, Wh, kWh, "%", h, "1"]
+        quality:
+          $ref: '#/components/schemas/Quality'
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+      required: [value, unit, quality, coverage]
     KpiResult:
       type: object
       additionalProperties: false
@@ -1681,18 +1731,44 @@ components:
           type: string
         result:
           oneOf:
-          - $ref: '#/components/schemas/Value'
+          - $ref: '#/components/schemas/KpiMeasurement'
           - $ref: '#/components/schemas/Money'
+        omittedIntervals:
+          description: Observed native energy buckets omitted from money because no single valid price covers them.
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              start:
+                type: string
+                format: date-time
+              end:
+                type: string
+                format: date-time
+              reason:
+                type: string
+                enum: [missing_price, price_boundary]
+            required: [start, end, reason]
         assumptions:
           type: array
           items:
             type: string
-      required:
-      - id
-      - definitionVersion
-      - definitionHash
-      - result
-      - assumptions
+      required: [id, definitionVersion, definitionHash, result, assumptions]
+    Conclusion:
+      description: Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations.
+      type: object
+      additionalProperties: false
+      properties:
+        key:
+          type: string
+          enum: [history.energy, history.energyPartial, history.notFromGrid, history.unavailable]
+        values:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+      required: [key, values]
     Kpis:
       type: object
       additionalProperties: false
@@ -1703,9 +1779,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/KpiResult'
-      required:
-      - window
-      - results
+        conclusion:
+          $ref: '#/components/schemas/Conclusion'
+      required: [window, results, conclusion]
     Settings:
       type: object
       additionalProperties: false

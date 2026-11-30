@@ -1,0 +1,70 @@
+schemaVersion: 1
+dsl: cel-kpi/v1
+id: RETURN
+version: 1
+status: disabled
+name:
+  de: Bisher gedeckte Anlagenkosten
+  en: System costs recovered
+description:
+  de: Bisher gedeckte Anlagenkosten.
+  en: System costs recovered.
+explain:
+  was:
+    de: Bisher gedeckte Anlagenkosten.
+    en: System costs recovered.
+  wie:
+    de: 'Nicht verfügbar: Die Messgrenzen und die Herkunft des Batteriestroms sind
+      nicht bestätigt. Daraus wird keine Ersparnis berechnet.'
+    en: 'Unavailable: measurement boundaries and the origin of battery energy are
+      unconfirmed. No savings are calculated from these readings.'
+  vollstaendigkeit:
+    de: Fehlende Zeitabschnitte werden nicht ergänzt. Die Erklärung nennt den Zeitraum
+      und die fehlenden Messwerte.
+    en: Missing intervals are not filled. The explanation identifies the period and
+      missing readings.
+inputs:
+  energy:
+    channel: pv
+    kind: energy
+    unit: Wh
+dependencies: []
+formula: unavailable()
+result:
+  unit: '%'
+  shape: scalar
+quality:
+  minCoverage: 0.95
+  zeroDenominator: unavailable
+  alignment: common_whole_intervals
+  nonFinite: invalid
+  belowMinCoverage: unavailable
+assumptions: []
+thresholds:
+  batteryFullPercent: 95
+  batteryEmptyPercent: 5
+  nightStart: '22:00'
+  nightEnd: 06:00
+testVectors:
+- name: synthetic complete intervals
+  context:
+    start: '2026-01-01T00:00:00Z'
+    end: '2026-01-01T01:00:00Z'
+    timezone: Europe/Berlin
+    dataAsOf: '2026-01-01T01:00:00Z'
+  inputs:
+    energy:
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T00:30:00Z'
+      value: 250
+      status: complete
+    - start: '2026-01-01T00:30:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 250
+      status: complete
+  expected:
+    value: null
+    coverage: 1
+    status: unavailable
+    absoluteTolerance: 1.0e-06
+  confirmedAssumptions: []

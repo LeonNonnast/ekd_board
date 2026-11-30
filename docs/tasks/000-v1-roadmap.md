@@ -598,3 +598,5 @@ TRD: TRD-001 R01, R07; TRD-003 D09; TRD-004 §10, §11.
 - In P9: vollständiger Test laut TRD-004 §11 (mindestens 5 Laien, davon mindestens 2 über 60, plus 2 interessierte Nutzer), danach Schlüssel rotieren.
 
 P5-T2-Implementierungsnachweis: [TASK-016](016-kpi-engine-registry.md), [ADR-023](../adr/023-kpi-engine-registry.md). Begrenzter ausführbarer Kern nach ADR-012 mit Schema-/Einheiten-/DAG-/Intervallprüfung, lokaler Kalenderdimension und Shell-Registry samt Migration 4/atomarem Manifest-Rollback implementiert und lokal geprüft. Erweiterte Masken-/Fenster-/Hysterese-/Tariffunktionen werden bis zum geprüften Ausbau abgelehnt. Kein aktivierter Katalog oder KPI-API-/Dashboard-Anschluss; Orchestrator-/KPI-/SQL-Review bleibt offen.
+
+P5-T3-Implementierungsnachweis: [TASK-017](017-kpi-katalog-api.md), [ADR-024](../adr/024-kpi-katalog-live-api.md). Startkatalog und autorisierte LIVE-KPI-/Series-API, exakter Geldkern, Dashboard-Fazit aus API-Werten. Kein Sync-DB-Adapter oder Tarifformular; B06/B07 ohne belegte Voraussetzungen offen.

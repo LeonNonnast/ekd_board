@@ -1,0 +1,68 @@
+schemaVersion: 1
+dsl: cel-kpi/v1
+id: E07
+version: 1
+status: candidate
+name:
+  de: Durchschnitt pro Stunde
+  en: Average per hour
+description:
+  de: Durchschnitt pro Stunde.
+  en: Average per hour.
+explain:
+  was:
+    de: Durchschnitt pro Stunde.
+    en: Average per hour.
+  wie:
+    de: Verbrauch geteilt durch die Stunden beziehungsweise lokalen Kalendertage im Zeitraum. Nur bei
+      vollständigen Messwerten.
+    en: Energy used divided by hours or local calendar days in the period. Requires complete readings.
+  vollstaendigkeit:
+    de: Fehlende Zeitabschnitte werden nicht ergänzt. Die Erklärung nennt den Zeitraum und die fehlenden
+      Messwerte.
+    en: Missing intervals are not filled. The explanation identifies the period and missing readings.
+inputs:
+  energy:
+    channel: total_load
+    kind: energy
+    unit: Wh
+dependencies: []
+formula: averageEnergy(energy, "hour")
+result:
+  unit: kWh
+  shape: scalar
+quality:
+  minCoverage: 1
+  zeroDenominator: unavailable
+  alignment: common_whole_intervals
+  nonFinite: invalid
+  belowMinCoverage: unavailable
+assumptions: []
+thresholds:
+  batteryFullPercent: 95
+  batteryEmptyPercent: 5
+  nightStart: '22:00'
+  nightEnd: 06:00
+testVectors:
+- name: synthetic complete intervals
+  context:
+    start: '2026-01-01T00:00:00Z'
+    end: '2026-01-01T01:00:00Z'
+    timezone: Europe/Berlin
+    dataAsOf: '2026-01-01T01:00:00Z'
+  inputs:
+    energy:
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T00:30:00Z'
+      value: 250
+      status: complete
+    - start: '2026-01-01T00:30:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 250
+      status: complete
+  expected:
+    value: 0.5
+    coverage: 1
+    status: complete
+    absoluteTolerance: 1.0e-06
+  confirmedAssumptions: []

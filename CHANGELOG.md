@@ -18,6 +18,10 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- feat(kpi): eingebetteter DE/EN-Startkatalog mit 28 vektor-geprüften Definitionen, Nacht-/Durchschnitts-/Gerätebeobachtungen und rationaler zeitgültiger Tarifrechnung. E10/Ersparnis/„gelohnt“ gesperrt; ungeklärte Messgrenzen bleiben unverfügbar.
+- feat(api): lokalisierte KPI-Definitionen, autorisierte LIVE-KPI-Auswertung und native Tages-/Wochen-/Monats-/Jahresreihen mit Version/Hash und backendbasiertem Fazit. Gemeinsames Budget/Cache, atomare Registry-Snapshots, Cross-Tenant-/Fixture-/DST-Tests; Dashboard formatiert API-Sätze ohne Formeln. ADR-024/TASK-017.
+- test(i18n): bestehende DE/EN-Verbotsprüfung auf öffentliche YAML-Erklärtexte erweitert. Keine neue Migration, Pflichtvariable oder Railway-Änderung.
+
 - feat(kpi): isolierte CEL-Engine mit striktem YAML/JSON-Schema, Einheiten-/DAG-Prüfung, gemeinsamer nativer Coverage, expliziter Integration, DST-Kalendergrenzen, Herkunftsmetadaten und Ressourcenlimits. Parser-/Auswertungs-Fuzztests und fachliche Grenzfälle.
 - feat(kpi): Migration 4 für unveränderliche Definitionen und vollständige Registry-Generationen; atomare Aktivierung/Rollback und Shell-CLI im Server-Binary, ohne HTTP-Editor. Echte PostgreSQL-Tests einschließlich Formelwechsel ohne Go-Build und paralleler Snapshots. ADR-023/TASK-016; kein Katalog-/UI-Anschluss.
 - build(kpi): geprüfte CEL-/Schema-/YAML-Pins und Lizenzinventur je Modulversion; Auth-sqlc auf die eigenen Migrationen begrenzt. Keine neue Pflichtvariable oder Railway-Änderung.

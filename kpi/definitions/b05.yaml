@@ -1,0 +1,73 @@
+schemaVersion: 1
+dsl: cel-kpi/v1
+id: B05
+role: level_range
+version: 1
+status: candidate
+name:
+  de: Niedrigster und höchster Füllstand
+  en: Lowest and highest charge level
+description:
+  de: Das waren die gemeldeten Grenzen Ihres Batterie-Füllstands.
+  en: These were the reported limits of your battery charge level.
+explain:
+  was:
+    de: Das waren die gemeldeten Grenzen Ihres Batterie-Füllstands.
+    en: These were the reported limits of your battery charge level.
+  wie:
+    de: Angezeigt werden der kleinste und größte gemeldete Füllstand im gewählten
+      Zeitraum. Zwischen Messungen kann der Füllstand abweichen.
+    en: The lowest and highest reported charge levels in the selected period are shown.
+      Levels between measurements may differ.
+  vollstaendigkeit:
+    de: Fehlende Zeitabschnitte werden nicht ergänzt. Die Erklärung nennt den Zeitraum
+      und die fehlenden Messwerte.
+    en: Missing intervals are not filled. The explanation identifies the period and
+      missing readings.
+inputs:
+  soc:
+    channel: battery_soc
+    kind: percent
+    unit: '%'
+dependencies: []
+formula: extrema(soc)
+result:
+  unit: '%'
+  shape: range
+quality:
+  minCoverage: 0.95
+  zeroDenominator: unavailable
+  alignment: common_whole_intervals
+  nonFinite: invalid
+  belowMinCoverage: unavailable
+assumptions: []
+thresholds:
+  batteryFullPercent: 95
+  batteryEmptyPercent: 5
+  nightStart: '22:00'
+  nightEnd: 06:00
+testVectors:
+- name: synthetic complete intervals
+  context:
+    start: '2026-01-01T00:00:00Z'
+    end: '2026-01-01T01:00:00Z'
+    timezone: Europe/Berlin
+    dataAsOf: '2026-01-01T01:00:00Z'
+  inputs:
+    soc:
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T00:30:00Z'
+      value: 5
+      status: complete
+    - start: '2026-01-01T00:30:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 95
+      status: complete
+  expected:
+    value:
+      min: 5
+      max: 95
+    coverage: 1
+    status: complete
+    absoluteTolerance: 1.0e-06
+  confirmedAssumptions: []

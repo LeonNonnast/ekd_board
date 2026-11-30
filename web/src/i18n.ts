@@ -1,6 +1,15 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    history: {
+      energy:
+        "Ihre Anlage hat {solar} kWh Solarstrom erzeugt. Aus dem Netz kamen {imported} kWh.",
+      energyPartial:
+        "Ihre Anlage hat mindestens {solar} kWh Solarstrom erzeugt. Aus dem Netz kamen mindestens {imported} kWh. Es fehlen Messwerte.",
+      notFromGrid:
+        "In diesem Zeitraum kamen {percent} % Ihres Stroms nicht aus dem Netz.",
+      unavailable: "Für eine Zusammenfassung fehlen Messwerte.",
+    },
     demo: {
       try: "Erst mal ein Beispiel ansehen",
       banner: "Beispiel – das ist nicht Ihre Anlage",
@@ -354,6 +363,15 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    history: {
+      energy:
+        "Your system generated {solar} kWh of solar energy. {imported} kWh came from the grid.",
+      energyPartial:
+        "Your system generated at least {solar} kWh of solar energy. At least {imported} kWh came from the grid. Some readings are missing.",
+      notFromGrid:
+        "In this period, {percent} % of your electricity did not come from the grid.",
+      unavailable: "Readings are missing for a summary.",
+    },
     demo: {
       try: "See an example first",
       banner: "Example – this is not your system",

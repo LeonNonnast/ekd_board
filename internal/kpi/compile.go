@@ -51,6 +51,9 @@ func seriesUnit(u string) dimension { d := unit(u); d.shape = "series"; return d
 func shaped(u, s string) dimension  { d := unit(u); d.shape = s; return d }
 func boolDimension() dimension      { return dimension{shape: "bool"} }
 func (d dimension) celType() *cel.Type {
+	if d == unit("EUR") {
+		return cel.StringType
+	}
 	switch d.shape {
 	case "series":
 		return cel.StringType
@@ -63,6 +66,7 @@ func (d dimension) celType() *cel.Type {
 }
 
 type compiled struct {
+	scoped    bool
 	def       *definition
 	env       *cel.Env
 	ast       *cel.Ast
@@ -265,6 +269,12 @@ func declarations() []cel.EnvOption {
 		cel.Function("_-_", cel.Overload("subtract_double", []*cel.Type{n, n}, n), cel.Overload("subtract_int64", []*cel.Type{cel.IntType, cel.IntType}, cel.IntType)),
 		cel.Function("_*_", cel.Overload("multiply_double", []*cel.Type{n, n}, n), cel.Overload("multiply_int64", []*cel.Type{cel.IntType, cel.IntType}, cel.IntType)),
 		cel.Function("_/_", cel.Overload("divide_double", []*cel.Type{n, n}, n), cel.Overload("divide_int64", []*cel.Type{cel.IntType, cel.IntType}, cel.IntType)),
+		cel.Function("unavailable", cel.Overload("unavailable", []*cel.Type{}, n)),
+		cel.Function("averageEnergy", cel.Overload("average_energy", []*cel.Type{s, s}, n)),
+		cel.Function("nightEnergy", cel.Overload("night_energy", []*cel.Type{s, s, s}, n)),
+		cel.Function("activeDuration", cel.Overload("active_duration", []*cel.Type{s, n}, n)),
+		cel.Function("coincidentEnergy", cel.Overload("coincident_energy", []*cel.Type{s, s}, n)),
+		cel.Function("tariffCost", cel.Overload("tariff_cost", []*cel.Type{s, s}, s)),
 		cel.Function("sumEnergy", cel.Overload("sum_energy", []*cel.Type{s}, n)),
 		cel.Function("toKWh", cel.Overload("to_kwh", []*cel.Type{n}, n)),
 		cel.Function("toWh", cel.Overload("to_wh", []*cel.Type{n}, n)),
@@ -285,7 +295,11 @@ func compileOne(ctx context.Context, item *compiled, c *Catalog) error {
 		options = append(options, cel.Variable(alias, cel.StringType))
 	}
 	for _, dep := range d.Dependencies {
-		target := c.definitions[fmt.Sprintf("%s@%d", dep.ID, dep.Version)].def
+		targetNode := c.definitions[fmt.Sprintf("%s@%d", dep.ID, dep.Version)]
+		if targetNode.scoped {
+			return problem("compile", d.key(), "dependencies", "windowed observations cannot be composed in kernel 2")
+		}
+		target := targetNode.def
 		dim := shaped(target.Result.Unit, target.Result.Shape)
 		dims[dep.Alias] = dim
 		options = append(options, cel.Variable(dep.Alias, dim.celType()))
@@ -305,6 +319,16 @@ func compileOne(ctx context.Context, item *compiled, c *Catalog) error {
 			code = "resource_limit"
 		}
 		return problem(code, d.key(), "formula", message)
+	}
+	// Scoped aggregates own a different requested duration. Until series windows
+	// are typed values, prevent combining their coverage with another aggregate.
+	checked, err := cel.AstToCheckedExpr(ast)
+	if err != nil {
+		return err
+	}
+	scopedRoot := checked.Expr
+	if call := scopedRoot.GetCallExpr(); call != nil && call.Function == "toKWh" {
+		scopedRoot = call.Args[0]
 	}
 	count := 0
 	var infer func(*exprpb.Expr, int) (dimension, error)
@@ -356,6 +380,63 @@ func compileOne(ctx context.Context, item *compiled, c *Catalog) error {
 			return fail("unit_mismatch", "incompatible types or units for "+call.Function)
 		}
 		switch call.Function {
+		case "unavailable":
+			if d.Status != "disabled" {
+				return fail("compile", "unavailable marker is reserved for disabled definitions")
+			}
+			return shaped(d.Result.Unit, d.Result.Shape), nil
+		case "averageEnergy", "nightEnergy", "tariffCost":
+			if call.Function != "averageEnergy" {
+				if e.Id != scopedRoot.Id || len(d.Dependencies) != 0 {
+					return fail("compile", "scoped aggregate must be the sole observation")
+				}
+				item.scoped = true
+			}
+			if args[0] != seriesUnit("Wh") {
+				return mismatch()
+			}
+			for _, arg := range call.Args[1:] {
+				if arg.GetConstExpr() == nil {
+					return fail("compile", "literal policy required")
+				}
+			}
+			policy := call.Args[1].GetConstExpr().GetStringValue()
+			switch call.Function {
+			case "averageEnergy":
+				if policy != "hour" && policy != "day" {
+					return fail("compile", "hour or day required")
+				}
+				return unit("kWh"), nil
+			case "tariffCost":
+				if policy != "import" && policy != "export" {
+					return fail("compile", "import or export required")
+				}
+				return unit("EUR"), nil
+			default:
+				a, e1 := time.Parse("15:04", policy)
+				b, e2 := time.Parse("15:04", call.Args[2].GetConstExpr().GetStringValue())
+				if e1 != nil || e2 != nil || a.Equal(b) {
+					return fail("compile", "distinct HH:MM boundaries required")
+				}
+				if policy != d.Thresholds.NightStart || call.Args[2].GetConstExpr().GetStringValue() != d.Thresholds.NightEnd {
+					return fail("compile", "night literals must match thresholds")
+				}
+				return unit("Wh"), nil
+			}
+		case "activeDuration":
+			if args[0] != seriesUnit("W") || args[1] != unit("1") || call.Args[1].GetConstExpr() == nil || call.Args[1].GetConstExpr().GetDoubleValue() < 0 {
+				return mismatch()
+			}
+			return unit("h"), nil
+		case "coincidentEnergy":
+			if e.Id != scopedRoot.Id || len(d.Dependencies) != 0 {
+				return fail("compile", "scoped aggregate must be the sole observation")
+			}
+			item.scoped = true
+			if args[0] != seriesUnit("Wh") || args[1] != seriesUnit("Wh") {
+				return mismatch()
+			}
+			return unit("Wh"), nil
 		case "sumEnergy":
 			if args[0] != seriesUnit("Wh") {
 				return mismatch()
@@ -461,10 +542,6 @@ func compileOne(ctx context.Context, item *compiled, c *Catalog) error {
 		default:
 			return fail("compile", "function not in cel-kpi/v1 kernel: "+call.Function)
 		}
-	}
-	checked, err := cel.AstToCheckedExpr(ast)
-	if err != nil {
-		return err
 	}
 	got, err := infer(checked.Expr, 1)
 	if err != nil {

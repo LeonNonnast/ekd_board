@@ -22,7 +22,7 @@ import (
 )
 
 const DSLVersion = "cel-kpi/v1"
-const KernelVersion = "1"
+const KernelVersion = "2"
 const MaxDefinitionBytes = 64 << 10
 const MaxImportBytes = 8 << 20
 const MaxDefinitions = 256
@@ -60,11 +60,18 @@ type Thresholds struct {
 	NightStart          string  `json:"nightStart"`
 	NightEnd            string  `json:"nightEnd"`
 }
+type Tariff struct {
+	Start       time.Time `json:"start"`
+	End         time.Time `json:"end"`
+	CentsPerKWh string    `json:"centsPerKWh"`
+}
+
 type EvalContext struct {
-	Start    time.Time `json:"start"`
-	End      time.Time `json:"end"`
-	Timezone string    `json:"timezone"`
-	DataAsOf time.Time `json:"dataAsOf"`
+	Tariffs  map[string][]Tariff `json:"tariffs,omitempty"`
+	Start    time.Time           `json:"start"`
+	End      time.Time           `json:"end"`
+	Timezone string              `json:"timezone"`
+	DataAsOf time.Time           `json:"dataAsOf"`
 	// Overrides and evidence are supplied by the authorized caller, never by a formula.
 	Thresholds           *Thresholds     `json:"-"`
 	ConfigurationVersion string          `json:"-"`
@@ -91,6 +98,13 @@ type testVector struct {
 	} `json:"expected"`
 }
 type definition struct {
+	Role    string            `json:"role,omitempty"`
+	Name    map[string]string `json:"name"`
+	Explain struct {
+		Was          map[string]string `json:"was"`
+		Wie          map[string]string `json:"wie"`
+		Completeness map[string]string `json:"vollstaendigkeit"`
+	} `json:"explain"`
 	SchemaVersion int              `json:"schemaVersion"`
 	DSL           string           `json:"dsl"`
 	ID            string           `json:"id"`

@@ -18,6 +18,7 @@ import {
   type Series,
 } from "../api/client";
 import { LiveStream, type Snapshot, type LiveEvent } from "../live/stream";
+import { conclusionText } from "../live/conclusion";
 import DayTimeline from "../live/DayTimeline.vue";
 import Flow from "../live/Flow.vue";
 const props = defineProps<{
@@ -147,6 +148,9 @@ const intervalRows = computed(() =>
       ) ?? [],
     ).values(),
   ].sort((a, b) => a.start.localeCompare(b.start)),
+);
+const todayConclusion = computed(() =>
+  conclusionText(series.value?.conclusion, locale.value, t),
 );
 const todayGrid = computed(
   () => series.value?.series.find((s) => s.channel === "grid_import")?.total,
@@ -376,15 +380,16 @@ onUnmounted(() => {
         class="today-summary"
         :aria-label="t('live.today')"
       >
-        <strong>{{ t("live.today") }} · </strong
-        ><Value
-          v-if="todayPv"
+        <strong>{{ t("live.today") }} · </strong>
+        <span v-if="todayConclusion">{{ todayConclusion }}</span>
+        <Value
+          v-else-if="todayPv"
           :value="todayPv.value"
           :status="todayPv.quality"
           unit="Wh"
           :description="t('live.generated')"
         />
-        <span v-if="todayGrid">
+        <span v-if="todayGrid && !todayConclusion">
           ·
           <Value
             :value="todayGrid.value"
