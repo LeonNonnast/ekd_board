@@ -7,6 +7,7 @@ import AppShell from "../components/app/AppShell.vue";
 import Explainer from "../components/app/Explainer.vue";
 import Value from "../components/app/Value.vue";
 import ErrorCard from "../components/app/ErrorCard.vue";
+import BatteryObservation from "../live/BatteryObservation.vue";
 import HistoryChart from "../history/HistoryChart.vue";
 import {
   anchor,
@@ -566,6 +567,16 @@ onUnmounted(() => {
               </article>
             </div>
           </section>
+          <BatteryObservation
+            v-if="
+              cards.some(
+                (c) =>
+                  c.channel === 'battery_charge' ||
+                  c.channel === 'battery_discharge',
+              )
+            "
+            :id="installation.id"
+          />
           <details
             @toggle="
               showDetails = ($event.target as HTMLDetailsElement).open;

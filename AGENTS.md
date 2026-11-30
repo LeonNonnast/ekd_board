@@ -78,3 +78,6 @@ P5-T3-Implementierungsnachweis: [TASK-017](docs/tasks/017-kpi-katalog-api.md), [
 P6-T1-Implementierungsnachweis: [TASK-018](docs/tasks/018-verlauf.md), [ADR-025](docs/adr/025-verlauf-native-intervalle.md). Verlauf mit Zeitnavigation, nativen ECharts-Reihen/Tabellen, Backend-Karten/Erklärungen und seriellen Vergleichen; ECharts aus dem öffentlichen Vorabladen ausgeschlossen. Keine Migration/Dependency/Pflichtvariable, keine LIVE-Persistenz; Batterie-/Herkunftsevidenz bleibt unverändert offen.
 
 P6-T2-Implementierungsnachweis: [TASK-019](docs/tasks/019-tarife-geld-einstellungen.md), [ADR-026](docs/adr/026-tarife-und-einstellungen.md). Zeitgültige kontogebundene Tarife (Migration 5, btree_gist), Namen/Präferenzen, Geldansicht und Monatskarte mit F6-Rücksprung. Keine neue Pflichtvariable, keine LIVE-Persistenz oder Ersparnisfreigabe. Export-/Löschoberfläche separat.
+
+
+P6-T3-Implementierungsnachweis: [TASK-020](docs/tasks/020-startseite-vertiefung.md), [ADR-027](docs/adr/027-startseite-und-batteriebeobachtungen.md). Gespeicherte DOM-Kartenreihenfolge mit Ziehen/Knöpfen und Reset, aktueller Netzrichtungssatz, bedarfsgeladene Monats-Batteriebeobachtung mit Tageskalender und erweiterte Schwellen aus aktiven Definitionen. Kein Tagesfanout oder neue Pflichtvariable; B06/B07 und unbestätigter B04-Mittelwert bleiben gesperrt.

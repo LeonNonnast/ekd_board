@@ -211,6 +211,22 @@ func (s *Service) kpiRoutes(w http.ResponseWriter, r *http.Request) bool {
 		respondError(w, err)
 		return true
 	}
+	if q.Period == provider.Month && parts[3] == "kpis" {
+		out.Daily, err = analytics.DailyResults(r.Context(), snap, ids, data, ec)
+		if err != nil {
+			respondError(w, err)
+			return true
+		}
+		if out.Daily != nil {
+			count := 0
+			for _, day := range out.Daily {
+				if len(day.Results) > 0 && day.Results[0].Result.Quality == "complete" && day.Results[0].Result.Value != nil {
+					count++
+				}
+			}
+			out.CompleteDays = &count
+		}
+	}
 	if parts[3] == "series" {
 		writeJSON(w, analytics.Series(snap, channels, data, out, ec))
 		return true

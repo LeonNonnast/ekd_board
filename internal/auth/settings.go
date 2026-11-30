@@ -224,26 +224,47 @@ func (s *Service) tariffContext(r *http.Request, id uuid.UUID) (map[string][]kpi
 }
 
 func settingThresholds(value gen.Settings) (kpi.Thresholds, bool) {
-	thresholds := kpi.Thresholds{BatteryEmptyPercent: 5, BatteryFullPercent: 95, NightStart: "22:00", NightEnd: "06:00"}
-	if len(value.Thresholds) != 0 && len(value.Thresholds) != 2 {
-		return thresholds, false
-	}
+	thresholds := kpi.Thresholds{}
 	seen := map[string]bool{}
 	for _, item := range value.Thresholds {
-		if seen[item.Id] || item.Unit != "%" || item.Value < 0 || item.Value > 100 {
+		if seen[item.Id] {
 			return thresholds, false
 		}
 		seen[item.Id] = true
 		switch item.Id {
-		case "batteryEmptyPercent":
-			thresholds.BatteryEmptyPercent = float64(item.Value)
-		case "batteryFullPercent":
-			thresholds.BatteryFullPercent = float64(item.Value)
+		case "batteryEmptyPercent", "batteryFullPercent":
+			if item.Unit != "%" || item.Value < 0 || item.Value > 100 {
+				return thresholds, false
+			}
+			if item.Id == "batteryEmptyPercent" {
+				thresholds.BatteryEmptyPercent = float64(item.Value)
+			} else {
+				thresholds.BatteryFullPercent = float64(item.Value)
+			}
+		case "nightStartMinute", "nightEndMinute":
+			if item.Unit != "min" || item.Value < 0 || item.Value >= 1440 || item.Value != float32(int(item.Value)) {
+				return thresholds, false
+			}
+			clock := fmt.Sprintf("%02d:%02d", int(item.Value)/60, int(item.Value)%60)
+			if item.Id == "nightStartMinute" {
+				thresholds.NightStart = clock
+			} else {
+				thresholds.NightEnd = clock
+			}
 		default:
 			return thresholds, false
 		}
 	}
-	return thresholds, thresholds.BatteryEmptyPercent < thresholds.BatteryFullPercent
+	if seen["batteryEmptyPercent"] != seen["batteryFullPercent"] || seen["nightStartMinute"] != seen["nightEndMinute"] {
+		return thresholds, false
+	}
+	if seen["batteryEmptyPercent"] && thresholds.BatteryEmptyPercent >= thresholds.BatteryFullPercent {
+		return thresholds, false
+	}
+	if seen["nightStartMinute"] && thresholds.NightStart == thresholds.NightEnd {
+		return thresholds, false
+	}
+	return thresholds, true
 }
 func validSettingThresholds(value gen.Settings) bool { _, ok := settingThresholds(value); return ok }
 func (s *Service) applySettingThresholds(r *http.Request, id uuid.UUID, ec *kpi.EvalContext) error {

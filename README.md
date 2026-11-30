@@ -92,3 +92,6 @@ P5-T3: [Katalog und API-Nachweise](docs/tasks/017-kpi-katalog-api.md), [ADR-024]
 P6-T1: [Verlauf und Nachweise](docs/tasks/018-verlauf.md), [ADR-025](docs/adr/025-verlauf-native-intervalle.md). `/app/verlauf` mit Zeitnavigation, nativen Diagrammen/Tabellen, Backend-Erklärungen und seriellen Vergleichen. ECharts bleibt ausschließlich im Verlauf; keine neue Pflichtvariable oder private LIVE-Persistenz.
 
 P6-T2: [Tarife, Geld und Einstellungen](docs/tasks/019-tarife-geld-einstellungen.md), [ADR-026](docs/adr/026-tarife-und-einstellungen.md). `/app/strompreise`, `/app/geld` und `/app/mehr`; zeitgültige Preise in Hundertstel-Cent, atomare Überlappungsprüfung und erhaltene Kontoeinstellungen. Migration 5 benötigt PostgreSQL `btree_gist` (Installation durch DB-Rolle oder vorab durch Betrieb). Keine neue Pflichtvariable; keine Ersparnis-/Amortisationsfreigabe.
+
+
+P6-T3-Implementierungsnachweis: [TASK-020](docs/tasks/020-startseite-vertiefung.md), [ADR-027](docs/adr/027-startseite-und-batteriebeobachtungen.md). Gespeicherte DOM-Kartenreihenfolge mit Ziehen/Knöpfen und Reset, aktueller Netzrichtungssatz, bedarfsgeladene Monats-Batteriebeobachtung mit Tageskalender und erweiterte Schwellen aus aktiven Definitionen. Kein Tagesfanout oder neue Pflichtvariable; B06/B07 und unbestätigter B04-Mittelwert bleiben gesperrt.

@@ -38,6 +38,7 @@ const (
 )
 
 type Flow struct {
+	Moment   string   `json:"moment,omitempty"`
 	Category Category `json:"category"`
 	Edges    []Edge   `json:"edges"`
 }
@@ -90,6 +91,7 @@ func snapshot(id string, d provider.Data) Snapshot {
 		out.Readings = append(out.Readings, r)
 	}
 	out.Flow = Decompose(out.Readings)
+	out.Flow.Moment = gridMoment(out.Readings)
 	return out
 }
 
@@ -175,3 +177,25 @@ func Decompose(readings []Reading) Flow {
 
 // SnapshotFromData maps a synthetic or authorized provider observation without I/O.
 func SnapshotFromData(id string, data provider.Data) Snapshot { return snapshot(id, data) }
+
+// gridMoment describes the observed grid direction, without claiming solar origin.
+func gridMoment(readings []Reading) string {
+	values := map[provider.Channel]float64{}
+	for _, r := range readings {
+		if (r.Channel == provider.GridImport || r.Channel == provider.GridExport) && r.Value != nil && r.Quality == provider.Complete && !r.Derived && provider.ValueQuality(r.Value, provider.Watt) == provider.Complete {
+			values[r.Channel] = *r.Value
+		}
+	}
+	imported, okImport := values[provider.GridImport]
+	exported, okExport := values[provider.GridExport]
+	if !okImport || !okExport || (imported > 0 && exported > 0) {
+		return "unavailable"
+	}
+	if imported > 0 {
+		return "importing"
+	}
+	if exported > 0 {
+		return "exporting"
+	}
+	return "balanced"
+}

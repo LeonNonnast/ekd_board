@@ -1606,3 +1606,44 @@ summary:focus-visible {
 .price-input {
   min-width: 0;
 }
+
+.layout-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.layout-list > li {
+  border: 1px solid var(--app-muted);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+.layout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.card-unavailable {
+  background: var(--app-panel);
+}
+.card-unavailable .card-choice {
+  color: var(--app-muted);
+}
+.battery-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-block: 1rem;
+}
+.battery-calendar > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 0.5rem;
+  border: 1px solid var(--app-muted);
+  border-radius: 0.5rem;
+}
+
+.battery-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; text-align: center; margin-top: 1rem; }
+.battery-calendar { margin-top: .25rem; }
+.battery-calendar > .calendar-blank { border: 0; }

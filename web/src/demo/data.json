@@ -86,6 +86,7 @@
         "battery_soc"
       ],
       "flow": {
+        "moment": "exporting",
         "category": "unavailable",
         "edges": []
       }
@@ -1036,6 +1037,7 @@
         "battery_soc"
       ],
       "flow": {
+        "moment": "importing",
         "category": "no_solar",
         "edges": []
       }

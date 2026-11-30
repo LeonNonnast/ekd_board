@@ -1403,6 +1403,10 @@ components:
       additionalProperties: false
       description: Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation.
       properties:
+        moment:
+          type: string
+          enum: [exporting, importing, balanced, unavailable]
+          description: Observation of measured grid direction only, without source attribution or forecast.
         category:
           type: string
           enum: [unavailable, no_solar, idle, supplying, covers_all, covers_all_and_charges, exporting, grid_supply, battery_supply]
@@ -1659,6 +1663,19 @@ components:
       - meaning
       - calculation
       - limitations
+    DefinitionThresholds:
+      type: object
+      additionalProperties: false
+      properties:
+        batteryEmptyPercent:
+          type: number
+        batteryFullPercent:
+          type: number
+        nightStart:
+          type: string
+        nightEnd:
+          type: string
+      required: [batteryEmptyPercent, batteryFullPercent, nightStart, nightEnd]
     KpiDefinition:
       type: object
       additionalProperties: false
@@ -1687,6 +1704,8 @@ components:
           - en
         unit:
           type: string
+        thresholds:
+          $ref: '#/components/schemas/DefinitionThresholds'
         requiredChannels:
           type: array
           items:
@@ -1827,10 +1846,31 @@ components:
           items:
             $ref: '#/components/schemas/MoneyMonth'
       required: [rows, months]
+    DailyKpis:
+      type: object
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/KpiResult'
+      required: [date, results]
     Kpis:
       type: object
       additionalProperties: false
       properties:
+        completeDays:
+          type: integer
+          minimum: 0
+          maximum: 31
+        daily:
+          description: Daily evaluations from the same monthly level-range input, with no additional provider reads.
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyKpis'
         money:
           $ref: '#/components/schemas/MoneyDetails'
         window:
@@ -1868,6 +1908,7 @@ components:
                 - W
                 - Wh
                 - '%'
+                - min
                 - s
             required:
             - id
@@ -1877,7 +1918,7 @@ components:
       required:
       - name
       - thresholds
-      description: Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas.
+      description: Battery thresholds batteryEmptyPercent/batteryFullPercent use percent and must be paired (0 <= empty < full <= 100). Optional paired nightStartMinute/nightEndMinute use integer minutes from midnight (0..1439, distinct). Omitted pairs use active definition defaults. Empty array resets all defaults.
     TariffRate:
       type: object
       additionalProperties: false

@@ -127,3 +127,31 @@ func TestSettingsTariffsPersistenceScopeAndAtomicity(t *testing.T) {
 	}
 	mustStatus(t, h.request("GET", base+"/settings", "", owner), 403, "scope_revoked")
 }
+
+func TestThresholdPairsAndNightValidation(t *testing.T) {
+	for _, tc := range []struct {
+		raw   string
+		valid bool
+	}{
+		{`{"thresholds":[]}`, true},
+		{`{"thresholds":[{"id":"nightStartMinute","unit":"min","value":1320},{"id":"nightEndMinute","unit":"min","value":360}]}`, true},
+		{`{"thresholds":[{"id":"nightStartMinute","unit":"min","value":0},{"id":"nightEndMinute","unit":"min","value":60}]}`, true},
+		{`{"thresholds":[{"id":"nightStartMinute","unit":"min","value":1440},{"id":"nightEndMinute","unit":"min","value":360}]}`, false},
+		{`{"thresholds":[{"id":"nightStartMinute","unit":"min","value":360},{"id":"nightEndMinute","unit":"min","value":360}]}`, false},
+		{`{"thresholds":[{"id":"nightStartMinute","unit":"min","value":1.5},{"id":"nightEndMinute","unit":"min","value":360}]}`, false},
+		{`{"thresholds":[{"id":"batteryEmptyPercent","unit":"%","value":5}]}`, false},
+		{`{"thresholds":[{"id":"nightStartMinute","unit":"min","value":1320}]}`, false},
+	} {
+		var value gen.Settings
+		if err := json.Unmarshal([]byte(tc.raw), &value); err != nil {
+			t.Fatal(err)
+		}
+		thresholds, valid := settingThresholds(value)
+		if valid != tc.valid {
+			t.Fatal(tc.raw, valid)
+		}
+		if valid && len(value.Thresholds) > 0 && thresholds.NightStart == "" {
+			t.Fatal(thresholds)
+		}
+	}
+}

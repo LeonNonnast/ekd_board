@@ -6,6 +6,7 @@ package analytics
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -43,11 +44,17 @@ type Measurement struct {
 	Quality  string       `json:"quality"`
 	Coverage gen.Coverage `json:"coverage"`
 }
+type Daily struct {
+	Date    string   `json:"date"`
+	Results []Result `json:"results"`
+}
 type Response struct {
-	Money      *MoneyDetails `json:"money,omitempty"`
-	Window     gen.Window    `json:"window"`
-	Results    []Result      `json:"results"`
-	Conclusion Sentence      `json:"conclusion"`
+	Daily        []Daily       `json:"daily,omitempty"`
+	CompleteDays *int          `json:"completeDays,omitempty"`
+	Money        *MoneyDetails `json:"money,omitempty"`
+	Window       gen.Window    `json:"window"`
+	Results      []Result      `json:"results"`
+	Conclusion   Sentence      `json:"conclusion"`
 }
 
 type Snapshot struct {
@@ -152,8 +159,14 @@ func Evaluate(ctx context.Context, snap Snapshot, ids []string, data []provider.
 		evaluationContext := ec
 		if ec.Thresholds != nil {
 			thresholds := snap.Catalog.DefaultThresholds(key)
-			thresholds.BatteryEmptyPercent = ec.Thresholds.BatteryEmptyPercent
-			thresholds.BatteryFullPercent = ec.Thresholds.BatteryFullPercent
+			if ec.Thresholds.BatteryFullPercent > ec.Thresholds.BatteryEmptyPercent {
+				thresholds.BatteryEmptyPercent = ec.Thresholds.BatteryEmptyPercent
+				thresholds.BatteryFullPercent = ec.Thresholds.BatteryFullPercent
+			}
+			if ec.Thresholds.NightStart != "" {
+				thresholds.NightStart = ec.Thresholds.NightStart
+				thresholds.NightEnd = ec.Thresholds.NightEnd
+			}
 			evaluationContext.Thresholds = &thresholds
 		}
 		r, err := snap.Catalog.Evaluate(ctx, key, Bundle(data, snap.Catalog.Inputs(key), evaluationContext), evaluationContext)
@@ -200,4 +213,44 @@ func Conclusion(results []Result) Sentence {
 		return Sentence{"history.energy", values}
 	}
 	return Sentence{"history.unavailable", map[string]any{}}
+}
+
+// DailyResults reuses the bounded monthly bundle, including DST day boundaries.
+// Only requested level observations are evaluated; no source access is possible.
+func DailyResults(ctx context.Context, snap Snapshot, ids []string, data []provider.Data, ec kpi.EvalContext) ([]Daily, error) {
+	loc, err := time.LoadLocation(ec.Timezone)
+	if err != nil {
+		return nil, err
+	}
+	levelIDs := []string{}
+	for _, info := range snap.Definitions {
+		if slices.Contains(ids, info.ID) && snap.Catalog.Role(kpi.Key(info.ID, info.Version)) == "level_range" {
+			levelIDs = append(levelIDs, info.ID)
+		}
+	}
+	if len(levelIDs) == 0 {
+		return nil, nil
+	}
+	start := ec.Start.In(loc)
+	out := []Daily{}
+	for day := time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, loc); day.Before(ec.End); day = day.AddDate(0, 0, 1) {
+		window := ec
+		window.Start = day.UTC()
+		window.End = day.AddDate(0, 0, 1).UTC()
+		// A provider may pad the month with future buckets. Never evaluate them
+		// as a complete current day, even if they contain non-null values.
+		dayData := data
+		if window.End.After(ec.End) {
+			dayData = nil
+		}
+		result, evalErr := Evaluate(ctx, snap, levelIDs, dayData, window)
+		if evalErr != nil {
+			return nil, evalErr
+		}
+		out = append(out, Daily{day.Format("2006-01-02"), result.Results})
+		if len(out) > 31 {
+			return nil, fmt.Errorf("daily window exceeds month")
+		}
+	}
+	return out, nil
 }

@@ -61,3 +61,27 @@ func TestLiveFlowDecomposition(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 }
+
+func TestGridMomentRequiresBothMeasuredDirections(t *testing.T) {
+	for _, tc := range []struct {
+		imported, exported float64
+		want               string
+	}{{0, 800, "exporting"}, {300, 0, "importing"}, {0, 0, "balanced"}, {20, 30, "unavailable"}} {
+		r := readings(1000, 200, tc.imported, tc.exported, 0, 0)
+		if got := gridMoment(r); got != tc.want {
+			t.Fatal(got, tc.want)
+		}
+		for _, idx := range []int{2, 3} {
+			copyR := append([]Reading{}, r...)
+			copyR[idx].Value = nil
+			if gridMoment(copyR) != "unavailable" {
+				t.Fatal("missing direction used")
+			}
+			copyR = append([]Reading{}, r...)
+			copyR[idx].Quality = provider.Partial
+			if gridMoment(copyR) != "unavailable" {
+				t.Fatal("partial direction used")
+			}
+		}
+	}
+}

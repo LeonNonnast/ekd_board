@@ -1,6 +1,49 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    custom: {
+      up: "Nach oben",
+      down: "Nach unten",
+      reset: "Auf Standard zurücksetzen",
+      noData: "Für diese Karte liegen keine Messwerte vor.",
+      saving: "Wird gespeichert …",
+      moved: "{card} steht an Position {position}.",
+    },
+    moment: {
+      exporting: "Gerade wird Strom eingespeist. Überschuss ist vorhanden.",
+      importing: "Gerade beziehen Sie Strom aus dem Netz.",
+      balanced: "Gerade wird weder Strom bezogen noch eingespeist.",
+    },
+    batteryObservation: {
+      average: "Füllstand im Schnitt",
+      observe: "Batterie-Beobachtungen ansehen",
+      observed: "Das waren die gemeldeten Füllstände.",
+      week: "Für eine Einschätzung brauchen wir mindestens sieben vollständige Tage. Bisher: {days} Tage.",
+      days: "Für {days} Tage liegen vollständige Messwerte vor.",
+      limits:
+        "Gefüllte Punkte zeigen Tage mit auswertbaren Füllständen. Leere Punkte bedeuten fehlende Messwerte.",
+      table: "Tage als Tabelle anzeigen",
+      about: "Was sagen diese Werte aus?",
+      observation: "Das ist eine Beobachtung, keine Kaufempfehlung.",
+      evidence:
+        "Die Werte zeigen keine Batteriegesundheit oder passende Größe. Aussagen zu Sonnenuntergang, leeren Abenden und durchschnittlichem Füllstand fehlen ohne bestätigte Zeitangaben.",
+    },
+    advanced: {
+      saved: "Gespeichert.",
+      installation: "Meine Anlage",
+      title: "Erweitert",
+      empty: "Batterie gilt als leer bis (%)",
+      full: "Batterie gilt als voll ab (%)",
+      start: "Nacht beginnt",
+      end: "Nacht endet",
+      explanation:
+        "Diese Grenzen gelten für die Auswertung, nicht für die Steuerung Ihrer Anlage. Nachtzeiten beziehen sich auf die Zeitzone Ihrer Anlage.",
+      defaults:
+        "Vorgaben der Berechnung: leer {empty} %, voll {full} %, Nacht {start}–{end} Uhr.",
+      invalid:
+        "Leer muss unter voll liegen. Nachtbeginn und Nachtende müssen verschieden sein.",
+    },
+
     money: {
       title: "Geld",
       prices: "Strompreise",
@@ -157,6 +200,8 @@ export const messages = {
       data: "Konto, Einstellungen und Anmeldedaten speichern wir auf unseren Servern bei Railway in PostgreSQL. Technisch notwendige Cookies halten Ihre Anmeldung. Beim Anschauen bleibt Ihr Schlüssel vorübergehend verschlüsselt im Serverspeicher; Messwerte werden nicht dauerhaft aufbewahrt. Dauerhafte Messwerte und verschlüsselte Schlüssel benötigen eine separate Einwilligung. Server-Logs enthalten technische Angaben. Die Datenschutzerklärung erklärt Fristen, Export, Löschung und Ihre Rechte.",
     },
     live: {
+      moment: "Guter Moment für Waschmaschine und Co.?",
+      batteryFit: "Passt meine Batterie?",
       batteryDirectionUnknown:
         "Die Richtung des Batteriestroms ist nicht bestätigt.",
       noToday: "Für heute liegen keine Tageswerte vor.",
@@ -460,6 +505,48 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    custom: {
+      up: "Move up",
+      down: "Move down",
+      reset: "Reset to default",
+      noData: "No readings are available for this card.",
+      saving: "Saving …",
+      moved: "{card} is at position {position}.",
+    },
+    moment: {
+      exporting: "Electricity is being exported. There is a surplus.",
+      importing: "You are currently drawing electricity from the grid.",
+      balanced: "No electricity is currently being imported or exported.",
+    },
+    batteryObservation: {
+      average: "Average charge level",
+      observe: "View battery observations",
+      observed: "These were the reported charge levels.",
+      week: "An assessment needs at least seven complete days. So far: {days} days.",
+      days: "Complete readings are available for {days} days.",
+      limits:
+        "Filled dots show days with usable charge levels. Empty dots mean missing readings.",
+      table: "Show days as a table",
+      about: "What do these readings mean?",
+      observation: "This is an observation, not purchasing advice.",
+      evidence:
+        "The readings do not describe battery health or a suitable size. Sunset, empty evenings and average charge level require confirmed timing information.",
+    },
+    advanced: {
+      saved: "Saved.",
+      installation: "My installation",
+      title: "Advanced",
+      empty: "Battery counts as empty below (%)",
+      full: "Battery counts as full above (%)",
+      start: "Night starts",
+      end: "Night ends",
+      explanation:
+        "These boundaries apply to calculations and do not control your installation. Night times use your installation’s time zone.",
+      defaults:
+        "Calculation defaults: empty {empty} %, full {full} %, night {start}–{end}.",
+      invalid: "Empty must be below full. Night start and end must differ.",
+    },
+
     money: {
       title: "Money",
       prices: "Electricity prices",
@@ -614,6 +701,8 @@ export const messages = {
       data: "We store your account, settings and sign-in records on our servers at Railway in PostgreSQL. Necessary cookies keep you signed in. While viewing, your key is held temporarily in encrypted server memory; measurements are not kept permanently. Keeping measurements and encrypted keys requires separate consent. Server logs contain technical information. The privacy notice explains retention periods, export, deletion and your rights.",
     },
     live: {
+      moment: "A good time for the washing machine?",
+      batteryFit: "Does my battery fit my needs?",
       batteryDirectionUnknown:
         "The direction of battery power has not been confirmed.",
       noToday: "No daily readings are available for today.",

@@ -88,11 +88,13 @@ func (s *Service) preferences(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		seenCards := map[string]bool{}
 		for _, card := range value.HomeLayout {
-			if len(card.CardId) == 0 || len(card.CardId) > 100 {
+			if len(card.CardId) == 0 || len(card.CardId) > 100 || seenCards[card.CardId] {
 				fail(w, 400, "invalid_request")
 				return
 			}
+			seenCards[card.CardId] = true
 		}
 
 		// A stale tab must not resurrect one-time hints dismissed elsewhere.

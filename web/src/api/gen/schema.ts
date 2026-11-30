@@ -494,6 +494,11 @@ export interface components {
         };
         /** @description Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation. */
         FlowSummary: {
+            /**
+             * @description Observation of measured grid direction only, without source attribution or forecast.
+             * @enum {string}
+             */
+            moment?: "exporting" | "importing" | "balanced" | "unavailable";
             /** @enum {string} */
             category: "unavailable" | "no_solar" | "idle" | "supplying" | "covers_all" | "covers_all_and_charges" | "exporting" | "grid_supply" | "battery_supply";
             edges: {
@@ -609,6 +614,12 @@ export interface components {
             calculation: string;
             limitations: string;
         };
+        DefinitionThresholds: {
+            batteryEmptyPercent: number;
+            batteryFullPercent: number;
+            nightStart: string;
+            nightEnd: string;
+        };
         /** @description Backend definitions own all computations. Explanation text uses everyday language in both locales. */
         KpiDefinition: {
             id: string;
@@ -622,6 +633,7 @@ export interface components {
                 en: components["schemas"]["LocalizedExplanation"];
             };
             unit: string;
+            thresholds?: components["schemas"]["DefinitionThresholds"];
             requiredChannels: components["schemas"]["Channel"][];
         };
         KpiMeasurement: {
@@ -683,13 +695,21 @@ export interface components {
             rows: components["schemas"]["MoneyRow"][];
             months: components["schemas"]["MoneyMonth"][];
         };
+        DailyKpis: {
+            /** Format: date */
+            date: string;
+            results: components["schemas"]["KpiResult"][];
+        };
         Kpis: {
+            completeDays?: number;
+            /** @description Daily evaluations from the same monthly level-range input, with no additional provider reads. */
+            daily?: components["schemas"]["DailyKpis"][];
             money?: components["schemas"]["MoneyDetails"];
             window: components["schemas"]["Window"];
             results: components["schemas"]["KpiResult"][];
             conclusion: components["schemas"]["Conclusion"];
         };
-        /** @description Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas. */
+        /** @description Battery thresholds batteryEmptyPercent/batteryFullPercent use percent and must be paired (0 <= empty < full <= 100). Optional paired nightStartMinute/nightEndMinute use integer minutes from midnight (0..1439, distinct). Omitted pairs use active definition defaults. Empty array resets all defaults. */
         Settings: {
             /** @description Empty until a display name is chosen; PUT requires a nonblank name. */
             name: string;
@@ -697,7 +717,7 @@ export interface components {
                 id: string;
                 value: number;
                 /** @enum {string} */
-                unit: "W" | "Wh" | "%" | "s";
+                unit: "W" | "Wh" | "%" | "min" | "s";
             }[];
         };
         /** @description Exact decimal string, no binary floating point for money. */

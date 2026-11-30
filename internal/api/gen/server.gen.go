@@ -279,6 +279,30 @@ func (e FlowSummaryEdgesSource) Valid() bool {
 	}
 }
 
+// Defines values for FlowSummaryMoment.
+const (
+	FlowSummaryMomentBalanced    FlowSummaryMoment = "balanced"
+	FlowSummaryMomentExporting   FlowSummaryMoment = "exporting"
+	FlowSummaryMomentImporting   FlowSummaryMoment = "importing"
+	FlowSummaryMomentUnavailable FlowSummaryMoment = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the FlowSummaryMoment enum.
+func (e FlowSummaryMoment) Valid() bool {
+	switch e {
+	case FlowSummaryMomentBalanced:
+		return true
+	case FlowSummaryMomentExporting:
+		return true
+	case FlowSummaryMomentImporting:
+		return true
+	case FlowSummaryMomentUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HeartbeatEventType.
 const (
 	Heartbeat HeartbeatEventType = "heartbeat"
@@ -581,6 +605,7 @@ func (e SeriesSeriesMethod) Valid() bool {
 
 // Defines values for SettingsThresholdsUnit.
 const (
+	SettingsThresholdsUnitMin     SettingsThresholdsUnit = "min"
 	SettingsThresholdsUnitPercent SettingsThresholdsUnit = "%"
 	SettingsThresholdsUnitS       SettingsThresholdsUnit = "s"
 	SettingsThresholdsUnitW       SettingsThresholdsUnit = "W"
@@ -590,6 +615,8 @@ const (
 // Valid indicates whether the value is a known member of the SettingsThresholdsUnit enum.
 func (e SettingsThresholdsUnit) Valid() bool {
 	switch e {
+	case SettingsThresholdsUnitMin:
+		return true
 	case SettingsThresholdsUnitPercent:
 		return true
 	case SettingsThresholdsUnitS:
@@ -981,6 +1008,20 @@ type Coverage struct {
 	ValidSeconds     float32 `json:"validSeconds"`
 }
 
+// DailyKpis defines model for DailyKpis.
+type DailyKpis struct {
+	Date    openapi_types.Date `json:"date"`
+	Results []KpiResult        `json:"results"`
+}
+
+// DefinitionThresholds defines model for DefinitionThresholds.
+type DefinitionThresholds struct {
+	BatteryEmptyPercent float32 `json:"batteryEmptyPercent"`
+	BatteryFullPercent  float32 `json:"batteryFullPercent"`
+	NightEnd            string  `json:"nightEnd"`
+	NightStart          string  `json:"nightStart"`
+}
+
 // Error defines model for Error.
 type Error struct {
 	Code              ErrorCode `json:"code"`
@@ -1011,7 +1052,7 @@ type Export struct {
 		Settings    []struct {
 			InstallationId openapi_types.UUID `json:"installationId"`
 
-			// Settings Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas.
+			// Settings Battery thresholds batteryEmptyPercent/batteryFullPercent use percent and must be paired (0 <= empty < full <= 100). Optional paired nightStartMinute/nightEndMinute use integer minutes from midnight (0..1439, distinct). Omitted pairs use active definition defaults. Empty array resets all defaults.
 			Settings Settings `json:"settings"`
 			Tariffs  Tariffs  `json:"tariffs"`
 		} `json:"settings"`
@@ -1035,6 +1076,9 @@ type FlowSummary struct {
 		Source FlowSummaryEdgesSource `json:"source"`
 		Watts  float32                `json:"watts"`
 	} `json:"edges"`
+
+	// Moment Observation of measured grid direction only, without source attribution or forecast.
+	Moment *FlowSummaryMoment `json:"moment,omitempty"`
 }
 
 // FlowSummaryCategory defines model for FlowSummary.Category.
@@ -1045,6 +1089,9 @@ type FlowSummaryEdgesSink string
 
 // FlowSummaryEdgesSource defines model for FlowSummary.Edges.Source.
 type FlowSummaryEdgesSource string
+
+// FlowSummaryMoment Observation of measured grid direction only, without source attribution or forecast.
+type FlowSummaryMoment string
 
 // HeartbeatEvent defines model for HeartbeatEvent.
 type HeartbeatEvent struct {
@@ -1074,12 +1121,13 @@ type KpiDefinition struct {
 		De LocalizedExplanation `json:"de"`
 		En LocalizedExplanation `json:"en"`
 	} `json:"explanations"`
-	Hash             string              `json:"hash"`
-	Id               string              `json:"id"`
-	RequiredChannels []Channel           `json:"requiredChannels"`
-	Status           KpiDefinitionStatus `json:"status"`
-	Unit             string              `json:"unit"`
-	Version          string              `json:"version"`
+	Hash             string                `json:"hash"`
+	Id               string                `json:"id"`
+	RequiredChannels []Channel             `json:"requiredChannels"`
+	Status           KpiDefinitionStatus   `json:"status"`
+	Thresholds       *DefinitionThresholds `json:"thresholds,omitempty"`
+	Unit             string                `json:"unit"`
+	Version          string                `json:"version"`
 }
 
 // KpiDefinitionStatus defines model for KpiDefinition.Status.
@@ -1142,10 +1190,15 @@ type KpiResult_Result struct {
 
 // Kpis defines model for Kpis.
 type Kpis struct {
+	CompleteDays *int `json:"completeDays,omitempty"`
+
 	// Conclusion Template key and values taken only from backend KPI results; energyPartial requires minimum wording. No client-side calculations.
-	Conclusion Conclusion    `json:"conclusion"`
-	Money      *MoneyDetails `json:"money,omitempty"`
-	Results    []KpiResult   `json:"results"`
+	Conclusion Conclusion `json:"conclusion"`
+
+	// Daily Daily evaluations from the same monthly level-range input, with no additional provider reads.
+	Daily   *[]DailyKpis  `json:"daily,omitempty"`
+	Money   *MoneyDetails `json:"money,omitempty"`
+	Results []KpiResult   `json:"results"`
 
 	// Window Half-open [start,end); local period boundaries converted to UTC. Week starts Monday; date selects containing period.
 	Window Window `json:"window"`
@@ -1308,7 +1361,7 @@ type SeriesPoint struct {
 	Start time.Time `json:"start"`
 }
 
-// Settings Supported threshold IDs are batteryEmptyPercent and batteryFullPercent (unit percent); provide both with 0 <= empty < full <= 100, or an empty array for definition defaults. No frontend formulas.
+// Settings Battery thresholds batteryEmptyPercent/batteryFullPercent use percent and must be paired (0 <= empty < full <= 100). Optional paired nightStartMinute/nightEndMinute use integer minutes from midnight (0..1439, distinct). Omitted pairs use active definition defaults. Empty array resets all defaults.
 type Settings struct {
 	// Name Empty until a display name is chosen; PUT requires a nonblank name.
 	Name       string `json:"name"`

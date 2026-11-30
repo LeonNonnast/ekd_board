@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
+import AdvancedSettings from "../components/app/AdvancedSettings.vue";
 import AppShell from "../components/app/AppShell.vue";
 import {
   ApiError,
@@ -23,6 +24,7 @@ const { t, locale } = useI18n(),
   router = useRouter(),
   cache = useQueryClient();
 const settingsLoaded = ref(false);
+const advancedOpen = ref(false);
 const name = ref(props.name),
   error = ref(""),
   saved = ref(false),
@@ -107,7 +109,7 @@ onUnmounted(() => controller.abort());
     ><div class="money-page">
       <h1>{{ t("money.more") }}</h1>
       <section class="dashboard-card">
-        <h2>{{ name }}</h2>
+        <h2>{{ t("advanced.installation") }} · {{ name }}</h2>
         <details v-if="authorized">
           <summary>{{ t("money.rename") }}</summary>
           <form class="tariff-form" @submit.prevent="rename">
@@ -121,6 +123,17 @@ onUnmounted(() => controller.abort());
               {{ t("money.save") }}
             </button>
           </form>
+        </details>
+        <details
+          v-if="authorized"
+          @toggle="advancedOpen = ($event.target as HTMLDetailsElement).open"
+        >
+          <summary>{{ t("advanced.title") }}</summary>
+          <AdvancedSettings
+            v-if="advancedOpen"
+            :id="installation.id"
+            :name="name"
+          />
         </details>
         <RouterLink class="plain-button" to="/app/anlagen">{{
           t("auth.changeSystem")

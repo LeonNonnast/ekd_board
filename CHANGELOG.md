@@ -4,6 +4,12 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 01.12.2026 – P6-T3 Startseite und Vertiefungen
+
+- Karten ein-/ausblenden, mit Ziehen oder Knöpfen sortieren und zurücksetzen; Reihenfolge bleibt kontogebunden erhalten.
+- Aktuelle Netzrichtung aus dem Backend; Batterie-Beobachtungen mit Monatsabruf, täglichem Füllstandsbereich und Kalender-/Text-/Tabellenansicht. Unbelegte Abend-/Sonnenuntergangsaussagen bleiben gesperrt.
+- Batterie- und Nachtschwellen unter erweiterten Anlageneinstellungen, Vorgaben aus aktiven Definitionen und Reset. Keine Migration, Abhängigkeit oder neue Pflichtvariable.
+
 ## 30.11.2026 – P6-T2 Strompreise und Geld
 
 - Kontogebundene zeitgültige Strompreise, Ganzzahl-Speicherung und PostgreSQL-Sperre gegen Überschneidungen; Anschluss an die exakte KPI-Rechnung.

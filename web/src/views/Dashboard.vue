@@ -21,6 +21,8 @@ import { LiveStream, type Snapshot, type LiveEvent } from "../live/stream";
 import { conclusionText } from "../live/conclusion";
 import DayTimeline from "../live/DayTimeline.vue";
 import MoneySummary from "../money/MoneySummary.vue";
+import BatteryObservation from "../live/BatteryObservation.vue";
+import { orderedLayout } from "../live/layout";
 import Flow from "../live/Flow.vue";
 const props = defineProps<{
   installation: Installation;
@@ -43,15 +45,71 @@ const preferenceBusy = ref(false);
 const preferenceError = ref<ApiError>();
 const todayLoading = ref(true);
 const todayError = ref(false);
+const layout = computed(() =>
+  orderedLayout(
+    preferences.value?.homeLayout ?? [],
+    preferences.value?.displayMode ?? "simple",
+  ),
+);
 const visible = (card: string) =>
-  preferences.value?.homeLayout.find((item) => item.cardId === card)
-    ?.visible !== false;
+  layout.value.find((item) => item.cardId === card)?.visible !== false;
+const dragged = ref<string>();
+const layoutNotice = ref("");
+const cardLabel = (id: string) =>
+  t(id === "month" ? "money.month" : `live.${id}`);
+function available(id: string) {
+  if (id === "today") return !!hasToday.value;
+  if (id === "moment")
+    return (
+      !!snapshot.value?.flow.moment &&
+      snapshot.value.flow.moment !== "unavailable"
+    );
+  if (id === "battery" || id === "batteryFit") return !!battery.value;
+  if (id === "devices") return devices.value.some((d) => d.value !== null);
+  return !props.demo && props.authorized;
+}
+async function moveCard(id: string, target: string) {
+  if (!preferences.value || preferenceBusy.value || id === target) return;
+  const focused =
+    document.activeElement instanceof HTMLButtonElement
+      ? document.activeElement
+      : undefined;
+  const homeLayout = [...layout.value];
+  const from = homeLayout.findIndex((c) => c.cardId === id),
+    to = homeLayout.findIndex((c) => c.cardId === target);
+  if (from < 0 || to < 0) return;
+  const [item] = homeLayout.splice(from, 1);
+  if (!item) return;
+  homeLayout.splice(to, 0, item);
+  await updatePreferences({ ...preferences.value, homeLayout });
+  await nextTick();
+  if (focused && !focused.disabled) focused.focus();
+  else if (focused)
+    focused
+      .closest("li")
+      ?.querySelector<HTMLButtonElement>("button:not(:disabled)")
+      ?.focus();
+  if (preferenceError.value) return;
+  layoutNotice.value = t("custom.moved", {
+    card: cardLabel(id),
+    position: to + 1,
+  });
+}
+function dropCard(target: string) {
+  if (dragged.value) void moveCard(dragged.value, target);
+  dragged.value = undefined;
+}
+function resetLayout() {
+  if (preferences.value)
+    void updatePreferences({ ...preferences.value, homeLayout: [] });
+}
 async function updatePreferences(value: Preferences) {
   if (props.demo) {
     preferences.value = value;
     return;
   }
   preferenceBusy.value = true;
+  layoutNotice.value = "";
   preferenceError.value = undefined;
   try {
     const result = await savePreferences(
@@ -66,22 +124,23 @@ async function updatePreferences(value: Preferences) {
     preferenceBusy.value = false;
   }
 }
-function changeMode(event: Event) {
+async function changeMode(event: Event) {
   if (!preferences.value) return;
   const displayMode = (event.target as HTMLSelectElement)
     .value as Preferences["displayMode"];
-  void updatePreferences({ ...preferences.value, displayMode });
+  await updatePreferences({ ...preferences.value, displayMode });
+  if (preferences.value)
+    (event.target as HTMLSelectElement).value = preferences.value.displayMode;
 }
-function toggleCard(cardId: string, event: Event) {
+async function toggleCard(cardId: string, event: Event) {
   if (!preferences.value) return;
-  const homeLayout = preferences.value.homeLayout.filter(
-    (item) => item.cardId !== cardId,
+  const homeLayout = layout.value.map((item) =>
+    item.cardId === cardId
+      ? { ...item, visible: (event.target as HTMLInputElement).checked }
+      : item,
   );
-  homeLayout.push({
-    cardId,
-    visible: (event.target as HTMLInputElement).checked,
-  });
-  void updatePreferences({ ...preferences.value, homeLayout });
+  await updatePreferences({ ...preferences.value, homeLayout });
+  (event.target as HTMLInputElement).checked = visible(cardId);
 }
 const status = ref("");
 const retryAt = ref<string>();
@@ -469,137 +528,182 @@ onUnmounted(() => {
           {{ t("live.understood") }}
         </button>
       </aside>
-      <section v-if="hasToday && visible('today')" class="dashboard-card">
-        <h2>{{ t("live.today") }}</h2>
-        <ul>
-          <li v-for="entry in series?.series" :key="entry.channel">
-            {{ t(`live.channel.${entry.channel}`) }}:
-            <Value
-              v-if="entry.total"
-              :value="entry.total.value"
-              :status="entry.total.quality"
-              unit="Wh"
-              description=""
-            />
-          </li>
-        </ul>
-        <DayTimeline v-if="series" :series="series" />
-        <details :open="preferences?.displayMode === 'analysis'">
-          <summary>{{ t("live.dayDetails") }}</summary>
-          <div class="timeline">
-            <table>
-              <caption>
-                {{
-                  t("live.nativeIntervals")
-                }}
-              </caption>
-              <thead>
-                <tr>
-                  <th>{{ t("live.from") }}</th>
-                  <th v-for="entry in series?.series" :key="entry.channel">
-                    {{ t(`live.channel.${entry.channel}`) }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="point in intervalRows" :key="point.start">
-                  <th>
-                    {{
-                      new Intl.DateTimeFormat(locale, {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        timeZone: "Europe/Berlin",
-                      }).format(new Date(point.start))
-                    }}
-                  </th>
-                  <td v-for="entry in series?.series" :key="entry.channel">
-                    <Value
-                      :value="
-                        entry.points.find(
-                          (p) => p.start === point.start && p.end === point.end,
-                        )?.measurement.value ?? null
-                      "
-                      :status="
-                        entry.points.find(
-                          (p) => p.start === point.start && p.end === point.end,
-                        )?.measurement.quality ?? 'unavailable'
-                      "
-                      unit="Wh"
-                      description=""
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </section>
-      <section v-if="battery && visible('battery')" class="dashboard-card">
-        <h2>{{ t("live.battery") }}</h2>
-        <p>
-          <span aria-hidden="true">▰ </span
-          ><Value
-            :value="battery.value"
-            :status="battery.quality"
-            unit="%"
-            :description="t('live.chargeLevel')"
-          />
-        </p>
-      </section>
-      <section
-        v-if="devices.length && visible('devices')"
-        class="dashboard-card"
-      >
-        <h2>{{ t("live.devices") }}</h2>
-        <ul>
-          <li v-for="device in devices" :key="device.channel">
-            {{ t(`live.channel.${device.channel}`) }} ·
-            {{
-              device.value === null
-                ? t("ui.noReading")
-                : t(
-                    device.value > 0
-                      ? device.channel === "wallbox"
-                        ? "live.charging"
-                        : "live.running"
-                      : "live.off",
-                  )
-            }}
-            ·
-            <Value
-              :value="device.value"
-              :status="device.quality"
-              unit="W"
-              description=""
-            />
-            <span class="device-energy"
-              >{{ t("live.today") }}:
+      <template v-for="card in layout" :key="card.cardId">
+        <section
+          v-if="card.cardId === 'today' && hasToday && visible('today')"
+          class="dashboard-card"
+        >
+          <h2>{{ t("live.today") }}</h2>
+          <ul>
+            <li v-for="entry in series?.series" :key="entry.channel">
+              {{ t(`live.channel.${entry.channel}`) }}:
               <Value
-                :value="
-                  deviceSeries?.series.find((s) => s.channel === device.channel)
-                    ?.total?.value ?? null
-                "
-                :status="
-                  deviceSeries?.series.find((s) => s.channel === device.channel)
-                    ?.total?.quality ?? 'unavailable'
-                "
+                v-if="entry.total"
+                :value="entry.total.value"
+                :status="entry.total.quality"
                 unit="Wh"
                 description=""
-            /></span>
-          </li>
-        </ul>
-      </section>
-      <section
-        v-if="!demo && authorized && visible('month')"
-        id="month"
-        ref="monthCard"
-        tabindex="-1"
-        class="dashboard-card"
-      >
-        <h2>{{ t("money.month") }}</h2>
-        <p v-if="tariffsSaved" role="status">{{ t("money.saved") }}</p>
-        <MoneySummary :id="installation.id" :authorized="authorized" compact />
-      </section>
+              />
+            </li>
+          </ul>
+          <DayTimeline v-if="series" :series="series" />
+          <details :open="preferences?.displayMode === 'analysis'">
+            <summary>{{ t("live.dayDetails") }}</summary>
+            <div class="timeline">
+              <table>
+                <caption>
+                  {{
+                    t("live.nativeIntervals")
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th>{{ t("live.from") }}</th>
+                    <th v-for="entry in series?.series" :key="entry.channel">
+                      {{ t(`live.channel.${entry.channel}`) }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="point in intervalRows" :key="point.start">
+                    <th>
+                      {{
+                        new Intl.DateTimeFormat(locale, {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          timeZone: "Europe/Berlin",
+                        }).format(new Date(point.start))
+                      }}
+                    </th>
+                    <td v-for="entry in series?.series" :key="entry.channel">
+                      <Value
+                        :value="
+                          entry.points.find(
+                            (p) =>
+                              p.start === point.start && p.end === point.end,
+                          )?.measurement.value ?? null
+                        "
+                        :status="
+                          entry.points.find(
+                            (p) =>
+                              p.start === point.start && p.end === point.end,
+                          )?.measurement.quality ?? 'unavailable'
+                        "
+                        unit="Wh"
+                        description=""
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section
+          v-if="card.cardId === 'battery' && battery && visible('battery')"
+          class="dashboard-card"
+        >
+          <h2>{{ t("live.battery") }}</h2>
+          <p>
+            <span aria-hidden="true">▰ </span
+            ><Value
+              :value="battery.value"
+              :status="battery.quality"
+              unit="%"
+              :description="t('live.chargeLevel')"
+            />
+          </p>
+        </section>
+        <section
+          v-if="
+            card.cardId === 'devices' &&
+            available('devices') &&
+            visible('devices')
+          "
+          class="dashboard-card"
+        >
+          <h2>{{ t("live.devices") }}</h2>
+          <ul>
+            <li v-for="device in devices" :key="device.channel">
+              {{ t(`live.channel.${device.channel}`) }} ·
+              {{
+                device.value === null
+                  ? t("ui.noReading")
+                  : t(
+                      device.value > 0
+                        ? device.channel === "wallbox"
+                          ? "live.charging"
+                          : "live.running"
+                        : "live.off",
+                    )
+              }}
+              ·
+              <Value
+                :value="device.value"
+                :status="device.quality"
+                unit="W"
+                description=""
+              />
+              <span class="device-energy"
+                >{{ t("live.today") }}:
+                <Value
+                  :value="
+                    deviceSeries?.series.find(
+                      (s) => s.channel === device.channel,
+                    )?.total?.value ?? null
+                  "
+                  :status="
+                    deviceSeries?.series.find(
+                      (s) => s.channel === device.channel,
+                    )?.total?.quality ?? 'unavailable'
+                  "
+                  unit="Wh"
+                  description=""
+              /></span>
+            </li>
+          </ul>
+        </section>
+        <section
+          v-if="
+            card.cardId === 'month' && !demo && authorized && visible('month')
+          "
+          id="month"
+          :ref="
+            (el) => {
+              monthCard = el as HTMLElement | undefined;
+            }
+          "
+          tabindex="-1"
+          class="dashboard-card"
+        >
+          <h2>{{ t("money.month") }}</h2>
+          <p v-if="tariffsSaved" role="status">{{ t("money.saved") }}</p>
+          <MoneySummary
+            :id="installation.id"
+            :authorized="authorized"
+            compact
+          />
+        </section>
+        <section
+          v-if="
+            card.cardId === 'moment' && visible('moment') && available('moment')
+          "
+          class="dashboard-card"
+          data-card="moment"
+        >
+          <h2>{{ t("live.moment") }}</h2>
+          <p>{{ t(`moment.${snapshot?.flow.moment}`) }}</p>
+        </section>
+        <BatteryObservation
+          v-if="
+            card.cardId === 'batteryFit' &&
+            visible('batteryFit') &&
+            available('batteryFit') &&
+            !demo
+          "
+          :id="installation.id"
+        />
+      </template>
       <details
         v-if="preferences"
         id="layout"
@@ -625,18 +729,74 @@ onUnmounted(() => {
         >
           <option value="simple">{{ t("live.simple") }}</option>
           <option value="detailed">{{ t("live.detailed") }}</option>
-          <option value="analysis">{{ t("live.analysis") }}</option></select
-        ><label
-          v-for="card in ['today', 'battery', 'devices', 'month']"
-          :key="card"
-          class="card-choice"
-          ><input
-            type="checkbox"
-            :checked="visible(card)"
-            :disabled="preferenceBusy"
-            @change="toggleCard(card, $event)"
-          />{{ t(card === "month" ? "money.month" : `live.${card}`) }}</label
+          <option value="analysis">{{ t("live.analysis") }}</option>
+        </select>
+        <ol class="layout-list">
+          <li
+            v-for="(card, index) in layout"
+            :key="card.cardId"
+            :data-layout-card="card.cardId"
+            :class="{ 'card-unavailable': !available(card.cardId) }"
+            :draggable="!preferenceBusy"
+            @dragstart="
+              dragged = card.cardId;
+              $event.dataTransfer?.setData('text/plain', card.cardId);
+            "
+            @dragend="dragged = undefined"
+            @dragover.prevent
+            @drop.prevent="dropCard(card.cardId)"
+          >
+            <label class="card-choice"
+              ><input
+                type="checkbox"
+                :checked="card.visible"
+                :disabled="preferenceBusy || !available(card.cardId)"
+                @change="toggleCard(card.cardId, $event)"
+              />{{ cardLabel(card.cardId) }}</label
+            >
+            <p v-if="!available(card.cardId)" class="small">
+              {{ t("custom.noData") }}
+            </p>
+            <div class="layout-actions">
+              <button
+                class="plain-button"
+                :aria-label="cardLabel(card.cardId) + ': ' + t('custom.up')"
+                :disabled="preferenceBusy || index === 0"
+                @click="moveCard(card.cardId, layout[index - 1]!.cardId)"
+              >
+                {{ t("custom.up") }}
+              </button>
+              <button
+                class="plain-button"
+                :aria-label="cardLabel(card.cardId) + ': ' + t('custom.down')"
+                :disabled="preferenceBusy || index === layout.length - 1"
+                @click="moveCard(card.cardId, layout[index + 1]!.cardId)"
+              >
+                {{ t("custom.down") }}
+              </button>
+            </div>
+          </li>
+        </ol>
+        <button
+          class="plain-button"
+          :disabled="preferenceBusy"
+          @click="resetLayout"
         >
+          {{ t("custom.reset") }}
+        </button>
+        <p
+          v-if="preferenceBusy || layoutNotice"
+          role="status"
+          aria-live="polite"
+        >
+          {{
+            preferenceBusy
+              ? t("custom.saving")
+              : preferenceError
+                ? ""
+                : layoutNotice
+          }}
+        </p>
       </details>
     </div>
     <dialog

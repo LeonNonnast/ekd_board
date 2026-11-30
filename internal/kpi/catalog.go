@@ -14,6 +14,7 @@ type Explanation struct {
 }
 
 type PublicDefinition struct {
+	Thresholds       Thresholds             `json:"thresholds"`
 	ID               string                 `json:"id"`
 	Version          string                 `json:"version"`
 	Hash             string                 `json:"hash"`
@@ -56,7 +57,7 @@ func (c *Catalog) Public(key, language string) PublicDefinition {
 		channels = append(channels, ch)
 	}
 	sort.Strings(channels)
-	return PublicDefinition{d.ID, strconv.Itoa(d.Version), d.hash, d.Status, d.Result.Unit, channels, explanations, explanations[language]}
+	return PublicDefinition{d.Thresholds, d.ID, strconv.Itoa(d.Version), d.hash, d.Status, d.Result.Unit, channels, explanations, explanations[language]}
 }
 
 func (c *Catalog) Role(key string) string {

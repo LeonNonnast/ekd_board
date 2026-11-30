@@ -161,3 +161,94 @@ func TestMoneyBreakdownUsesSameExactEngine(t *testing.T) {
 		t.Fatal(details, err)
 	}
 }
+
+func TestMonthlyDailyResultsReuseOneSOCReadAcrossDST(t *testing.T) {
+	snap := catalog(t)
+	for _, date := range []string{"2026-03-01", "2026-10-01"} {
+		q := provider.Query{Kind: provider.Work, Scope: provider.Common, Period: provider.Month, LocalDate: date, Resolution: "60m"}
+		from, to, err := provider.Bounds(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		calls := 0
+		inputs := snap.Catalog.Inputs("B05@1")
+		for ch, input := range snap.Catalog.Inputs("B04@1") {
+			inputs[ch] = input
+		}
+		// Populate exact synthetic intervals to verify local-day slicing and null gaps.
+		source := ReadFunc(func(_ context.Context, got provider.Query) (provider.Data, error) {
+			calls++
+			if got.Scope != provider.SOC || got.Period != provider.Month {
+				t.Fatal(got)
+			}
+			series := provider.Series{Channel: provider.BatterySOC, Unit: provider.Percent}
+			value := 50.0
+			for start := from; start.Before(to); start = start.Add(15 * time.Minute) {
+				series.Samples = append(series.Samples, provider.Sample{From: start, To: start.Add(15 * time.Minute), Value: &value, Quality: provider.Complete})
+			}
+			return provider.Data{FetchedAt: to, Series: []provider.Series{series}}, nil
+		})
+		data, err := Read(t.Context(), source, q, inputs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ec := Context(data, from, to)
+		days, err := DailyResults(t.Context(), snap, []string{"B05"}, data, ec)
+		if err != nil || calls != 1 || len(days) != 31 {
+			t.Fatal(err, calls, len(days))
+		}
+		foundDST := false
+		for _, day := range days {
+			result := day.Results[0].Result
+			if result.Quality != "complete" || result.Value == nil {
+				t.Fatal(day)
+			}
+			seconds := result.Coverage.RequestedSeconds
+			if seconds == 23*3600 || seconds == 25*3600 {
+				foundDST = true
+			}
+		}
+		if !foundDST {
+			t.Fatal("DST day missing")
+		}
+		// Even a fully padded provider month must not turn a running day into
+		// a complete day or expose future readings.
+		running := ec
+		running.End = from.Add(12 * time.Hour)
+		runningDays, runningErr := DailyResults(t.Context(), snap, []string{"B05"}, data, running)
+		if runningErr != nil || len(runningDays) != 1 || runningDays[0].Results[0].Result.Value != nil || runningDays[0].Results[0].Result.Quality != "unavailable" {
+			t.Fatal(runningErr, runningDays)
+		}
+		// An absent final interval makes the last day unavailable, not zero or full.
+		data[0].Series[0].Samples = data[0].Series[0].Samples[:len(data[0].Series[0].Samples)-8]
+		days, err = DailyResults(t.Context(), snap, []string{"B05"}, data, ec)
+		if err != nil || days[30].Results[0].Result.Value != nil {
+			t.Fatal(err, days[30])
+		}
+	}
+}
+
+func TestNightOverrideChangesEnergyWithoutLosingDefinitionDefaults(t *testing.T) {
+	snap := catalog(t)
+	from, to, err := provider.Bounds(provider.Query{Period: provider.Day, LocalDate: "2026-01-01"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := 1000.0
+	series := provider.Series{Channel: provider.TotalLoad, Unit: provider.WattHour}
+	for start := from; start.Before(to); start = start.Add(time.Hour) {
+		series.Samples = append(series.Samples, provider.Sample{From: start, To: start.Add(time.Hour), Value: &value, Quality: provider.Complete})
+	}
+	data := []provider.Data{{FetchedAt: to, Series: []provider.Series{series}}}
+	ec := Context(data, from, to)
+	baseline, err := Evaluate(t.Context(), snap, []string{"E08"}, data, ec)
+	if err != nil || baseline.Results[0].Result.Value != float64(8) {
+		t.Fatal(err, baseline)
+	}
+	ec.Thresholds = &kpi.Thresholds{NightStart: "21:00", NightEnd: "06:00"}
+	ec.ConfigurationVersion = "synthetic-night-override-v1"
+	changed, err := Evaluate(t.Context(), snap, []string{"E08"}, data, ec)
+	if err != nil || changed.Results[0].Result.Value != float64(9) || changed.Results[0].Result.Quality != "complete" {
+		t.Fatal(err, changed)
+	}
+}

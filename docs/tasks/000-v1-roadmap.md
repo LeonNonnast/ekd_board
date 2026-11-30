@@ -604,3 +604,6 @@ P5-T3-Implementierungsnachweis: [TASK-017](017-kpi-katalog-api.md), [ADR-024](..
 P6-T1-Implementierungsnachweis: [TASK-018](018-verlauf.md), [ADR-025](../adr/025-verlauf-native-intervalle.md). Verlauf mit Zeitnavigation, nativen Diagrammen/Tabellen, Backend-Karten/Erklärungen und seriellen Vergleichen. ECharts bleibt außerhalb von Startimporten und öffentlichem Vorabladen. Keine neue Migration oder Pflichtvariable; Retention-Angebot bleibt P7 vorbehalten.
 
 P6-T2 lokal implementiert: [TASK-019](019-tarife-geld-einstellungen.md), [ADR-026](../adr/026-tarife-und-einstellungen.md). Strompreise/Geld/Monatskarte und erhaltene Kontoeinstellungen; Orchestrator-/SQL-/KPI-/Security-Review und G07 bleiben offen.
+
+
+P6-T3-Teilnachweis U22/U23/U29/U31/U49/U62: [TASK-020](020-startseite-vertiefung.md), [ADR-027](../adr/027-startseite-und-batteriebeobachtungen.md). Kontogebundene Reihenfolge mit Ziehen/Knöpfen und Reset, Backend-Netzrichtung, Monats-Batteriebeobachtung ohne Tagesfanout sowie erweiterte Schwellen aus Definitionsvorgaben. B06/B07 bleiben fachlich gesperrt; kein P7-Muster-/Aufbewahren-Angebot.
