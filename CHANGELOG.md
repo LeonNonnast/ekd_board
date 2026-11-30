@@ -6,6 +6,8 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- feat: providerunabhängige Leseschnittstelle mit EKD-Adapter und deterministischem Simulator (sechs Profile), UTC-/DST-Intervallen, Null-/Qualitätszuständen, ETag und redigierten Fehlern; Fixture-/Fuzz-/Race-Tests und separat geschützter Live-Vertragstest. ADR-016 und TASK-007. Noch kein Anschluss an Serverrouten, Budget oder Auth.
+
 - feat: vollständiger V1-OpenAPI-3.0.3-Vertrag mit 20 Operationen, typisierten SSE-Ereignissen, Qualitäts-/Coveragewerten, Konto-/Consent-/Export-Schemas und zentralen Fehlercodes; gepinnte Go-/TS-Codegenerierung, strikte 501-Stubs und API-Gates in CI. ADR-010 und CSRF-Header-Ergänzung, Lizenzinventur der Toolgraphs. Keine Auth-/Provider-Fachlogik.
 
 - docs: angenommenen Anlagen-Kontoanker ADR-008 transaktional und mit Kontinuitätsschutz präzisiert; ADR-009 für Abrufbudget, Prioritäten, Scope-Prüfungen, Caches und Backfill-Rechnung ergänzt; AGENTS/TRD/Providervertrag abgeglichen, P2-T3-Nachweis dokumentiert. Keine Laufzeitänderung.

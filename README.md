@@ -2,7 +2,7 @@
 
 Rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster Provider: EKD AMPERE.IQ.
 
-Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; noch kein Providerzugriff, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; noch kein Anschluss an Serverrouten, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
 
 ## Lokal starten
 
@@ -58,3 +58,7 @@ Auth-Voraussetzung: [ADR-007 Threat Model](docs/adr/007-threat-model-auth.md), [
 ## Produkt-API
 
 [OpenAPI-Vertrag](api/openapi.yaml), [ADR-010](docs/adr/010-api-contract-codegen.md), [P2-T4-Nachweis](docs/tasks/006-api-contract.md). `make generate` erzeugt Go strict/chi-Servertypen und TypeScript-Typen. `make generate-check` generiert erneut, vergleicht byteweise und prüft Git-Diffs der Generatverzeichnisse. Vorher einmal `make api-tools` ausführen; Node gemäß ADR-005 verwenden. Der Go-Toolgraph ist separat gesperrt. Private Routen liefern derzeit ausschließlich 501 mit `{code, requestId}`; fehlerhafte Transportparameter/JSON 400. Kein EKD-Zugriff und keine Konto-/Energiedatenpersistenz durch Stubs. Die Auth-/CSRF-Deklarationen sind Vertrag, noch keine implementierten Guards.
+
+## Providerpakete
+
+`internal/provider` enthält den Lesevertrag; `ekd.New(key)` und `sim.New(Config{...})` implementieren ihn. Kein automatischer Abruf und kein Serveranschluss. Aufrufende Dienste müssen Auth/Scope und das gemeinsame Abrufbudget vor jedem Versuch durchsetzen. Verhalten, sichere Live-Testausführung und lokale Nachweise: [ADR-016](docs/adr/016-provider-adapter-simulator.md), [TASK-007](docs/tasks/007-provider-adapter-simulator.md). Keine öffentliche Demoansicht durch diesen Schritt.

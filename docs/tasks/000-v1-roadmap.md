@@ -140,6 +140,8 @@ TRD: TRD-001 R05, R06; TRD-004 U05, U44, §8.
 
 ### P3-T1: Provider-Domäne, EKD-Adapter nach belegtem Vertrag, Simulator
 
+Status: lokal implementiert; Pflicht-Go-/Web-/Build-Gates und Fuzzläufe bestanden. Live-Vertrag mit fünf Requests bestanden, Batterievorzeichen mangels Bewegung nicht bestätigt. Zusätzliche bestehende Lizenzgate-Lücke zu atob dokumentiert; Orchestrator-Review offen. [TASK-007](007-provider-adapter-simulator.md), [ADR-016](../adr/016-provider-adapter-simulator.md). Kein Server-/Budget-/Auth-Anschluss.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. AGENTS.md, contracts/providers/ekd/ (Spec, contract.md, README mit Abweichungen), tests/fixtures/ekd/, ADR-009 und TRD-001 R01/R02 lesen.
 
 ZIEL: Fachunabhängige Provider-Schnittstelle (internal/provider) mit zwei Implementierungen: dem echten EKD-Adapter (internal/provider/ekd) und einem deterministischen Simulator (internal/provider/sim) für Tests, E2E und Demo.

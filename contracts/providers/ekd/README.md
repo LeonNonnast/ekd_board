@@ -46,3 +46,7 @@ Gepinntes Entwicklungswerkzeug gemäß [ADR-014](../../../docs/adr/014-provider-
 Keine Ignore-Datei, keine Regelabsenkung, keine Änderung der Fremdspec. Der Validator meldete außerdem veraltete transitive Entwicklungspakete beim einmaligen npx-Download; diese wurden nicht in den Produktgraph aufgenommen. Die Provider-Lint-Prüfung ist ausdrücklich nicht grün. Eigene API-Contracts werden ab P2-T4 unabhängig und strikt geprüft.
 
 [Abschluss-/Gate-Nachweis TASK-001](../../../docs/tasks/001-provider-discovery.md), [angenommener Kontoanker ADR-008](../../../docs/adr/008-kontoanker-anlagen-uuid.md), [Roadmap](../../../docs/tasks/000-v1-roadmap.md). Vor öffentlichem 1.0.0 extern blockierend: EKD-Nutzungsbedingungen/Drittanbieter-Erlaubnis und EKD-Auskunft zur UUID bei Eigentümerwechsel.
+
+## Adapter
+
+Implementierung unter `internal/provider/ekd`, interner Vertrag und synthetischer Simulator unter `internal/provider` bzw. `internal/provider/sim`. [ADR-016](../../../docs/adr/016-provider-adapter-simulator.md) dokumentiert Zeit-/Qualitätssemantik, feste Origin, Timeout und Bilanzprüfung. [TASK-007](../../../docs/tasks/007-provider-adapter-simulator.md) enthält lokale Nachweise. Der Adapter bestätigt keine bislang offenen Providerannahmen und ersetzt weder Scope- noch Budgetkoordination.
