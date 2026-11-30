@@ -596,3 +596,5 @@ TRD: TRD-001 R01, R07; TRD-003 D09; TRD-004 §10, §11.
 - Nach P3: Klick-Test des Einstiegs mit 2–3 Laien gegen Staging/Simulator (früh, günstig).
 - Nach P4: Test „Was macht meine Anlage gerade?“ mit der Beispiel-Anlage.
 - In P9: vollständiger Test laut TRD-004 §11 (mindestens 5 Laien, davon mindestens 2 über 60, plus 2 interessierte Nutzer), danach Schlüssel rotieren.
+
+P5-T2-Implementierungsnachweis: [TASK-016](016-kpi-engine-registry.md), [ADR-023](../adr/023-kpi-engine-registry.md). Begrenzter ausführbarer Kern nach ADR-012 mit Schema-/Einheiten-/DAG-/Intervallprüfung, lokaler Kalenderdimension und Shell-Registry samt Migration 4/atomarem Manifest-Rollback implementiert und lokal geprüft. Erweiterte Masken-/Fenster-/Hysterese-/Tariffunktionen werden bis zum geprüften Ausbau abgelehnt. Kein aktivierter Katalog oder KPI-API-/Dashboard-Anschluss; Orchestrator-/KPI-/SQL-Review bleibt offen.

@@ -56,3 +56,9 @@ DE: Auf der Startseite öffnet „Erst mal ein Beispiel ansehen“ die Seite `/b
 Das „?“ oben rechts öffnet die Hilfe. Unter `/hilfe#schluessel` finden Sie die druckbare Schlüssel-Anleitung; darunter Antworten, Erkennungsmerkmale, Begriffe und Hinweise zum Datenschutz.
 
 EN: “See an example first” opens `/beispiel` with clearly labelled synthetic readings. Choose a day with missing readings or night. View preferences are temporary. After a complete first load, the example and help work offline in browsers supporting service workers. Your own system still needs a connection. The “?” at the top right opens help; `/hilfe#schluessel` links to printable key instructions.
+
+## Ergebnisse und Messlücken / Results and missing readings
+
+DE: Fehlende Messwerte sind keine gemessene Null. Summen enthalten nur vorhandene vollständige Messabschnitte. Angaben zur Stromherkunft setzen bestätigte Messgrenzen voraus. In unvollständigen Zeiträumen werden keine Werte hochgerechnet.
+
+EN: A missing reading is not a measured zero. Totals include only available whole measurement intervals. Statements about where electricity came from require confirmed measurement boundaries. Incomplete periods are not extrapolated.

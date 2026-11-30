@@ -101,3 +101,25 @@ P4-T3-Implementierungsnachweis: [TASK-013](tasks/013-jetzt-dashboard.md), [ADR-0
 ## Öffentlicher Offline-Cache (P4-T4)
 
 `sw.js` wird pro Web-Build mit Inhaltsversion und exakter statischer Positivliste erzeugt. Manifest/SW liegen an der Origin-Wurzel und werden revalidiert. HTTPS erforderlich. Nur Landing, Hilfe, Beispiel und öffentliche Assets werden vorgehalten; App/API/SSE/Exporte bleiben online und außerhalb von Cache Storage. Keine Runtime-Schreibvorgänge. Alte eigene Cacheversionen werden beim Aktivieren entfernt. Bei Fehlern in der Installation bleibt der bisherige Worker erhalten. Rollback: vorheriges vollständiges Binary ausliefern, dessen SW installiert seine eigene Inhaltsversion. Nach Deployment neues Browserprofil und bereits kontrolliertes Profil auf Online-/Offline-Verhalten prüfen.
+
+## KPI-Registry (P5-T2)
+
+Nur für autorisierte Betreiber mit Shell-/Datenbankzugang. Vor Änderungen Backup/Restore und die ausgewählte Datenbank prüfen. Migration 4 wird wie bisher durch `db.Open` unter dem Migrations-Lock ausgeführt, auch beim CLI-Start. Sie persistiert ausschließlich Definitionen und Registry-Metadaten. Keine zusätzliche Pflichtvariable; ausschließlich vorhandenes `DATABASE_URL`. Keine Railway-Variablenänderung erforderlich.
+
+```sh
+./bin/server kpi import contracts/kpi/examples --dry-run
+./bin/server kpi import contracts/kpi/examples
+./bin/server kpi list
+./bin/server kpi activate E01@1
+./bin/server kpi list
+# Erst nach einer späteren erfolgreichen Aktivierung einer neuen E01-Version:
+./bin/server kpi rollback E01
+```
+
+Import liest deterministisch reguläre `.yaml`-/`.yml`-Dateien direkt aus dem Verzeichnis, ohne Symlinks oder Rekursion. Grenzen: 64 KiB je Datei, 256 Dateien/8 MiB. Alle Vektoren müssen stimmen. Identischer Inhalt ist idempotent; geänderter Inhalt verlangt eine neue höhere Version. dry-run prüft auch bestehende Versionskonflikte, schreibt aber keinen bleibenden Datensatz. YAML kann sich nicht aktivieren. Disabled und fachlich nicht freigegebene evidenzpflichtige Kandidaten werden bei Aktivierung abgelehnt; E09 wird durch den obigen Import daher nicht freigeschaltet.
+
+Die JSON-Ausgabe einer Aktivierung/eines Rollbacks nennt die neue, vorherige und gegebenenfalls zurückgeholte Generation sowie das vollständige resultierende Manifest. `affected` nennt alle geänderten IDs, `removed` ausdrücklich auch entfernte IDs. Rollback einer ID setzt das gesamte vorherige Manifest dieser Änderung zurück, einschließlich anderer IDs/Dependencies. Einen Rollback deshalb als Änderung aller ausgegebenen Definitionen behandeln. Fehlt eine zuvor aktive Version, bleibt die Registry unverändert. Bei einem konkurrierenden Wechsel wird ein Konflikt gemeldet; `list` erneut lesen und den gewünschten Befehl neu ausführen. Fehler ändern den aktiven Zeiger nicht. Bereits laufende Auswertungen behalten ihre gepinnte Generation.
+
+Programmatischer Anschluss: `kpiregistry.New(db).Snapshot(ctx)` pro neuem Bundle, dann `snapshot.Catalog.Evaluate` mit der Version aus `snapshot.Manifest`. Fehler beim Snapshot nicht durch alte oder gemischte Definitionen ersetzen. Private Daten müssen zuvor an Konto/Anlage/Scope gebunden worden sein. Das Bundle während der Auswertung nicht verändern. Evidenz im Auswertungskontext muss zu Anlage, Zeitraum und Messsemantik passen; Vektorbestätigungen sind ausschließlich synthetische Tests. Kein Persistieren von LIVE-Bundles durch die Registry.
+
+[ADR-023](adr/023-kpi-engine-registry.md), [TASK-016](tasks/016-kpi-engine-registry.md). Der API-/Live-Anschluss ist nicht Bestandteil dieses Tasks.

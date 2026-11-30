@@ -18,6 +18,10 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- feat(kpi): isolierte CEL-Engine mit striktem YAML/JSON-Schema, Einheiten-/DAG-Prüfung, gemeinsamer nativer Coverage, expliziter Integration, DST-Kalendergrenzen, Herkunftsmetadaten und Ressourcenlimits. Parser-/Auswertungs-Fuzztests und fachliche Grenzfälle.
+- feat(kpi): Migration 4 für unveränderliche Definitionen und vollständige Registry-Generationen; atomare Aktivierung/Rollback und Shell-CLI im Server-Binary, ohne HTTP-Editor. Echte PostgreSQL-Tests einschließlich Formelwechsel ohne Go-Build und paralleler Snapshots. ADR-023/TASK-016; kein Katalog-/UI-Anschluss.
+- build(kpi): geprüfte CEL-/Schema-/YAML-Pins und Lizenzinventur je Modulversion; Auth-sqlc auf die eigenen Migrationen begrenzt. Keine neue Pflichtvariable oder Railway-Änderung.
+
 - docs(kpi): ADR-012 entscheidet begrenztes CEL mit Einheitenprüfung, Zeitreihen-/Qualitätsregeln, versionierten Schwellen und atomarer CLI-Registry. JSON-Schema und DE/EN-Beispiele E01/E09/B05; gemessener temporärer Spike archiviert und entfernt. E10/Ersparnis bleiben bis zur gesonderten Herkunftsbestätigung gesperrt; Engine/CLI folgen P5-T2.
 
 - fix(landing): Hotfix der Live-Seite (32fa20b) zusammengeführt; Inhalte waren in P2-T2 bereits übernommen: Texte nach ADR-015, keine Status-/Preisversprechen, vollständige Rechtstexte, `/app/login` bis zur echten Anmeldung umgeleitet.

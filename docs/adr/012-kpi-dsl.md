@@ -107,3 +107,7 @@ Notwendige numerische Evidenz je Anlage und Adapter-/Messsemantikversion: **7 au
 ## Konsequenzen und Nachweise
 
 Der größere CEL-Graph wird akzeptiert, weil Parser/Typdiagnosen/Kosteninstrumentierung bereits vorliegen. Dimensionspass, sichere Zeitreihenfunktionen, DAG-/Registry-Transaktionen und Qualitätsfortpflanzung bleiben eigene sicherheitsrelevante Arbeit. Spike-Ergebnisse sind eine Machbarkeitsmessung, keine Produktionsabnahme. P5-T2 muss Nullnenner, Einheiten, Manipulations-/Ressourcenfälle, DST 23/25 h, Cross-Tenant-Grenzen und PostgreSQL-Aktivierung/Rollback prüfen; P5-T3 liefert den vollständigen DE/EN-Katalog und U51-Anschluss. Unveränderte externe 1.0.0-Blocker: EKD-Nutzungsrechte und UUID bei Eigentümerwechsel. Keine neue Pflichtvariable, keine Railway-Änderung.
+
+## Implementierungsnachtrag P5-T2 (30.11.2026)
+
+[ADR-023](023-kpi-engine-registry.md) präzisiert Validator/Produktpins, Handles, Laufzeitgrenzen, fachliche Freigabe und Registry-Adapter. `internal/kpi`, Migration 4, `internal/kpiregistry` und die Shell-CLI sind implementiert; [TASK-016](../tasks/016-kpi-engine-registry.md) enthält lokale Nachweise. Der begrenzte ausführbare Funktionssatz ist dort ausdrücklich aufgelistet. Erweiterte Masken-/Fenster-/Hysterese-/Tariffunktionen werden bis zu ihrer geprüften Erweiterung abgelehnt. Kein Katalog ist dadurch aktiviert und die Jetzt-Ansicht wird noch nicht umgestellt.

@@ -63,13 +63,13 @@ func TestPostgresIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = database.Close() }()
-	if _, err = database.ExecContext(ctx, "UPDATE goose_db_version SET version_id = 99 WHERE version_id = 3"); err != nil {
+	if _, err = database.ExecContext(ctx, "UPDATE goose_db_version SET version_id = 99 WHERE version_id = 4"); err != nil {
 		t.Fatal(err)
 	}
 	if err = migrations.Current(ctx, database); err == nil {
 		t.Error("future migration version accepted")
 	}
-	if _, err = database.ExecContext(ctx, "UPDATE goose_db_version SET version_id = 3 WHERE version_id = 99"); err != nil {
+	if _, err = database.ExecContext(ctx, "UPDATE goose_db_version SET version_id = 4 WHERE version_id = 99"); err != nil {
 		t.Fatal(err)
 	}
 }

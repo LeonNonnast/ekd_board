@@ -22,6 +22,12 @@ import (
 )
 
 func run(logger *slog.Logger) error {
+	if len(os.Args) > 1 {
+		if os.Args[1] == "kpi" {
+			return runKPI(os.Args[2:], os.Stdout)
+		}
+		return errors.New("unknown server command")
+	}
 	c, err := config.Load(os.Getenv)
 	if err != nil {
 		return err

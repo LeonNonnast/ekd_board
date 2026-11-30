@@ -38,9 +38,9 @@ for directory, target in ((ROOT, './...'), (ROOT / 'tools/codegen', 'github.com/
         data, end = decoder.raw_decode(raw.lstrip())
         raw = raw.lstrip()[end:]
         data = data.get('Module')
-        if not data or data.get('Main') or data['Path'] in seen:
+        if not data or data.get('Main') or (data['Path'], data['Version']) in seen:
             continue
-        seen.add(data['Path'])
+        seen.add((data['Path'], data['Version']))
         directory = pathlib.Path(data['Dir'])
         title = f"{data['Path']}@{data['Version']}"
         texts = [p for p in directory.iterdir() if p.is_file() and p.name.lower().startswith(('license', 'licence', 'notice', 'copying'))]

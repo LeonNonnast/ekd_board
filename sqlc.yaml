@@ -12,7 +12,10 @@ sql:
         sql_package: database/sql
         emit_empty_slices: true
   - engine: postgresql
-    schema: internal/migrations
+    schema:
+      - internal/migrations/00001_foundation.sql
+      - internal/migrations/00002_provider_budget.sql
+      - internal/migrations/00003_auth.sql
     queries: internal/auth/queries
     gen:
       go:
