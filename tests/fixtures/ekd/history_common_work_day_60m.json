@@ -1,0 +1,752 @@
+{
+  "generation": {
+    "total": 8000.0,
+    "timeline": [
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-28T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T00:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T00:00:00.000Z",
+        "toTimestamp": "2015-11-29T01:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T01:00:00.000Z",
+        "toTimestamp": "2015-11-29T02:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T02:00:00.000Z",
+        "toTimestamp": "2015-11-29T03:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T03:00:00.000Z",
+        "toTimestamp": "2015-11-29T04:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T04:00:00.000Z",
+        "toTimestamp": "2015-11-29T05:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T05:00:00.000Z",
+        "toTimestamp": "2015-11-29T06:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T06:00:00.000Z",
+        "toTimestamp": "2015-11-29T07:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T07:00:00.000Z",
+        "toTimestamp": "2015-11-29T08:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T08:00:00.000Z",
+        "toTimestamp": "2015-11-29T09:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T09:00:00.000Z",
+        "toTimestamp": "2015-11-29T10:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T10:00:00.000Z",
+        "toTimestamp": "2015-11-29T11:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T11:00:00.000Z",
+        "toTimestamp": "2015-11-29T12:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T12:00:00.000Z",
+        "toTimestamp": "2015-11-29T13:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T13:00:00.000Z",
+        "toTimestamp": "2015-11-29T14:00:00.000Z"
+      },
+      {
+        "value": 1000.0,
+        "fromTimestamp": "2015-11-29T14:00:00.000Z",
+        "toTimestamp": "2015-11-29T15:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T15:00:00.000Z",
+        "toTimestamp": "2015-11-29T16:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T16:00:00.000Z",
+        "toTimestamp": "2015-11-29T17:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T17:00:00.000Z",
+        "toTimestamp": "2015-11-29T18:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T18:00:00.000Z",
+        "toTimestamp": "2015-11-29T19:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T19:00:00.000Z",
+        "toTimestamp": "2015-11-29T20:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T20:00:00.000Z",
+        "toTimestamp": "2015-11-29T21:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T21:00:00.000Z",
+        "toTimestamp": "2015-11-29T22:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T22:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      }
+    ]
+  },
+  "consumption": {
+    "total": 14400.0,
+    "timeline": [
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-28T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T00:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T00:00:00.000Z",
+        "toTimestamp": "2015-11-29T01:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T01:00:00.000Z",
+        "toTimestamp": "2015-11-29T02:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T02:00:00.000Z",
+        "toTimestamp": "2015-11-29T03:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T03:00:00.000Z",
+        "toTimestamp": "2015-11-29T04:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T04:00:00.000Z",
+        "toTimestamp": "2015-11-29T05:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T05:00:00.000Z",
+        "toTimestamp": "2015-11-29T06:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T06:00:00.000Z",
+        "toTimestamp": "2015-11-29T07:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T07:00:00.000Z",
+        "toTimestamp": "2015-11-29T08:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T08:00:00.000Z",
+        "toTimestamp": "2015-11-29T09:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T09:00:00.000Z",
+        "toTimestamp": "2015-11-29T10:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T10:00:00.000Z",
+        "toTimestamp": "2015-11-29T11:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T11:00:00.000Z",
+        "toTimestamp": "2015-11-29T12:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T12:00:00.000Z",
+        "toTimestamp": "2015-11-29T13:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T13:00:00.000Z",
+        "toTimestamp": "2015-11-29T14:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T14:00:00.000Z",
+        "toTimestamp": "2015-11-29T15:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T15:00:00.000Z",
+        "toTimestamp": "2015-11-29T16:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T16:00:00.000Z",
+        "toTimestamp": "2015-11-29T17:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T17:00:00.000Z",
+        "toTimestamp": "2015-11-29T18:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T18:00:00.000Z",
+        "toTimestamp": "2015-11-29T19:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T19:00:00.000Z",
+        "toTimestamp": "2015-11-29T20:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T20:00:00.000Z",
+        "toTimestamp": "2015-11-29T21:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T21:00:00.000Z",
+        "toTimestamp": "2015-11-29T22:00:00.000Z"
+      },
+      {
+        "value": 500.0,
+        "fromTimestamp": "2015-11-29T22:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      }
+    ]
+  },
+  "batteryFeed": {
+    "total": 800.0,
+    "timeline": [
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-28T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T00:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T00:00:00.000Z",
+        "toTimestamp": "2015-11-29T01:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T01:00:00.000Z",
+        "toTimestamp": "2015-11-29T02:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T02:00:00.000Z",
+        "toTimestamp": "2015-11-29T03:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T03:00:00.000Z",
+        "toTimestamp": "2015-11-29T04:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T04:00:00.000Z",
+        "toTimestamp": "2015-11-29T05:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T05:00:00.000Z",
+        "toTimestamp": "2015-11-29T06:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T06:00:00.000Z",
+        "toTimestamp": "2015-11-29T07:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T07:00:00.000Z",
+        "toTimestamp": "2015-11-29T08:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T08:00:00.000Z",
+        "toTimestamp": "2015-11-29T09:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T09:00:00.000Z",
+        "toTimestamp": "2015-11-29T10:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T10:00:00.000Z",
+        "toTimestamp": "2015-11-29T11:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T11:00:00.000Z",
+        "toTimestamp": "2015-11-29T12:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T12:00:00.000Z",
+        "toTimestamp": "2015-11-29T13:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T13:00:00.000Z",
+        "toTimestamp": "2015-11-29T14:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T14:00:00.000Z",
+        "toTimestamp": "2015-11-29T15:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T15:00:00.000Z",
+        "toTimestamp": "2015-11-29T16:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T16:00:00.000Z",
+        "toTimestamp": "2015-11-29T17:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T17:00:00.000Z",
+        "toTimestamp": "2015-11-29T18:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T18:00:00.000Z",
+        "toTimestamp": "2015-11-29T19:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T19:00:00.000Z",
+        "toTimestamp": "2015-11-29T20:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T20:00:00.000Z",
+        "toTimestamp": "2015-11-29T21:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T21:00:00.000Z",
+        "toTimestamp": "2015-11-29T22:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T22:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      }
+    ]
+  },
+  "batteryDraw": {
+    "total": 3200.0,
+    "timeline": [
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-28T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T00:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T00:00:00.000Z",
+        "toTimestamp": "2015-11-29T01:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T01:00:00.000Z",
+        "toTimestamp": "2015-11-29T02:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T02:00:00.000Z",
+        "toTimestamp": "2015-11-29T03:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T03:00:00.000Z",
+        "toTimestamp": "2015-11-29T04:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T04:00:00.000Z",
+        "toTimestamp": "2015-11-29T05:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T05:00:00.000Z",
+        "toTimestamp": "2015-11-29T06:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T06:00:00.000Z",
+        "toTimestamp": "2015-11-29T07:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T07:00:00.000Z",
+        "toTimestamp": "2015-11-29T08:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T08:00:00.000Z",
+        "toTimestamp": "2015-11-29T09:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T09:00:00.000Z",
+        "toTimestamp": "2015-11-29T10:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T10:00:00.000Z",
+        "toTimestamp": "2015-11-29T11:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T11:00:00.000Z",
+        "toTimestamp": "2015-11-29T12:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T12:00:00.000Z",
+        "toTimestamp": "2015-11-29T13:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T13:00:00.000Z",
+        "toTimestamp": "2015-11-29T14:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T14:00:00.000Z",
+        "toTimestamp": "2015-11-29T15:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T15:00:00.000Z",
+        "toTimestamp": "2015-11-29T16:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T16:00:00.000Z",
+        "toTimestamp": "2015-11-29T17:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T17:00:00.000Z",
+        "toTimestamp": "2015-11-29T18:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T18:00:00.000Z",
+        "toTimestamp": "2015-11-29T19:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T19:00:00.000Z",
+        "toTimestamp": "2015-11-29T20:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T20:00:00.000Z",
+        "toTimestamp": "2015-11-29T21:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T21:00:00.000Z",
+        "toTimestamp": "2015-11-29T22:00:00.000Z"
+      },
+      {
+        "value": 200.0,
+        "fromTimestamp": "2015-11-29T22:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      }
+    ]
+  },
+  "gridFeed": {
+    "total": 800.0,
+    "timeline": [
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-28T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T00:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T00:00:00.000Z",
+        "toTimestamp": "2015-11-29T01:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T01:00:00.000Z",
+        "toTimestamp": "2015-11-29T02:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T02:00:00.000Z",
+        "toTimestamp": "2015-11-29T03:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T03:00:00.000Z",
+        "toTimestamp": "2015-11-29T04:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T04:00:00.000Z",
+        "toTimestamp": "2015-11-29T05:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T05:00:00.000Z",
+        "toTimestamp": "2015-11-29T06:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T06:00:00.000Z",
+        "toTimestamp": "2015-11-29T07:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T07:00:00.000Z",
+        "toTimestamp": "2015-11-29T08:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T08:00:00.000Z",
+        "toTimestamp": "2015-11-29T09:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T09:00:00.000Z",
+        "toTimestamp": "2015-11-29T10:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T10:00:00.000Z",
+        "toTimestamp": "2015-11-29T11:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T11:00:00.000Z",
+        "toTimestamp": "2015-11-29T12:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T12:00:00.000Z",
+        "toTimestamp": "2015-11-29T13:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T13:00:00.000Z",
+        "toTimestamp": "2015-11-29T14:00:00.000Z"
+      },
+      {
+        "value": 100.0,
+        "fromTimestamp": "2015-11-29T14:00:00.000Z",
+        "toTimestamp": "2015-11-29T15:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T15:00:00.000Z",
+        "toTimestamp": "2015-11-29T16:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T16:00:00.000Z",
+        "toTimestamp": "2015-11-29T17:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T17:00:00.000Z",
+        "toTimestamp": "2015-11-29T18:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T18:00:00.000Z",
+        "toTimestamp": "2015-11-29T19:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T19:00:00.000Z",
+        "toTimestamp": "2015-11-29T20:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T20:00:00.000Z",
+        "toTimestamp": "2015-11-29T21:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T21:00:00.000Z",
+        "toTimestamp": "2015-11-29T22:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T22:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      }
+    ]
+  },
+  "gridDraw": {
+    "total": 4800.0,
+    "timeline": [
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-28T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T00:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T00:00:00.000Z",
+        "toTimestamp": "2015-11-29T01:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T01:00:00.000Z",
+        "toTimestamp": "2015-11-29T02:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T02:00:00.000Z",
+        "toTimestamp": "2015-11-29T03:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T03:00:00.000Z",
+        "toTimestamp": "2015-11-29T04:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T04:00:00.000Z",
+        "toTimestamp": "2015-11-29T05:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T05:00:00.000Z",
+        "toTimestamp": "2015-11-29T06:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T06:00:00.000Z",
+        "toTimestamp": "2015-11-29T07:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T07:00:00.000Z",
+        "toTimestamp": "2015-11-29T08:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T08:00:00.000Z",
+        "toTimestamp": "2015-11-29T09:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T09:00:00.000Z",
+        "toTimestamp": "2015-11-29T10:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T10:00:00.000Z",
+        "toTimestamp": "2015-11-29T11:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T11:00:00.000Z",
+        "toTimestamp": "2015-11-29T12:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T12:00:00.000Z",
+        "toTimestamp": "2015-11-29T13:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T13:00:00.000Z",
+        "toTimestamp": "2015-11-29T14:00:00.000Z"
+      },
+      {
+        "value": 0.0,
+        "fromTimestamp": "2015-11-29T14:00:00.000Z",
+        "toTimestamp": "2015-11-29T15:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T15:00:00.000Z",
+        "toTimestamp": "2015-11-29T16:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T16:00:00.000Z",
+        "toTimestamp": "2015-11-29T17:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T17:00:00.000Z",
+        "toTimestamp": "2015-11-29T18:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T18:00:00.000Z",
+        "toTimestamp": "2015-11-29T19:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T19:00:00.000Z",
+        "toTimestamp": "2015-11-29T20:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T20:00:00.000Z",
+        "toTimestamp": "2015-11-29T21:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T21:00:00.000Z",
+        "toTimestamp": "2015-11-29T22:00:00.000Z"
+      },
+      {
+        "value": 300.0,
+        "fromTimestamp": "2015-11-29T22:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      }
+    ]
+  }
+}

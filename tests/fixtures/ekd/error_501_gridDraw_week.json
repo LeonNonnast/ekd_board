@@ -1,0 +1,10 @@
+{
+  "timestamp": "2015-11-30T16:59:25.745Z",
+  "path": "/api/v1/installation/00000000-0000-4000-8000-000000000001/history/gridDraw/work?period=week&date=2015-11-29",
+  "error": {
+    "code": 501,
+    "statusCode": 501,
+    "message": "not implemented",
+    "errorCode": "unknown"
+  }
+}

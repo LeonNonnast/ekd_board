@@ -1,0 +1,6 @@
+{
+  "error": {
+    "message": "Unauthorized",
+    "statusCode": 401
+  }
+}

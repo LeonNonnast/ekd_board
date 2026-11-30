@@ -43,7 +43,9 @@ Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier 
 - [Systemstand](docs/system-infra.md), [Roadmap](docs/tasks/000-v1-roadmap.md), [Changelog](CHANGELOG.md)
 - [AGENTS.md](AGENTS.md), [V1-Anforderungen](docs/trd/001-v1.md), [Architektur](docs/adr/001-v1-baseline.md)
 - [Landingpage](docs/trd/002-landing-page.md), [Betriebsanforderungen](docs/trd/003-deployment-operations.md)
-- [Provider-Discovery](docs/tasks/001-provider-discovery.md) bleibt Release-Blocker; keine bestätigte stabile Kunden-ID und keine autorisierten Live-Contracts.
+- [EKD-Vertrag und unveränderte Spec 0.64.6](contracts/providers/ekd/README.md), [synthetische Fixtures](tests/fixtures/ekd/README.md), [abgeschlossene Discovery mit offenen Blockern](docs/tasks/001-provider-discovery.md). Dokumentiert: 60 Requests/h pro Account; live nicht ausgereizt. Live-Befunde vom Orchestrator übernommen, hier kein neuer Providerzugriff.
+- Verbindlich angenommen: [TRD-004 Nutzererlebnis](docs/trd/004-ux.md), [ADR-006 Laien zuerst](docs/adr/006-ux-laien-zuerst.md), [ADR-008 Anlagen-UUID-Kontoanker](docs/adr/008-kontoanker-anlagen-uuid.md) mit Option (b)+(c). Keine stabile Kunden-ID belegt; gespeicherte Daten benötigen Kontinuitätsnachweis.
+- Vor öffentlichem 1.0.0 extern blockierend: EKD-Nutzungsbedingungen/Drittanbieter-Erlaubnis und EKD-Auskunft zur UUID bei Eigentümerwechsel. Technische Nachweise und G07 bleiben gemäß Roadmap zu erbringen.
 - [Kurzanleitung DE/EN](docs/manual.md)
 
 Hippocampus-Live-Verweise bleiben unresolved, solange der Dienst nicht verbunden ist. Drittanbieterhinweise unter `docs/licenses/`; keine Open-Source-Lizenz für den Anwendungscode.

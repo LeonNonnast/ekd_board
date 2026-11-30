@@ -1,0 +1,10 @@
+{
+  "timestamp": "2015-11-30T16:59:25.871Z",
+  "path": "/api/v1/installation/00000000-0000-4000-8000-000000000001/history/common/power?period=day&date=2015-11-29&resolution=5m",
+  "error": {
+    "code": 400,
+    "statusCode": 400,
+    "message": "Validation failed: An instance of InstallationHistoryReqDto has failed the validation:\n - property resolution has failed the following constraints: isEnum \n",
+    "errorCode": "unknown"
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "generation": {
+    "total": 976000.0,
+    "timeline": [
+      {
+        "value": null,
+        "fromTimestamp": "2014-12-31T23:00:00.000Z",
+        "toTimestamp": "2015-01-31T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-01-31T23:00:00.000Z",
+        "toTimestamp": "2015-02-28T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-02-28T23:00:00.000Z",
+        "toTimestamp": "2015-03-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-03-31T22:00:00.000Z",
+        "toTimestamp": "2015-04-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-04-30T22:00:00.000Z",
+        "toTimestamp": "2015-05-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-05-31T22:00:00.000Z",
+        "toTimestamp": "2015-06-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-06-30T22:00:00.000Z",
+        "toTimestamp": "2015-07-31T22:00:00.000Z"
+      },
+      {
+        "value": 248000.0,
+        "fromTimestamp": "2015-07-31T22:00:00.000Z",
+        "toTimestamp": "2015-08-31T22:00:00.000Z"
+      },
+      {
+        "value": 240000.0,
+        "fromTimestamp": "2015-08-31T22:00:00.000Z",
+        "toTimestamp": "2015-09-30T22:00:00.000Z"
+      },
+      {
+        "value": 248000.0,
+        "fromTimestamp": "2015-09-30T22:00:00.000Z",
+        "toTimestamp": "2015-10-31T23:00:00.000Z"
+      },
+      {
+        "value": 240000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "consumption": {
+    "total": 1757300.0,
+    "timeline": [
+      {
+        "value": null,
+        "fromTimestamp": "2014-12-31T23:00:00.000Z",
+        "toTimestamp": "2015-01-31T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-01-31T23:00:00.000Z",
+        "toTimestamp": "2015-02-28T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-02-28T23:00:00.000Z",
+        "toTimestamp": "2015-03-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-03-31T22:00:00.000Z",
+        "toTimestamp": "2015-04-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-04-30T22:00:00.000Z",
+        "toTimestamp": "2015-05-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-05-31T22:00:00.000Z",
+        "toTimestamp": "2015-06-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-06-30T22:00:00.000Z",
+        "toTimestamp": "2015-07-31T22:00:00.000Z"
+      },
+      {
+        "value": 446400.0,
+        "fromTimestamp": "2015-07-31T22:00:00.000Z",
+        "toTimestamp": "2015-08-31T22:00:00.000Z"
+      },
+      {
+        "value": 432000.0,
+        "fromTimestamp": "2015-08-31T22:00:00.000Z",
+        "toTimestamp": "2015-09-30T22:00:00.000Z"
+      },
+      {
+        "value": 446900.0,
+        "fromTimestamp": "2015-09-30T22:00:00.000Z",
+        "toTimestamp": "2015-10-31T23:00:00.000Z"
+      },
+      {
+        "value": 432000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "batteryFeed": {
+    "total": 97600.0,
+    "timeline": [
+      {
+        "value": null,
+        "fromTimestamp": "2014-12-31T23:00:00.000Z",
+        "toTimestamp": "2015-01-31T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-01-31T23:00:00.000Z",
+        "toTimestamp": "2015-02-28T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-02-28T23:00:00.000Z",
+        "toTimestamp": "2015-03-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-03-31T22:00:00.000Z",
+        "toTimestamp": "2015-04-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-04-30T22:00:00.000Z",
+        "toTimestamp": "2015-05-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-05-31T22:00:00.000Z",
+        "toTimestamp": "2015-06-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-06-30T22:00:00.000Z",
+        "toTimestamp": "2015-07-31T22:00:00.000Z"
+      },
+      {
+        "value": 24800.0,
+        "fromTimestamp": "2015-07-31T22:00:00.000Z",
+        "toTimestamp": "2015-08-31T22:00:00.000Z"
+      },
+      {
+        "value": 24000.0,
+        "fromTimestamp": "2015-08-31T22:00:00.000Z",
+        "toTimestamp": "2015-09-30T22:00:00.000Z"
+      },
+      {
+        "value": 24800.0,
+        "fromTimestamp": "2015-09-30T22:00:00.000Z",
+        "toTimestamp": "2015-10-31T23:00:00.000Z"
+      },
+      {
+        "value": 24000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "batteryDraw": {
+    "total": 390600.0,
+    "timeline": [
+      {
+        "value": null,
+        "fromTimestamp": "2014-12-31T23:00:00.000Z",
+        "toTimestamp": "2015-01-31T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-01-31T23:00:00.000Z",
+        "toTimestamp": "2015-02-28T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-02-28T23:00:00.000Z",
+        "toTimestamp": "2015-03-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-03-31T22:00:00.000Z",
+        "toTimestamp": "2015-04-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-04-30T22:00:00.000Z",
+        "toTimestamp": "2015-05-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-05-31T22:00:00.000Z",
+        "toTimestamp": "2015-06-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-06-30T22:00:00.000Z",
+        "toTimestamp": "2015-07-31T22:00:00.000Z"
+      },
+      {
+        "value": 99200.0,
+        "fromTimestamp": "2015-07-31T22:00:00.000Z",
+        "toTimestamp": "2015-08-31T22:00:00.000Z"
+      },
+      {
+        "value": 96000.0,
+        "fromTimestamp": "2015-08-31T22:00:00.000Z",
+        "toTimestamp": "2015-09-30T22:00:00.000Z"
+      },
+      {
+        "value": 99400.0,
+        "fromTimestamp": "2015-09-30T22:00:00.000Z",
+        "toTimestamp": "2015-10-31T23:00:00.000Z"
+      },
+      {
+        "value": 96000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "gridFeed": {
+    "total": 97600.0,
+    "timeline": [
+      {
+        "value": null,
+        "fromTimestamp": "2014-12-31T23:00:00.000Z",
+        "toTimestamp": "2015-01-31T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-01-31T23:00:00.000Z",
+        "toTimestamp": "2015-02-28T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-02-28T23:00:00.000Z",
+        "toTimestamp": "2015-03-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-03-31T22:00:00.000Z",
+        "toTimestamp": "2015-04-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-04-30T22:00:00.000Z",
+        "toTimestamp": "2015-05-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-05-31T22:00:00.000Z",
+        "toTimestamp": "2015-06-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-06-30T22:00:00.000Z",
+        "toTimestamp": "2015-07-31T22:00:00.000Z"
+      },
+      {
+        "value": 24800.0,
+        "fromTimestamp": "2015-07-31T22:00:00.000Z",
+        "toTimestamp": "2015-08-31T22:00:00.000Z"
+      },
+      {
+        "value": 24000.0,
+        "fromTimestamp": "2015-08-31T22:00:00.000Z",
+        "toTimestamp": "2015-09-30T22:00:00.000Z"
+      },
+      {
+        "value": 24800.0,
+        "fromTimestamp": "2015-09-30T22:00:00.000Z",
+        "toTimestamp": "2015-10-31T23:00:00.000Z"
+      },
+      {
+        "value": 24000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "gridDraw": {
+    "total": 585900.0,
+    "timeline": [
+      {
+        "value": null,
+        "fromTimestamp": "2014-12-31T23:00:00.000Z",
+        "toTimestamp": "2015-01-31T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-01-31T23:00:00.000Z",
+        "toTimestamp": "2015-02-28T23:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-02-28T23:00:00.000Z",
+        "toTimestamp": "2015-03-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-03-31T22:00:00.000Z",
+        "toTimestamp": "2015-04-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-04-30T22:00:00.000Z",
+        "toTimestamp": "2015-05-31T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-05-31T22:00:00.000Z",
+        "toTimestamp": "2015-06-30T22:00:00.000Z"
+      },
+      {
+        "value": null,
+        "fromTimestamp": "2015-06-30T22:00:00.000Z",
+        "toTimestamp": "2015-07-31T22:00:00.000Z"
+      },
+      {
+        "value": 148800.0,
+        "fromTimestamp": "2015-07-31T22:00:00.000Z",
+        "toTimestamp": "2015-08-31T22:00:00.000Z"
+      },
+      {
+        "value": 144000.0,
+        "fromTimestamp": "2015-08-31T22:00:00.000Z",
+        "toTimestamp": "2015-09-30T22:00:00.000Z"
+      },
+      {
+        "value": 149100.0,
+        "fromTimestamp": "2015-09-30T22:00:00.000Z",
+        "toTimestamp": "2015-10-31T23:00:00.000Z"
+      },
+      {
+        "value": 144000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  }
+}

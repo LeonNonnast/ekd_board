@@ -1,0 +1,48 @@
+# EKD Customer API 0.64.6
+
+Verbindliche Providerquelle für Adapter und Contract-Tests: [unveränderte OpenAPI-Spec](customer-api.spec.yaml), [Vertragsbericht mit Doku-/Live-/Ableitungsmarkierungen](contract.md) und [synthetische Fixtures](../../../tests/fixtures/ekd/README.md). Stand: 30.11.2026. Übernahme aus dem vom Orchestrator bereitgestellten Discovery-Paket; kein neuer Live-Aufruf und kein Zugriff auf dessen raw-Verzeichnis.
+
+Originalquelle: https://developer.ekd-solar.de/customer-api.spec.yaml, `info.version: 0.64.6`, OpenAPI 3.0.0. SHA256 der unveränderten Quelldatei und der übernommenen Datei:
+
+```text
+d5d21593fe0327359b24762623f5e2a9fad2c7512057e4a91fcf60648bfd007b
+```
+
+Der Bytevergleich mit der Übergabequelle ist bestanden. Die öffentlichen Beispiel-UUIDs und das Key-Formatbeispiel innerhalb der Fremdspec stammen vom Provider und sind keine übernommenen Kundenidentitäten. Die Spec wird weder normalisiert noch zur Behebung von Upstream-Fehlern geändert. Keine Lizenz in `info.license`; daraus keine Freigabe für Drittanbieter-Verarbeitung oder Weiterverbreitung ableiten. Nutzungsrechte bleiben extern zu klären.
+
+## Abweichungen und Grenzen
+
+| Thema | Spec | Übergebener Live-Befund vom 30.11.2026 |
+|---|---|---|
+| stateOfCharge | `HistoryTotalResDto {value}` | `{total:null,timeline:[…]}` |
+| now-Wärmegeräte | required, nullable | heatPumpPower/heatingRodPower fehlen vollständig |
+| gridDraw/work week | Enum erlaubt week, Text nennt nur day | 501 |
+| Default-Auflösung | nicht beschrieben | power/day 10 min, work/day 4 h |
+| consumption resolution | nicht dokumentiert | 60m wird ignoriert |
+| Datum | je Operation date oder date-time | bei getesteter consumption-Anfrage beide akzeptiert |
+| Fehlerbody | ErrorResDto | fehlender Client-Header liefert minimale 401-Antwort |
+| Fehlende Messungen | nullable Werte | ausschließlich null-Buckets bei total 0 möglich |
+| Kundenidentität | keine stabile Kunden-ID vorgesehen | nur Anlagen-UUID erhalten; Rotation/Eigentümerwechsel ungeprüft |
+| Rate-Limit | 60/h pro Account, Fenster rückt alle 15 Minuten weiter | nicht ausgereizt; 429/Retry-After und 304-Verbrauch ungeklärt |
+
+Weitere Befunde, Einheiten, Zeitgrenzen und Einschränkungen stehen im Vertragsbericht. Dortige Aussagen über eine einzelne Anlage sind keine allgemeine Provider-Garantie. Das Vorzeichen von batteryPower bei Bewegung ist nur abgeleitet, Geräteinklusion und Messalter sind nicht bestätigt. Fehlend/null ist niemals eine gemessene Null.
+
+## Reproduzierbare Prüfung
+
+```sh
+sha256sum contracts/providers/ekd/customer-api.spec.yaml
+grep -rEn 'v1_[0-9]+_[A-Za-z0-9]{6,}' . --exclude-dir=node_modules --exclude-dir=.git
+grep -rEn '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}' tests/fixtures
+npx --yes @redocly/cli@1.34.5 lint contracts/providers/ekd/customer-api.spec.yaml
+git diff --check
+```
+
+Gepinntes Entwicklungswerkzeug gemäß [ADR-014](../../../docs/adr/014-provider-spec-validierung.md), kein Laufzeitpaket. Tatsächlicher Redocly-Lauf: **Exit 1, ein Fehler und acht Warnungen** mit unveränderter Standardkonfiguration:
+
+- Fehler `operation-summary`: fehlende summary bei GET history/consumption/work (Spec Zeile 321).
+- Warnung `info-license`: Lizenz fehlt (Zeile 732).
+- Sieben Warnungen `no-invalid-media-type-examples`: 404-Beispiele ohne schema-pflichtiges errorCode (Zeilen 48, 139, 230, 311, 392, 475, 569).
+
+Keine Ignore-Datei, keine Regelabsenkung, keine Änderung der Fremdspec. Der Validator meldete außerdem veraltete transitive Entwicklungspakete beim einmaligen npx-Download; diese wurden nicht in den Produktgraph aufgenommen. Die Provider-Lint-Prüfung ist ausdrücklich nicht grün. Eigene API-Contracts werden ab P2-T4 unabhängig und strikt geprüft.
+
+[Abschluss-/Gate-Nachweis TASK-001](../../../docs/tasks/001-provider-discovery.md), [angenommener Kontoanker ADR-008](../../../docs/adr/008-kontoanker-anlagen-uuid.md), [Roadmap](../../../docs/tasks/000-v1-roadmap.md). Vor öffentlichem 1.0.0 extern blockierend: EKD-Nutzungsbedingungen/Drittanbieter-Erlaubnis und EKD-Auskunft zur UUID bei Eigentümerwechsel.

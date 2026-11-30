@@ -1,0 +1,8 @@
+{
+  "generation": 8000,
+  "consumption": 14400,
+  "batteryFeed": 800,
+  "batteryDraw": 3200,
+  "gridFeed": 800,
+  "gridDraw": 4800
+}

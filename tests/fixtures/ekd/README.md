@@ -1,0 +1,9 @@
+# Synthetische EKD-Antwortformen
+
+25 JSON-Fixtures aus den vom Orchestrator am 30.11.2026 übergebenen anonymisierten Antworten. Vor der Übernahme nochmals geprüft und vollständig synthetisiert: alle Anlagen-UUIDs (auch in Fehlerpfaden) sind `00000000-0000-4000-8000-000000000001`, Key-Metadaten ausschließlich `v1_0_XXXXX***`. Kein echter Key, Präfix oder Präfixzähler wurde übernommen. Kalenderdaten wurden auf 2015 verschoben; sämtliche Messwerte und Summen durch deterministische Beispielwerte ersetzt. Nullwerte, fehlende Felder, Antwortformen und Bucket-Strukturen bleiben zur Parserprüfung erhalten.
+
+Die Zahlen sind keine Kundendaten und keine Live-Evidenz. Getrennte Antworten sind unabhängige Beispiele; Tages-/Wochensummen sind kein Beleg für reale Bilanz oder Geräteinklusion. Der SoC ist synthetisch konstant 50 %, Momentan-Batterieleistung 0 W; damit wird kein unbestätigtes Vorzeichen behauptet. Kein Fixture rechtfertigt das Gleichsetzen fehlender Daten mit 0.
+
+Dateinamen benennen Endpunkt, Zeitraum, Auflösung bzw. Fehlerfall. `default` zeigt beobachtete Default-Bucketformen, `partial` einen laufenden Tag, `nodata` ausschließlich fehlende Messwerte bei irreführender Provider-Summe 0. Geräte-null und fehlende now-Felder sind absichtlich enthalten. Bei fehlendem Client-Header wurden die unbelegten path/timestamp-Metadaten aus der Übergabe-Fixture entfernt; der Fehlerbody folgt dem berichteten Minimalformat.
+
+[Vertragsbericht mit Evidenzgrenzen](../../../contracts/providers/ekd/contract.md), [Spec/Abweichungen/Prüfbefehle](../../../contracts/providers/ekd/README.md). Keine Rohantworten enthalten; für diese Übernahme keine Live-Aufrufe ausgeführt. Spätere Tests benötigen expliziten Opt-in und maximal zehn Requests gemäß AGENTS.md; Fixtures werden niemals automatisch mit Live-Antworten überschrieben.

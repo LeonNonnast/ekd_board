@@ -1,0 +1,212 @@
+{
+  "generation": {
+    "total": 240000.0,
+    "timeline": [
+      {
+        "value": 8000.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-01T23:00:00.000Z"
+      },
+      {
+        "value": 56000.0,
+        "fromTimestamp": "2015-11-01T23:00:00.000Z",
+        "toTimestamp": "2015-11-08T23:00:00.000Z"
+      },
+      {
+        "value": 56000.0,
+        "fromTimestamp": "2015-11-08T23:00:00.000Z",
+        "toTimestamp": "2015-11-15T23:00:00.000Z"
+      },
+      {
+        "value": 56000.0,
+        "fromTimestamp": "2015-11-15T23:00:00.000Z",
+        "toTimestamp": "2015-11-22T23:00:00.000Z"
+      },
+      {
+        "value": 56000.0,
+        "fromTimestamp": "2015-11-22T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      },
+      {
+        "value": 8000.0,
+        "fromTimestamp": "2015-11-29T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "consumption": {
+    "total": 432000.0,
+    "timeline": [
+      {
+        "value": 14400.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-01T23:00:00.000Z"
+      },
+      {
+        "value": 100800.0,
+        "fromTimestamp": "2015-11-01T23:00:00.000Z",
+        "toTimestamp": "2015-11-08T23:00:00.000Z"
+      },
+      {
+        "value": 100800.0,
+        "fromTimestamp": "2015-11-08T23:00:00.000Z",
+        "toTimestamp": "2015-11-15T23:00:00.000Z"
+      },
+      {
+        "value": 100800.0,
+        "fromTimestamp": "2015-11-15T23:00:00.000Z",
+        "toTimestamp": "2015-11-22T23:00:00.000Z"
+      },
+      {
+        "value": 100800.0,
+        "fromTimestamp": "2015-11-22T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      },
+      {
+        "value": 14400.0,
+        "fromTimestamp": "2015-11-29T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "batteryFeed": {
+    "total": 24000.0,
+    "timeline": [
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-01T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-01T23:00:00.000Z",
+        "toTimestamp": "2015-11-08T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-08T23:00:00.000Z",
+        "toTimestamp": "2015-11-15T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-15T23:00:00.000Z",
+        "toTimestamp": "2015-11-22T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-22T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "batteryDraw": {
+    "total": 96000.0,
+    "timeline": [
+      {
+        "value": 3200.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-01T23:00:00.000Z"
+      },
+      {
+        "value": 22400.0,
+        "fromTimestamp": "2015-11-01T23:00:00.000Z",
+        "toTimestamp": "2015-11-08T23:00:00.000Z"
+      },
+      {
+        "value": 22400.0,
+        "fromTimestamp": "2015-11-08T23:00:00.000Z",
+        "toTimestamp": "2015-11-15T23:00:00.000Z"
+      },
+      {
+        "value": 22400.0,
+        "fromTimestamp": "2015-11-15T23:00:00.000Z",
+        "toTimestamp": "2015-11-22T23:00:00.000Z"
+      },
+      {
+        "value": 22400.0,
+        "fromTimestamp": "2015-11-22T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      },
+      {
+        "value": 3200.0,
+        "fromTimestamp": "2015-11-29T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "gridFeed": {
+    "total": 24000.0,
+    "timeline": [
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-01T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-01T23:00:00.000Z",
+        "toTimestamp": "2015-11-08T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-08T23:00:00.000Z",
+        "toTimestamp": "2015-11-15T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-15T23:00:00.000Z",
+        "toTimestamp": "2015-11-22T23:00:00.000Z"
+      },
+      {
+        "value": 5600.0,
+        "fromTimestamp": "2015-11-22T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      },
+      {
+        "value": 800.0,
+        "fromTimestamp": "2015-11-29T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  },
+  "gridDraw": {
+    "total": 144000.0,
+    "timeline": [
+      {
+        "value": 4800.0,
+        "fromTimestamp": "2015-10-31T23:00:00.000Z",
+        "toTimestamp": "2015-11-01T23:00:00.000Z"
+      },
+      {
+        "value": 33600.0,
+        "fromTimestamp": "2015-11-01T23:00:00.000Z",
+        "toTimestamp": "2015-11-08T23:00:00.000Z"
+      },
+      {
+        "value": 33600.0,
+        "fromTimestamp": "2015-11-08T23:00:00.000Z",
+        "toTimestamp": "2015-11-15T23:00:00.000Z"
+      },
+      {
+        "value": 33600.0,
+        "fromTimestamp": "2015-11-15T23:00:00.000Z",
+        "toTimestamp": "2015-11-22T23:00:00.000Z"
+      },
+      {
+        "value": 33600.0,
+        "fromTimestamp": "2015-11-22T23:00:00.000Z",
+        "toTimestamp": "2015-11-29T23:00:00.000Z"
+      },
+      {
+        "value": 4800.0,
+        "fromTimestamp": "2015-11-29T23:00:00.000Z",
+        "toTimestamp": "2015-11-30T23:00:00.000Z"
+      }
+    ]
+  }
+}

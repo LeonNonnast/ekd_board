@@ -1,0 +1,8 @@
+{
+  "pvPower": 1000,
+  "housePower": -900,
+  "gridPower": -100,
+  "batteryPower": 0,
+  "wallboxPower": 0,
+  "batterySoc": 50
+}

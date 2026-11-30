@@ -1,0 +1,1140 @@
+openapi: 3.0.0
+paths:
+  /api/v1/installation/{installationIdOrUuid}/now/all/power:
+    get:
+      description: Fetches current power information for the specified installation.
+      operationId: InstallationController_getPowerNow_v1
+      parameters:
+        - name: installationIdOrUuid
+          required: true
+          in: path
+          schema:
+            oneOf:
+              - type: string
+              - type: number
+          description: String or number.
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved current power
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PowerNowResDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Current power information not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Retrieve current power information
+      tags:
+        - Installation
+  /api/v1/installation/{installationUuid}/history/common/power:
+    get:
+      description: Retrieves power history for a given installation
+      operationId: InstallationHistoryController_getPowerHistory_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+              - year
+        - name: date
+          required: true
+          in: query
+          description: ISO8601 date (YYYY-MM-DD)
+          schema:
+            format: date
+            example: '2024-01-01'
+            type: string
+        - name: resolution
+          required: false
+          in: query
+          schema:
+            type: string
+            enum:
+              - 15m
+              - 60m
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved power history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrPowerHistoryResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Installation or power history not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Get power history for an installation
+      tags:
+        - Installation History
+  /api/v1/installation/{installationUuid}/history/common/work:
+    get:
+      description: Retrieves work history for a given installation
+      operationId: InstallationHistoryController_getWorkHistory_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+              - year
+        - name: date
+          required: true
+          in: query
+          description: ISO8601 date (YYYY-MM-DD)
+          schema:
+            format: date
+            example: '2024-01-01'
+            type: string
+        - name: resolution
+          required: false
+          in: query
+          schema:
+            type: string
+            enum:
+              - 15m
+              - 60m
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved work history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOrPowerHistoryResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Installation or work history not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Get work history for an installation
+      tags:
+        - Installation History
+  /api/v1/installation/{installationUuid}/history/consumption/power:
+    get:
+      operationId: InstallationHistoryController_getConsumptionPowerHistory_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            enum:
+              - day
+              - week
+              - month
+              - year
+            type: string
+        - name: date
+          required: true
+          in: query
+          schema:
+            format: date-time
+            example: '2026-03-15'
+            type: string
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved consumption power history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumptionWorkOrPowerHistoryResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Installation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Get consumption power history for an installation
+      tags:
+        - Installation History
+  /api/v1/installation/{installationUuid}/history/consumption/work:
+    get:
+      operationId: InstallationHistoryController_getConsumptionWorkHistory_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            enum:
+              - day
+              - week
+              - month
+              - year
+            type: string
+        - name: date
+          required: true
+          in: query
+          schema:
+            format: date-time
+            example: '2026-03-15'
+            type: string
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved consumption work history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsumptionWorkOrPowerHistoryResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Installation not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      tags:
+        - Installation History
+  /api/v1/installation/{installationUuid}/total/common/work:
+    get:
+      description: >-
+        Fetches the total work done for the specified installation during the
+        given period.
+      operationId: InstallationHistoryController_getWorkTotal_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            enum:
+              - day
+              - week
+              - month
+              - year
+            type: string
+        - name: date
+          required: true
+          in: query
+          schema:
+            format: date-time
+            example: '2026-03-15'
+            type: string
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved work total
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkTotalResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Work total not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Retrieve work total
+      tags:
+        - Installation History
+  /api/v1/installation/{installationUuid}/history/gridDraw/work:
+    get:
+      description: >-
+        Fetches the grid draw work history (in Wh) for the specified
+        installation. Supports only the day period with allowed resolutions of
+        15 minutes and 60 minutes.
+      operationId: InstallationHistoryController_getGridDrawWorkHistory_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+              - year
+        - name: date
+          required: true
+          in: query
+          description: ISO8601 date (YYYY-MM-DD)
+          schema:
+            format: date
+            example: '2024-01-01'
+            type: string
+        - name: resolution
+          required: false
+          in: query
+          schema:
+            type: string
+            enum:
+              - 15m
+              - 60m
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved grid draw work history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryDataResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          description: Installation or work history not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 404
+                  message: Not Found
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Get grid draw work history for an installation
+      tags:
+        - Installation History
+  /api/v1/installation/{installationUuid}/history/stateOfCharge:
+    get:
+      description: >-
+        Fetches the storage state of charge (SOC) data for the specified
+        installation over the given period.
+      operationId: InstallationHistoryController_getStateOfChargeHistory_v1
+      parameters:
+        - name: installationUuid
+          required: true
+          in: path
+          schema:
+            example: 07f19cd3-4a79-4106-8268-0f03ce107694
+            type: string
+        - name: period
+          required: true
+          in: query
+          schema:
+            enum:
+              - day
+              - week
+              - month
+              - year
+            type: string
+        - name: date
+          required: true
+          in: query
+          schema:
+            format: date-time
+            example: '2026-03-15'
+            type: string
+        - name: resolution
+          required: true
+          in: query
+          schema:
+            enum:
+              - 15m
+              - 60m
+            type: string
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved state of charge history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryTotalResDto'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResDto'
+              example:
+                path: api/v1/endpoint
+                timestamp: '2024-01-01T00:00:00.000Z'
+                error:
+                  statusCode: 400
+                  errorCode: invalid_request_parameter
+                  message: Bad Request
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Retrieve storage soc history
+      tags:
+        - Installation History
+  /api/v1/customer/installation:
+    get:
+      description: >-
+        Lists the identifiers of the installations the authenticated customer
+        owns.
+      operationId: CustomerController_getInstallations_v1
+      parameters:
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved installations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerInstallationResDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Retrieve the installations of the customer
+      tags:
+        - Customer
+  /api/v1/customer/apiAccess:
+    get:
+      description: >-
+        Returns where the customer api is documented and, if one is issued, the
+        redacted api key of the authenticated customer.
+      operationId: CustomerController_getApiAccess_v1
+      parameters:
+        - name: x-client-type
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - de.ekd.customer.apiclient
+            default: de.ekd.customer.apiclient
+          description: >-
+            Identifies the calling client. Send `de.ekd.customer.apiclient` when
+            authenticating with an api key.
+      responses:
+        '200':
+          description: Successfully retrieved api access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerApiAccessResDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/TooManyRequestsError'
+      security:
+        - customerApiKey: []
+      summary: Retrieve the api access of the customer
+      tags:
+        - Customer
+info:
+  title: EKD AMPERE.IQ API
+  description: >-
+    The EKD Ampere.IQ API provides a set of endpoints for EKD customers to
+    access data from their photovoltaic systems, including current and
+    historical data. Each account may make 60 requests per hour, counted over a
+    window that rolls forward every 15 minutes; requests beyond that are
+    answered with 429.
+  version: 0.64.6
+  contact: {}
+tags: []
+servers:
+  - url: https://product.ekd-iot.de
+components:
+  securitySchemes:
+    customerApiKey:
+      type: apiKey
+      in: header
+      name: x-client-api-key
+  schemas:
+    PowerNowResDto:
+      type: object
+      properties:
+        pvPower:
+          type: number
+          nullable: true
+          description: Power generated by pv plants in W. Possitive number.
+          example: 4000
+        housePower:
+          type: number
+          nullable: true
+          description: Power consumed by household in W. Negative number.
+          example: -2000
+        gridPower:
+          type: number
+          nullable: true
+          description: >-
+            Power balance of grid feed and grid draw power in W. Can be positive
+            (grid draw > grid feed) or negative (grid feed > grid draw) number.
+          example: -1000
+        batteryPower:
+          type: number
+          nullable: true
+          description: >-
+            Power balance of battery feed and battery draw power in W. Can be
+            positive (battery draw > battery feed) or negative (battery feed >
+            battery draw) number.
+          example: -500
+        wallboxPower:
+          type: number
+          description: Power consumed by wallbox in W. Negative number.
+          nullable: true
+          example: -500
+        heatPumpPower:
+          type: number
+          description: Power consumed by heat pump in W. Negative number.
+          nullable: true
+          example: 0
+        heatingRodPower:
+          type: number
+          description: Power consumed by heating rod in W. Negative number.
+          nullable: true
+          example: 0
+        batterySoc:
+          type: number
+          nullable: true
+          description: Battery state of charge in %.
+          example: 50
+      required:
+        - pvPower
+        - housePower
+        - gridPower
+        - batteryPower
+        - wallboxPower
+        - heatPumpPower
+        - heatingRodPower
+        - batterySoc
+    TimelineEntryResDto:
+      type: object
+      properties:
+        value:
+          type: number
+          nullable: true
+          description: >-
+            The value of the measurement. Timeline values are always W for
+            Power, Wh for Work and % for Self Sufficiency & Consumption.
+        fromTimestamp:
+          type: string
+          nullable: true
+          description: The start timestamp of the measurement.
+          format: date-time
+          example: 2024-01-01T00:00:00.000Z
+        toTimestamp:
+          type: string
+          nullable: true
+          description: The end timestamp of the measurement.
+          format: date-time
+          example: 2024-01-01T01:00:00.000Z
+      required:
+        - value
+        - fromTimestamp
+        - toTimestamp
+    HistoryDataResDto:
+      type: object
+      properties:
+        total:
+          type: number
+          nullable: true
+          description: >-
+            The total value of the history. Will always be the entire Work in Wh
+            or for Self Consumption and Sufficiency the avarage value in %.
+        timeline:
+          description: The timeline of data entries.
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEntryResDto'
+      required:
+        - total
+        - timeline
+    WorkOrPowerHistoryResDto:
+      type: object
+      properties:
+        generation:
+          description: Energy generation data.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        consumption:
+          description: Energy consumption data.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        batteryFeed:
+          description: Energy fed to the battery.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        batteryDraw:
+          description: Energy drawn from the battery.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        gridFeed:
+          description: Energy fed into the grid.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        gridDraw:
+          description: Energy drawn from the grid.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+      required:
+        - generation
+        - consumption
+        - batteryFeed
+        - batteryDraw
+        - gridFeed
+        - gridDraw
+    ConsumptionWorkOrPowerHistoryResDto:
+      type: object
+      properties:
+        house:
+          description: >-
+            Energy consumption of the household. Calculated as total consumption
+            minus consumption of devices like: heat pump, heating rod, wallbox.
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        heatPump:
+          nullable: true
+          description: >-
+            Energy consumption of the heat pump. If there is no heat pump it
+            will be null. If there is no data for heat pump, it will be {total:
+            null, timeline: []}.
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        heatingRod:
+          nullable: true
+          description: >-
+            Energy consumption of the heating rod. If there is no heating rod it
+            will be null. If there is no data for heating rod, it will be
+            {total: null, timeline: []}.
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+        wallbox:
+          nullable: true
+          description: >-
+            Energy consumption of the wallbox. If there is no wallbox it will be
+            null. If there is no data for wallbox, it will be {total: null,
+            timeline: []}.
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/HistoryDataResDto'
+      required:
+        - house
+        - heatPump
+        - heatingRod
+        - wallbox
+    WorkTotalResDto:
+      type: object
+      properties:
+        generation:
+          type: number
+          nullable: true
+          description: Total work generated by pv plants in Wh.
+        consumption:
+          type: number
+          nullable: true
+          description: Total work consumed in Wh.
+        batteryFeed:
+          type: number
+          nullable: true
+          description: Total work fed to the battery in Wh.
+        batteryDraw:
+          type: number
+          nullable: true
+          description: Total work drawn from the battery in Wh.
+        gridFeed:
+          type: number
+          nullable: true
+          description: Total work fed to the grid in Wh.
+        gridDraw:
+          type: number
+          nullable: true
+          description: Total work drawn from the grid in Wh.
+      required:
+        - generation
+        - consumption
+        - batteryFeed
+        - batteryDraw
+        - gridFeed
+        - gridDraw
+    HistoryTotalResDto:
+      type: object
+      properties:
+        value:
+          type: number
+          nullable: true
+          description: >-
+            The total value for the measurement. Will always be the entire Work
+            in Wh or for Self Consumption and Sufficiency the avarage value in
+            %.
+      required:
+        - value
+    CustomerInstallationResDto:
+      type: object
+      properties:
+        uuid:
+          type: string
+          description: Unique identifier of the installation
+          example: 15c0da93-154a-4e69-be8d-9f05d9e39fbd
+      required:
+        - uuid
+    CustomerApiAccessResDto:
+      type: object
+      properties:
+        documentationUrl:
+          type: string
+          description: Where the customer api is documented
+          example: https://developer.ekd-solar.de
+        apiKeyRedacted:
+          type: string
+          nullable: true
+          description: >-
+            The issued key with its secret redacted, enough to recognise it.
+            Null when the
+
+            customer has no key.
+          example: v1_42_A7fQz***
+        apiKeyCreatedAt:
+          type: string
+          nullable: true
+          description: When the key was issued. Null when the customer has no key.
+          example: '2026-09-01T10:43:50.813Z'
+        apiKeyValidUntil:
+          type: string
+          nullable: true
+          description: >-
+            Until when the key is accepted. Null when the customer has no key,
+            or when the key
+
+            does not expire.
+          example: '2027-03-01T10:43:50.813Z'
+      required:
+        - documentationUrl
+        - apiKeyRedacted
+        - apiKeyCreatedAt
+        - apiKeyValidUntil
+    ErrorDetail:
+      type: object
+      properties:
+        statusCode:
+          type: number
+        errorCode:
+          enum:
+            - auth0_password_too_weak
+            - auth0_user_not_found
+            - client_update_required
+            - gateway_already_connected
+            - gateway_secret_not_found
+            - hems_missing_ev_station
+            - installation_in_use
+            - installation_location_missing
+            - insufficient_permissions
+            - invalid_api_key
+            - invalid_request_body
+            - invalid_request_parameter
+            - invalid_upstream_data
+            - nomos_bad_request
+            - reminder_email_rate_limit_exceeded
+            - request_forwarding_error
+            - solar_radiation_not_found
+            - unprocessable_address
+            - no_data_for_wallbox_csv
+            - unknown
+            - validation_error
+          type: string
+        message:
+          type: string
+      required:
+        - statusCode
+        - errorCode
+        - message
+    ErrorResDto:
+      type: object
+      properties:
+        path:
+          type: string
+          example: api/v1/enpdoint
+        timestamp:
+          type: string
+          example: '2024-01-01T00:00:00.000Z'
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      required:
+        - path
+        - timestamp
+        - error
+  responses:
+    UnauthorizedError:
+      description: Missing authentication
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              path:
+                type: string
+                example: api/v1/endpoint
+              timestamp:
+                type: string
+                example: '2024-01-01T00:00:00.000Z'
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: number
+                    example: 401
+                  message:
+                    type: string
+                    example: Unauthorized
+    ForbiddenError:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              path:
+                type: string
+                example: api/v1/endpoint
+              timestamp:
+                type: string
+                example: '2024-01-01T00:00:00.000Z'
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: number
+                    example: 403
+                  message:
+                    type: string
+                    example: Forbidden
+    TooManyRequestsError:
+      description: >-
+        Rate limit exceeded. An account may make 60 requests per hour, counted
+        over the last four quarter-hours, so the window rolls forward every 15
+        minutes.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              path:
+                type: string
+                example: api/v1/endpoint
+              timestamp:
+                type: string
+                example: '2024-01-01T00:00:00.000Z'
+              error:
+                type: object
+                properties:
+                  statusCode:
+                    type: number
+                    example: 429
+                  message:
+                    type: string
+                    example: too many requests
+                  errorCode:
+                    type: string
+                    example: rate_limit_exceeded
+security:
+  - customerApiKey: []
