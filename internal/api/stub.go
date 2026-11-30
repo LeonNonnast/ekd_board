@@ -139,3 +139,7 @@ func (Stub) PutSyncConsent(ctx context.Context, _ gen.PutSyncConsentRequestObjec
 func (Stub) GetSyncStatus(ctx context.Context, _ gen.GetSyncStatusRequestObject) (gen.GetSyncStatusResponseObject, error) {
 	return gen.GetSyncStatus501JSONResponse{NotImplementedJSONResponse: notImplemented(ctx)}, nil
 }
+
+func (Stub) RefreshLive(ctx context.Context, _ gen.RefreshLiveRequestObject) (gen.RefreshLiveResponseObject, error) {
+	return gen.RefreshLive501JSONResponse{NotImplementedJSONResponse: notImplemented(ctx)}, nil
+}

@@ -26,6 +26,7 @@ import (
 	"github.com/LeonNonnast/ekd_board/internal/budget"
 	"github.com/LeonNonnast/ekd_board/internal/credentials/memory"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
+	"github.com/LeonNonnast/ekd_board/internal/provider/cached"
 	"github.com/google/uuid"
 )
 
@@ -51,7 +52,9 @@ type Service struct {
 	trustedProxies []netip.Prefix
 	verifierKey    []byte
 	mu             sync.Mutex
+	scopeFlights   map[string]*scopeFlight
 	hooks          []func(string)
+	liveCache      *cached.Cache
 }
 
 func New(db *sql.DB, origin string, verifierKey []byte, factory Factory, trustedProxies ...netip.Prefix) (*Service, error) {
@@ -72,7 +75,7 @@ func New(db *sql.DB, origin string, verifierKey []byte, factory Factory, trusted
 		mem.Close()
 		return nil, err
 	}
-	return &Service{db: db, credentials: mem, budget: budget.New(db), pre: pre, limits: l, factory: factory, trustedProxies: append([]netip.Prefix(nil), trustedProxies...), origin: strings.TrimSuffix(origin, "/"), verifierKey: append([]byte(nil), verifierKey...)}, nil
+	return &Service{liveCache: cached.New(budget.New(db), 256, 16<<20), db: db, credentials: mem, budget: budget.New(db), pre: pre, limits: l, factory: factory, trustedProxies: append([]netip.Prefix(nil), trustedProxies...), origin: strings.TrimSuffix(origin, "/"), verifierKey: append([]byte(nil), verifierKey...)}, nil
 }
 func (s *Service) Close() {
 	s.mu.Lock()
@@ -90,6 +93,7 @@ func (s *Service) OnRevoke(hook func(string)) {
 }
 func (s *Service) revoke(hash []byte, account uuid.NullUUID) {
 	s.credentials.Delete(reference(hash, account))
+	s.liveCache.RevokeContext(hex.EncodeToString(hash))
 	for _, h := range s.hooks {
 		h(hex.EncodeToString(hash))
 	}
@@ -217,6 +221,9 @@ func (s *Service) resolve(ctx context.Context, tx *sql.Tx, scope []uuid.UUID, ve
 }
 
 func (s *Service) providerCall(ctx context.Context, key string, accounts []uuid.UUID, fn func() error) error {
+	return s.providerCallWithPriority(ctx, key, accounts, budget.Login, fn)
+}
+func (s *Service) providerCallWithPriority(ctx context.Context, key string, accounts []uuid.UUID, priority budget.Priority, fn func() error) error {
 	reservations := make([]budget.Reservation, len(accounts))
 	if len(accounts) == 0 {
 		r, err := s.pre.Reserve(ctx, key)
@@ -228,7 +235,7 @@ func (s *Service) providerCall(ctx context.Context, key string, accounts []uuid.
 		}
 	} else {
 		for i, id := range accounts {
-			r, err := s.budget.Reserve(ctx, id.String(), budget.Login)
+			r, err := s.budget.Reserve(ctx, id.String(), priority)
 			if err != nil {
 				return err
 			}

@@ -84,3 +84,5 @@ P3-T2 muss Vier-Bucket-Grenzen, atomare Konkurrenz, Neustart/Worker, Vorauflösu
 ## Implementierungsvermerk 30.11.2026
 
 P3-T2 setzt Reservierung, Vorauflösungszähler, Nachbuchung, persistente 429-Sperre und RAM-Cache gemäß [ADR-017](017-budget-und-ram-cache.md) um. Dort sind Row-Lock/Upsert statt Advisory-Lock, Prioritätsreserven und Pool-/Cache-Grenzen konkretisiert. Lokale Nachweise: [TASK-008](../tasks/008-budget-cache.md). Auth-, Nachfrage-, SSE- und Worker-Anschluss bleiben Folgetasks; die obigen Aussagen zu fehlender Implementierung beziehen sich auf den ursprünglichen P2-Dokumentationsstand.
+
+P4-T1 verbindet die Nachfragekoordination gemäß [ADR-019](019-live-sse-koordinator.md): ein Poller je Konto/Anlage, zwei Minuten mal aktive Anlagenzahl, Wartezeit bei Budgetpause und gebündelter manueller Refresh. Browser-Sichtbarkeitsanbindung erfolgt im Dashboardtask; der SSE-Contract verlangt Schließen verdeckter Ansichten.

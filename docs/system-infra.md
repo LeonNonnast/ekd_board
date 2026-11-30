@@ -38,3 +38,7 @@ Serverseitige Anmeldung/Logout, /me und Anlagenliste sind bei konfiguriertem HTT
 ## P3-T4 Browser-Anmeldung (30.11.2026)
 
 Landing-CTA, Anmeldung mit Hilfesheet/öffentlichem QR, Anlagenwahl und Ankunft ohne Messwerte. Keine DB-Migration oder Produktionskonfiguration geändert. Browser nutzt den generierten TS-Vertrag mit TanStack Query ausschließlich für Antwortdaten. `cmd/authe2e` ist nur mit Build-Tag `e2e` baubar; lokale Tests starten eigenes TLS und eine disposable PostgreSQL-Instanz mit Provider-Simulator. [ADR-011](adr/011-qr-und-auth-browserpruefung.md), [TASK-010](tasks/010-auth-oberflaeche.md). Kein Commit/Push/Deployment.
+
+## P4-T1 Live-Server (30.11.2026)
+
+SSE und manueller Refresh hinter Auth angeschlossen; ein bedarfsgesteuerter Poller je Konto/Anlage, RAM-Cache und PostgreSQL-Budget, Heartbeats und Event-Fencing. Keine neue Migration/Dependency. Eine Replik bleibt verbindlich. Keine neue sichtbare Browserseite und kein Deployment. [ADR-019](adr/019-live-sse-koordinator.md), [TASK-011](tasks/011-live-sse.md).

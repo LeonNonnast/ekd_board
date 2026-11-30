@@ -69,6 +69,7 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 			fail(w, 403, "csrf_rejected")
 			return
 		}
+		streamContext := r.Context()
 		ctx, cancel := context.WithTimeout(r.Context(), RequestTimeout)
 		defer cancel()
 		r = r.WithContext(ctx)
@@ -157,6 +158,12 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 			return false
 		}()
 		if !forward {
+			return
+		}
+		if r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/live/events") {
+			// Authorization above is finite; the stream checks every event itself.
+			access, _ := FromContext(r.Context())
+			next.ServeHTTP(w, r.WithContext(context.WithValue(streamContext, accessKey{}, access)))
 			return
 		}
 		// Handlers may perform slow I/O. Fence their buffered output after logout,
@@ -253,7 +260,7 @@ func (s *Service) loadHash(ctx context.Context, hash []byte) (authsql.Session, [
 
 // refresh requires mu held; it releases mu for provider I/O and checks the
 // original session and scope snapshot again before applying the result.
-func (s *Service) refresh(ctx context.Context, r *http.Request, session *authsql.Session, key []byte) error {
+func (s *Service) refreshOnce(ctx context.Context, r *http.Request, session *authsql.Session, key []byte) error {
 	if time.Now().Before(session.ScopeCheckedAt.Add(15 * time.Minute)) {
 		return nil
 	}
@@ -318,6 +325,7 @@ func (s *Service) refresh(ctx context.Context, r *http.Request, session *authsql
 	session.ScopeInstallations = raw
 	session.ScopeCheckedAt = now
 	if changed {
+		s.liveCache.RevokeContext(hex.EncodeToString(session.IDHash))
 		for _, hook := range s.hooks {
 			hook(hex.EncodeToString(session.IDHash))
 		}

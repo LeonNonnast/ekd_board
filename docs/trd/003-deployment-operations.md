@@ -18,3 +18,5 @@ Status: freigegeben 30.11.2026. Entscheidung: [ADR-003](../adr/003-railway-share
 ## Akzeptanz
 
 Deploy von `main` erreichbar unter D09, `/healthz` 200, `/readyz` 200 mit DB, Migrationen angewendet; CI grün.
+
+Teilnachweis D06: P4-T1 schließt bei SIGTERM zuerst SSE-Koordinator/Poller und anschließend HTTP-Verbindungen. Fake-Uhr-/TLS-Nachweise in [TASK-011](../tasks/011-live-sse.md). Railway-Proxy-/Staging-Smoke und River-Shutdown bleiben gesonderte Nachweise.

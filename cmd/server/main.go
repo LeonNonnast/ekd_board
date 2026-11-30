@@ -8,6 +8,7 @@ import (
 	"github.com/LeonNonnast/ekd_board/internal/config"
 	"github.com/LeonNonnast/ekd_board/internal/db"
 	"github.com/LeonNonnast/ekd_board/internal/httpserver"
+	"github.com/LeonNonnast/ekd_board/internal/live"
 	"github.com/LeonNonnast/ekd_board/internal/migrations"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/ekd"
@@ -29,6 +30,8 @@ func run(logger *slog.Logger) error {
 	defer stop()
 	var ready httpserver.Ready
 	var guards []func(http.Handler) http.Handler
+	streams := live.New()
+	defer streams.Close()
 	if c.DatabaseURL != "" {
 		startup, cancel := context.WithTimeout(ctx, 60*time.Second)
 		database, e := db.Open(startup, c.DatabaseURL)
@@ -49,7 +52,8 @@ func run(logger *slog.Logger) error {
 				return e
 			}
 			defer sessions.Close()
-			guards = append(guards, sessions.Middleware)
+			sessions.OnRevoke(streams.Revoke)
+			guards = append(guards, sessions.Middleware, streams.Middleware(sessions.LiveGrant))
 		}
 	}
 	server := newHTTPServer(":"+c.Port, httpserver.New(webembed.Files(), ready, logger, c.Environment == "production", guards...))
@@ -64,6 +68,7 @@ func run(logger *slog.Logger) error {
 		}
 		return nil
 	case <-ctx.Done():
+		streams.Stop()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err = server.Shutdown(shutdown); err != nil {

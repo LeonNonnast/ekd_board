@@ -63,3 +63,5 @@ README, ADRs, Changelog, Contracts, Betrieb und DE/EN-Handbuch im selben PR aktu
 P3-T3-Implementierungsnachweis: [TASK-009](docs/tasks/009-auth-login.md), [ADR-018](docs/adr/018-auth-sitzungen.md). Server-Auth/Session/Scope implementiert; Kontoanker gemäß angenommenem ADR-008 unverändert. Kein Frontendformular oder Sync/SSE-Anschluss durch diesen Task.
 
 P3-T4-Implementierungsnachweis: [TASK-010](docs/tasks/010-auth-oberflaeche.md), [ADR-011](docs/adr/011-qr-und-auth-browserpruefung.md). Browser-Anmeldung unter `/app/anmelden`, Anleitung im Hilfesheet; `/app/jetzt` bestätigt bis P4 ausschließlich die Verbindung. `make web-check` prüft auch QR und i18n-Verbotswörter; E2E nutzt eigenes HTTPS, echte Auth und disposable PostgreSQL mit Provider-Simulator.
+
+P4-T1-Implementierungsnachweis: [TASK-011](docs/tasks/011-live-sse.md), [ADR-019](docs/adr/019-live-sse-koordinator.md). Bedarfsgesteuerte SSE-/Refresh-Routen mit Einzelpoller, gemeinsamem Budget, Event-Fencing und kontrolliertem Shutdown. Browser-Dashboard separat. R04 nutzt weiterhin den angenommenen Anlagen-UUID-Kontoanker nach ADR-008 (b+c).

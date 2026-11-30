@@ -84,6 +84,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/installations/{id}/live/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * RefreshLive
+         * @description Demand-driven manual refresh, coalesced with the active poller and its two-minute cache. Same account budget; no bypass of a retryAt pause.
+         */
+        post: operations["RefreshLive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/installations/{id}/live/events": {
         parameters: {
             query?: never;
@@ -455,16 +475,26 @@ export interface components {
              */
             dataAsOf: string;
         };
-        Reading: {
+        LiveReading: {
             channel: components["schemas"]["Channel"];
-            measurement: components["schemas"]["Value"];
-            /** Format: date-time */
-            measuredAt: string | null;
-            /**
-             * Format: date-time
-             * @description UTC timestamp ending in Z.
-             */
-            fetchedAt: string;
+            value: number | null;
+            /** @enum {string} */
+            unit: "W";
+            quality: components["schemas"]["Quality"];
+            /** @description Direction depends on an unconfirmed provider assumption. */
+            derived: boolean;
+        };
+        /** @description Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation. */
+        FlowSummary: {
+            /** @enum {string} */
+            category: "unavailable" | "idle" | "supplying" | "covers_all" | "covers_all_and_charges" | "exporting" | "grid_supply" | "battery_supply";
+            edges: {
+                /** @enum {string} */
+                source: "solar" | "grid" | "battery";
+                /** @enum {string} */
+                sink: "house" | "grid" | "battery";
+                watts: number;
+            }[];
         };
         SnapshotEvent: {
             /**
@@ -476,7 +506,14 @@ export interface components {
             /** Format: uuid */
             installationId: string;
             timezone: components["schemas"]["Timezone"];
-            readings: components["schemas"]["Reading"][];
+            /**
+             * Format: date-time
+             * @description Retrieval time, never an EKD measurement timestamp. Null before first response.
+             */
+            fetchedAt: string | null;
+            availableChannels: components["schemas"]["Channel"][];
+            flow: components["schemas"]["FlowSummary"];
+            readings: components["schemas"]["LiveReading"][];
         };
         UpdateEvent: {
             /**
@@ -488,10 +525,17 @@ export interface components {
             /** Format: uuid */
             installationId: string;
             timezone: components["schemas"]["Timezone"];
-            readings: components["schemas"]["Reading"][];
+            /**
+             * Format: date-time
+             * @description Retrieval time, never an EKD measurement timestamp. Null before first response.
+             */
+            fetchedAt: string | null;
+            availableChannels: components["schemas"]["Channel"][];
+            flow: components["schemas"]["FlowSummary"];
+            readings: components["schemas"]["LiveReading"][];
         };
         /** @enum {string} */
-        LiveStatus: "current" | "stale" | "provider_rate_limited" | "provider_unavailable" | "scope_revoked" | "session_expired" | "key_invalid" | "key_expired" | "key_forbidden";
+        LiveStatus: "fresh" | "stale" | "throttled" | "provider_unavailable" | "scope_revoked" | "session_ended" | "key_invalid" | "key_expired" | "key_forbidden";
         StatusEvent: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -506,7 +550,7 @@ export interface components {
              */
             at: string;
             /** Format: date-time */
-            nextAttemptAt: string | null;
+            retryAt: string | null;
         };
         HeartbeatEvent: {
             /**
@@ -919,6 +963,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Installation"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["RateLimited"];
+            501: components["responses"]["NotImplemented"];
+            503: components["responses"]["Unavailable"];
+            default: components["responses"]["Failure"];
+        };
+    };
+    RefreshLive: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed same-origin intent marker; required in addition to exact Origin and Fetch Metadata checks, including login. Not a secret or session token. */
+                "X-CSRF-Protection": "1";
+                /** @description Reconnect hint; always start with a fresh snapshot; no persistent replay. */
+                "Last-Event-ID"?: string;
+            };
+            path: {
+                /** @description Internal UUID; never a provider ID. Does not itself confer authorization. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Latest snapshot or throttled status; previous values remain in the stream. */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveEvent"];
                 };
             };
             400: components["responses"]["BadRequest"];

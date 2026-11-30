@@ -29,7 +29,7 @@ for (const [path, item] of Object.entries(spec.paths)) {
     }
   }
 }
-assert.equal(count, 20, 'Update the route inventory deliberately when extending V1.')
+assert.equal(count, 21, 'Update the route inventory deliberately when extending V1.')
 assert.deepEqual(spec.components.schemas.Quality.enum, ['complete', 'partial', 'unavailable', 'invalid'])
 const errors = spec.components.schemas.ErrorCode.enum
 const states = readFileSync(new URL('../../docs/trd/004-ux.md', import.meta.url), 'utf8')

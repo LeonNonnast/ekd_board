@@ -200,6 +200,57 @@ paths:
           $ref: '#/components/responses/Unavailable'
         default:
           $ref: '#/components/responses/Failure'
+  /v1/installations/{id}/live/refresh:
+    post:
+      operationId: RefreshLive
+      summary: RefreshLive
+      description: Demand-driven manual refresh, coalesced with the active poller and its two-minute cache. Same account budget; no bypass of a retryAt pause.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Latest snapshot or throttled status; previous values remain in the stream.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveEvent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - *id003
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        description: Reconnect hint; always start with a fresh snapshot; no persistent replay.
   /v1/installations/{id}/live/events:
     get:
       operationId: LiveEvents
@@ -1308,29 +1359,49 @@ components:
       - dataAsOf
       description: Half-open [start,end); local period boundaries converted to UTC. Week starts Monday; date selects
         containing period.
-    Reading:
+    LiveReading:
       type: object
       additionalProperties: false
       properties:
         channel:
           $ref: '#/components/schemas/Channel'
-        measurement:
-          $ref: '#/components/schemas/Value'
-        measuredAt:
-          type: string
-          format: date-time
-          pattern: Z$
+        value:
+          type: number
           nullable: true
-        fetchedAt:
+        unit:
           type: string
-          format: date-time
-          pattern: Z$
-          description: UTC timestamp ending in Z.
-      required:
-      - channel
-      - measurement
-      - measuredAt
-      - fetchedAt
+          enum: [W]
+        quality:
+          $ref: '#/components/schemas/Quality'
+        derived:
+          type: boolean
+          description: Direction depends on an unconfirmed provider assumption.
+      required: [channel, value, unit, quality, derived]
+    FlowSummary:
+      type: object
+      additionalProperties: false
+      description: Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation.
+      properties:
+        category:
+          type: string
+          enum: [unavailable, idle, supplying, covers_all, covers_all_and_charges, exporting, grid_supply, battery_supply]
+        edges:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              source:
+                type: string
+                enum: [solar, grid, battery]
+              sink:
+                type: string
+                enum: [house, grid, battery]
+              watts:
+                type: number
+                minimum: 0
+            required: [source, sink, watts]
+      required: [category, edges]
     SnapshotEvent:
       type: object
       additionalProperties: false
@@ -1347,16 +1418,30 @@ components:
           format: uuid
         timezone:
           $ref: '#/components/schemas/Timezone'
+        fetchedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Retrieval time, never an EKD measurement timestamp. Null before first response.
+        availableChannels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+        flow:
+          $ref: '#/components/schemas/FlowSummary'
         readings:
           type: array
           items:
-            $ref: '#/components/schemas/Reading'
+            $ref: '#/components/schemas/LiveReading'
       required:
       - type
       - streamId
       - installationId
       - timezone
       - readings
+      - fetchedAt
+      - availableChannels
+      - flow
     UpdateEvent:
       type: object
       additionalProperties: false
@@ -1373,25 +1458,39 @@ components:
           format: uuid
         timezone:
           $ref: '#/components/schemas/Timezone'
+        fetchedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Retrieval time, never an EKD measurement timestamp. Null before first response.
+        availableChannels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+        flow:
+          $ref: '#/components/schemas/FlowSummary'
         readings:
           type: array
           items:
-            $ref: '#/components/schemas/Reading'
+            $ref: '#/components/schemas/LiveReading'
       required:
       - type
       - streamId
       - installationId
       - timezone
       - readings
+      - fetchedAt
+      - availableChannels
+      - flow
     LiveStatus:
       type: string
       enum:
-      - current
+      - fresh
       - stale
-      - provider_rate_limited
+      - throttled
       - provider_unavailable
       - scope_revoked
-      - session_expired
+      - session_ended
       - key_invalid
       - key_expired
       - key_forbidden
@@ -1413,7 +1512,7 @@ components:
           format: date-time
           pattern: Z$
           description: UTC timestamp ending in Z.
-        nextAttemptAt:
+        retryAt:
           type: string
           format: date-time
           pattern: Z$
@@ -1423,7 +1522,7 @@ components:
       - streamId
       - status
       - at
-      - nextAttemptAt
+      - retryAt
     HeartbeatEvent:
       type: object
       additionalProperties: false

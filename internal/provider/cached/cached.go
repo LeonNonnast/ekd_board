@@ -254,3 +254,20 @@ func (c *Client) fetch(ctx context.Context, cond provider.Conditional, fetch fun
 	}
 	return value, nil
 }
+
+// RevokeContext fences and removes all bodies for a session, including clients
+// that have already returned. Authorization remains mandatory on every call.
+func (m *Cache) RevokeContext(access string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for k, e := range m.entries {
+		if k.access == access {
+			m.remove(e)
+		}
+	}
+	for k, f := range m.flights {
+		if k.access == access {
+			f.invalid = true
+		}
+	}
+}

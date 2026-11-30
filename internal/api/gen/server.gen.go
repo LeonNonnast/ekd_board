@@ -38,43 +38,43 @@ func (e AccountAccess) Valid() bool {
 
 // Defines values for Channel.
 const (
-	BatteryCharge    Channel = "battery_charge"
-	BatteryDischarge Channel = "battery_discharge"
-	BatterySoc       Channel = "battery_soc"
-	GridExport       Channel = "grid_export"
-	GridImport       Channel = "grid_import"
-	HeatPump         Channel = "heat_pump"
-	HeatingRod       Channel = "heating_rod"
-	House            Channel = "house"
-	Pv               Channel = "pv"
-	TotalLoad        Channel = "total_load"
-	Wallbox          Channel = "wallbox"
+	ChannelBatteryCharge    Channel = "battery_charge"
+	ChannelBatteryDischarge Channel = "battery_discharge"
+	ChannelBatterySoc       Channel = "battery_soc"
+	ChannelGridExport       Channel = "grid_export"
+	ChannelGridImport       Channel = "grid_import"
+	ChannelHeatPump         Channel = "heat_pump"
+	ChannelHeatingRod       Channel = "heating_rod"
+	ChannelHouse            Channel = "house"
+	ChannelPv               Channel = "pv"
+	ChannelTotalLoad        Channel = "total_load"
+	ChannelWallbox          Channel = "wallbox"
 )
 
 // Valid indicates whether the value is a known member of the Channel enum.
 func (e Channel) Valid() bool {
 	switch e {
-	case BatteryCharge:
+	case ChannelBatteryCharge:
 		return true
-	case BatteryDischarge:
+	case ChannelBatteryDischarge:
 		return true
-	case BatterySoc:
+	case ChannelBatterySoc:
 		return true
-	case GridExport:
+	case ChannelGridExport:
 		return true
-	case GridImport:
+	case ChannelGridImport:
 		return true
-	case HeatPump:
+	case ChannelHeatPump:
 		return true
-	case HeatingRod:
+	case ChannelHeatingRod:
 		return true
-	case House:
+	case ChannelHouse:
 		return true
-	case Pv:
+	case ChannelPv:
 		return true
-	case TotalLoad:
+	case ChannelTotalLoad:
 		return true
-	case Wallbox:
+	case ChannelWallbox:
 		return true
 	default:
 		return false
@@ -171,6 +171,84 @@ func (e ExportState) Valid() bool {
 	}
 }
 
+// Defines values for FlowSummaryCategory.
+const (
+	FlowSummaryCategoryBatterySupply       FlowSummaryCategory = "battery_supply"
+	FlowSummaryCategoryCoversAll           FlowSummaryCategory = "covers_all"
+	FlowSummaryCategoryCoversAllAndCharges FlowSummaryCategory = "covers_all_and_charges"
+	FlowSummaryCategoryExporting           FlowSummaryCategory = "exporting"
+	FlowSummaryCategoryGridSupply          FlowSummaryCategory = "grid_supply"
+	FlowSummaryCategoryIdle                FlowSummaryCategory = "idle"
+	FlowSummaryCategorySupplying           FlowSummaryCategory = "supplying"
+	FlowSummaryCategoryUnavailable         FlowSummaryCategory = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the FlowSummaryCategory enum.
+func (e FlowSummaryCategory) Valid() bool {
+	switch e {
+	case FlowSummaryCategoryBatterySupply:
+		return true
+	case FlowSummaryCategoryCoversAll:
+		return true
+	case FlowSummaryCategoryCoversAllAndCharges:
+		return true
+	case FlowSummaryCategoryExporting:
+		return true
+	case FlowSummaryCategoryGridSupply:
+		return true
+	case FlowSummaryCategoryIdle:
+		return true
+	case FlowSummaryCategorySupplying:
+		return true
+	case FlowSummaryCategoryUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FlowSummaryEdgesSink.
+const (
+	FlowSummaryEdgesSinkBattery FlowSummaryEdgesSink = "battery"
+	FlowSummaryEdgesSinkGrid    FlowSummaryEdgesSink = "grid"
+	FlowSummaryEdgesSinkHouse   FlowSummaryEdgesSink = "house"
+)
+
+// Valid indicates whether the value is a known member of the FlowSummaryEdgesSink enum.
+func (e FlowSummaryEdgesSink) Valid() bool {
+	switch e {
+	case FlowSummaryEdgesSinkBattery:
+		return true
+	case FlowSummaryEdgesSinkGrid:
+		return true
+	case FlowSummaryEdgesSinkHouse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FlowSummaryEdgesSource.
+const (
+	FlowSummaryEdgesSourceBattery FlowSummaryEdgesSource = "battery"
+	FlowSummaryEdgesSourceGrid    FlowSummaryEdgesSource = "grid"
+	FlowSummaryEdgesSourceSolar   FlowSummaryEdgesSource = "solar"
+)
+
+// Valid indicates whether the value is a known member of the FlowSummaryEdgesSource enum.
+func (e FlowSummaryEdgesSource) Valid() bool {
+	switch e {
+	case FlowSummaryEdgesSourceBattery:
+		return true
+	case FlowSummaryEdgesSourceGrid:
+		return true
+	case FlowSummaryEdgesSourceSolar:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HeartbeatEventType.
 const (
 	Heartbeat HeartbeatEventType = "heartbeat"
@@ -204,23 +282,38 @@ func (e Language) Valid() bool {
 	}
 }
 
+// Defines values for LiveReadingUnit.
+const (
+	LiveReadingUnitW LiveReadingUnit = "W"
+)
+
+// Valid indicates whether the value is a known member of the LiveReadingUnit enum.
+func (e LiveReadingUnit) Valid() bool {
+	switch e {
+	case LiveReadingUnitW:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LiveStatus.
 const (
-	LiveStatusCurrent             LiveStatus = "current"
+	LiveStatusFresh               LiveStatus = "fresh"
 	LiveStatusKeyExpired          LiveStatus = "key_expired"
 	LiveStatusKeyForbidden        LiveStatus = "key_forbidden"
 	LiveStatusKeyInvalid          LiveStatus = "key_invalid"
-	LiveStatusProviderRateLimited LiveStatus = "provider_rate_limited"
 	LiveStatusProviderUnavailable LiveStatus = "provider_unavailable"
 	LiveStatusScopeRevoked        LiveStatus = "scope_revoked"
-	LiveStatusSessionExpired      LiveStatus = "session_expired"
+	LiveStatusSessionEnded        LiveStatus = "session_ended"
 	LiveStatusStale               LiveStatus = "stale"
+	LiveStatusThrottled           LiveStatus = "throttled"
 )
 
 // Valid indicates whether the value is a known member of the LiveStatus enum.
 func (e LiveStatus) Valid() bool {
 	switch e {
-	case LiveStatusCurrent:
+	case LiveStatusFresh:
 		return true
 	case LiveStatusKeyExpired:
 		return true
@@ -228,15 +321,15 @@ func (e LiveStatus) Valid() bool {
 		return true
 	case LiveStatusKeyInvalid:
 		return true
-	case LiveStatusProviderRateLimited:
-		return true
 	case LiveStatusProviderUnavailable:
 		return true
 	case LiveStatusScopeRevoked:
 		return true
-	case LiveStatusSessionExpired:
+	case LiveStatusSessionEnded:
 		return true
 	case LiveStatusStale:
+		return true
+	case LiveStatusThrottled:
 		return true
 	default:
 		return false
@@ -642,6 +735,21 @@ func (e CreateExportParamsXCSRFProtection) Valid() bool {
 	}
 }
 
+// Defines values for RefreshLiveParamsXCSRFProtection.
+const (
+	RefreshLiveParamsXCSRFProtectionN1 RefreshLiveParamsXCSRFProtection = "1"
+)
+
+// Valid indicates whether the value is a known member of the RefreshLiveParamsXCSRFProtection enum.
+func (e RefreshLiveParamsXCSRFProtection) Valid() bool {
+	switch e {
+	case RefreshLiveParamsXCSRFProtectionN1:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PutSettingsParamsXCSRFProtection.
 const (
 	PutSettingsParamsXCSRFProtectionN1 PutSettingsParamsXCSRFProtection = "1"
@@ -787,6 +895,25 @@ type Export struct {
 // ExportState defines model for Export.State.
 type ExportState string
 
+// FlowSummary Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation.
+type FlowSummary struct {
+	Category FlowSummaryCategory `json:"category"`
+	Edges    []struct {
+		Sink   FlowSummaryEdgesSink   `json:"sink"`
+		Source FlowSummaryEdgesSource `json:"source"`
+		Watts  float32                `json:"watts"`
+	} `json:"edges"`
+}
+
+// FlowSummaryCategory defines model for FlowSummary.Category.
+type FlowSummaryCategory string
+
+// FlowSummaryEdgesSink defines model for FlowSummary.Edges.Sink.
+type FlowSummaryEdgesSink string
+
+// FlowSummaryEdgesSource defines model for FlowSummary.Edges.Source.
+type FlowSummaryEdgesSource string
+
 // HeartbeatEvent defines model for HeartbeatEvent.
 type HeartbeatEvent struct {
 	// At UTC timestamp ending in Z.
@@ -850,6 +977,20 @@ type Language string
 type LiveEvent struct {
 	union json.RawMessage
 }
+
+// LiveReading defines model for LiveReading.
+type LiveReading struct {
+	Channel Channel `json:"channel"`
+
+	// Derived Direction depends on an unconfirmed provider assumption.
+	Derived bool            `json:"derived"`
+	Quality Quality         `json:"quality"`
+	Unit    LiveReadingUnit `json:"unit"`
+	Value   *float32        `json:"value"`
+}
+
+// LiveReadingUnit defines model for LiveReading.Unit.
+type LiveReadingUnit string
 
 // LiveStatus defines model for LiveStatus.
 type LiveStatus string
@@ -921,18 +1062,6 @@ type PreferencesTheme string
 // Quality defines model for Quality.
 type Quality string
 
-// Reading defines model for Reading.
-type Reading struct {
-	Channel Channel `json:"channel"`
-
-	// FetchedAt UTC timestamp ending in Z.
-	FetchedAt  time.Time  `json:"fetchedAt"`
-	MeasuredAt *time.Time `json:"measuredAt"`
-
-	// Measurement Unknown values are null, never zero. unavailable/invalid require null. Units are explicit; monetary totals use Money, tariff rates use TariffRate.
-	Measurement Value `json:"measurement"`
-}
-
 // Series defines model for Series.
 type Series struct {
 	Series []struct {
@@ -976,8 +1105,15 @@ type SettingsThresholdsUnit string
 
 // SnapshotEvent defines model for SnapshotEvent.
 type SnapshotEvent struct {
+	AvailableChannels []Channel `json:"availableChannels"`
+
+	// FetchedAt Retrieval time, never an EKD measurement timestamp. Null before first response.
+	FetchedAt *time.Time `json:"fetchedAt"`
+
+	// Flow Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation.
+	Flow           FlowSummary        `json:"flow"`
 	InstallationId openapi_types.UUID `json:"installationId"`
-	Readings       []Reading          `json:"readings"`
+	Readings       []LiveReading      `json:"readings"`
 	StreamId       string             `json:"streamId"`
 
 	// Timezone IANA zone used for local period boundaries; storage and timestamps use UTC.
@@ -991,11 +1127,11 @@ type SnapshotEventType string
 // StatusEvent defines model for StatusEvent.
 type StatusEvent struct {
 	// At UTC timestamp ending in Z.
-	At            time.Time       `json:"at"`
-	NextAttemptAt *time.Time      `json:"nextAttemptAt"`
-	Status        LiveStatus      `json:"status"`
-	StreamId      string          `json:"streamId"`
-	Type          StatusEventType `json:"type"`
+	At       time.Time       `json:"at"`
+	RetryAt  *time.Time      `json:"retryAt"`
+	Status   LiveStatus      `json:"status"`
+	StreamId string          `json:"streamId"`
+	Type     StatusEventType `json:"type"`
 }
 
 // StatusEventType defines model for StatusEvent.Type.
@@ -1066,8 +1202,15 @@ type Timezone string
 
 // UpdateEvent defines model for UpdateEvent.
 type UpdateEvent struct {
+	AvailableChannels []Channel `json:"availableChannels"`
+
+	// FetchedAt Retrieval time, never an EKD measurement timestamp. Null before first response.
+	FetchedAt *time.Time `json:"fetchedAt"`
+
+	// Flow Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation.
+	Flow           FlowSummary        `json:"flow"`
 	InstallationId openapi_types.UUID `json:"installationId"`
-	Readings       []Reading          `json:"readings"`
+	Readings       []LiveReading      `json:"readings"`
 	StreamId       string             `json:"streamId"`
 
 	// Timezone IANA zone used for local period boundaries; storage and timestamps use UTC.
@@ -1182,6 +1325,18 @@ type LiveEventsParams struct {
 	// LastEventID Reconnect hint; always start with a fresh snapshot; no persistent replay.
 	LastEventID *string `json:"Last-Event-ID,omitempty"`
 }
+
+// RefreshLiveParams defines parameters for RefreshLive.
+type RefreshLiveParams struct {
+	// XCSRFProtection Fixed same-origin intent marker; required in addition to exact Origin and Fetch Metadata checks, including login. Not a secret or session token.
+	XCSRFProtection RefreshLiveParamsXCSRFProtection `json:"X-CSRF-Protection"`
+
+	// LastEventID Reconnect hint; always start with a fresh snapshot; no persistent replay.
+	LastEventID *string `json:"Last-Event-ID,omitempty"`
+}
+
+// RefreshLiveParamsXCSRFProtection defines parameters for RefreshLive.
+type RefreshLiveParamsXCSRFProtection string
 
 // GetSeriesParams defines parameters for GetSeries.
 type GetSeriesParams struct {
@@ -1504,6 +1659,9 @@ type ServerInterface interface {
 	// LiveEvents LiveEvents
 	// (GET /v1/installations/{id}/live/events)
 	LiveEvents(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params LiveEventsParams)
+	// RefreshLive RefreshLive
+	// (POST /v1/installations/{id}/live/refresh)
+	RefreshLive(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params RefreshLiveParams)
 	// GetSeries GetSeries
 	// (GET /v1/installations/{id}/series)
 	GetSeries(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params GetSeriesParams)
@@ -1590,6 +1748,12 @@ func (_ Unimplemented) GetKpis(w http.ResponseWriter, r *http.Request, id openap
 // LiveEvents LiveEvents
 // (GET /v1/installations/{id}/live/events)
 func (_ Unimplemented) LiveEvents(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params LiveEventsParams) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// RefreshLive RefreshLive
+// (POST /v1/installations/{id}/live/refresh)
+func (_ Unimplemented) RefreshLive(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params RefreshLiveParams) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -2003,6 +2167,79 @@ func (siw *ServerInterfaceWrapper) LiveEvents(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.LiveEvents(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RefreshLive operation middleware
+func (siw *ServerInterfaceWrapper) RefreshLive(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", chi.URLParam(r, "id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: r.URL.RawPath == ""})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params RefreshLiveParams
+
+	headers := r.Header
+
+	// ------------- Required header parameter "X-CSRF-Protection" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("X-CSRF-Protection")]; found {
+		var XCSRFProtection RefreshLiveParamsXCSRFProtection
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "X-CSRF-Protection", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "X-CSRF-Protection", valueList[0], &XCSRFProtection, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "X-CSRF-Protection", Err: err})
+			return
+		}
+
+		params.XCSRFProtection = XCSRFProtection
+
+	} else {
+		err := fmt.Errorf("Header parameter X-CSRF-Protection is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "X-CSRF-Protection", Err: err})
+		return
+	}
+
+	// ------------- Optional header parameter "Last-Event-ID" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Last-Event-ID")]; found {
+		var LastEventID string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Last-Event-ID", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Last-Event-ID", valueList[0], &LastEventID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Last-Event-ID", Err: err})
+			return
+		}
+
+		params.LastEventID = &LastEventID
+
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RefreshLive(w, r, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -2525,6 +2762,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/installations", wrapper.ListInstallations)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/installations/{id}/live/refresh", wrapper.RefreshLive)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/installations/{id}/live/events", wrapper.LiveEvents)
@@ -5076,6 +5316,307 @@ type LiveEventsdefaultJSONResponse struct {
 }
 
 func (response LiveEventsdefaultJSONResponse) VisitLiveEventsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLiveRequestObject struct {
+	Id     openapi_types.UUID `json:"id"`
+	Params RefreshLiveParams
+}
+
+type RefreshLiveResponseObject interface {
+	VisitRefreshLiveResponse(w http.ResponseWriter) error
+}
+
+type RefreshLive200ResponseHeaders struct {
+	CacheControl string
+	XRequestID   string
+}
+
+type RefreshLive200JSONResponse struct {
+	Body    LiveEvent
+	Headers RefreshLive200ResponseHeaders
+}
+
+func (response RefreshLive200JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response RefreshLive400JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response RefreshLive401JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response RefreshLive403JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response RefreshLive404JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive409JSONResponse struct{ ConflictJSONResponse }
+
+func (response RefreshLive409JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive429JSONResponse struct{ RateLimitedJSONResponse }
+
+func (response RefreshLive429JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(429)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive501JSONResponse struct{ NotImplementedJSONResponse }
+
+func (response RefreshLive501JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(501)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLive503JSONResponse struct{ UnavailableJSONResponse }
+
+func (response RefreshLive503JSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header Cache-Control: %w", err)
+		}
+		w.Header().Set("Cache-Control", v)
+	}
+	{
+		v, err := runtime.StyleParamWithOptions("simple", false, "X-Request-ID", response.Headers.XRequestID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return fmt.Errorf("error styling response header X-Request-ID: %w", err)
+		}
+		w.Header().Set("X-Request-ID", v)
+	}
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RefreshLivedefaultJSONResponse struct {
+	Body       Error
+	Headers    FailureResponseHeaders
+	StatusCode int
+}
+
+func (response RefreshLivedefaultJSONResponse) VisitRefreshLiveResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
@@ -8729,6 +9270,9 @@ type StrictServerInterface interface {
 	// LiveEvents LiveEvents
 	// (GET /v1/installations/{id}/live/events)
 	LiveEvents(ctx context.Context, request LiveEventsRequestObject) (LiveEventsResponseObject, error)
+	// RefreshLive RefreshLive
+	// (POST /v1/installations/{id}/live/refresh)
+	RefreshLive(ctx context.Context, request RefreshLiveRequestObject) (RefreshLiveResponseObject, error)
 	// GetSeries GetSeries
 	// (GET /v1/installations/{id}/series)
 	GetSeries(ctx context.Context, request GetSeriesRequestObject) (GetSeriesResponseObject, error)
@@ -9017,6 +9561,33 @@ func (sh *strictHandler) LiveEvents(w http.ResponseWriter, r *http.Request, id o
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(LiveEventsResponseObject); ok {
 		if err := validResponse.VisitLiveEventsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RefreshLive operation middleware
+func (sh *strictHandler) RefreshLive(w http.ResponseWriter, r *http.Request, id openapi_types.UUID, params RefreshLiveParams) {
+	var request RefreshLiveRequestObject
+
+	request.Id = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.RefreshLive(ctx, request.(RefreshLiveRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RefreshLive")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RefreshLiveResponseObject); ok {
+		if err := validResponse.VisitRefreshLiveResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -30,3 +30,7 @@ UUID-Gleichheit als Altdatenfreigabe verletzt ADR-008. Klartext-RAM, persistiert
 ## Konsequenzen und Nachweise
 
 Genau eine Replik; Neustart verlangt Neuanmeldung trotz DB-Sitzung. DB-Ausfall, abgelaufener Scope oder fehlender Prozess-Key verweigern Zugriff. Metadatenpersistenz ist vom optionalen Messdaten-Sync getrennt. Präferenzen/Anlageneinstellungen sind hier leere Tabellen für U41; ihre Bearbeitungsrouten bleiben separate Tasks. Keine neue Nutzerentscheidung zu ADR-006/008 nötig. Nachweise: [TASK-009](../tasks/009-auth-login.md). Externe 1.0.0-Blocker bleiben EKD-Nutzungsbedingungen und UUID-Verhalten beim Eigentümerwechsel; G07 und Orchestrator-Review bleiben erforderlich.
+
+## P4-T1-Anschluss
+
+[ADR-019](019-live-sse-koordinator.md) konkretisiert den langlebigen SSE-Pfad außerhalb des endlichen Antwortpuffers: eigene Prüfung/Fencing je Event, gebündelte Scope-Revalidierung je Sitzung, RAM-Cache-Invalidierung und unmittelbare Widerrufssignale. Review-Nachbesserung: SSE-Schreibdeadline auf 100 ms je Event verkürzt; die globale Ausgabesperre bleibt gemäß dokumentierter Alternative in ADR-019 bestehen. Endliche Handler behalten ihre 25-s-Frist und abschließende Ausgabeprüfung.
