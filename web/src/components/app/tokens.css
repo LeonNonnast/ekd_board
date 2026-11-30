@@ -1,0 +1,53 @@
+/* Generated from tokens.json by lint:contrast. */
+[data-theme="light"] {
+  --app-background: #fafcf9;
+  --app-panel: #f0f5eb;
+  --app-text: #202820;
+  --app-muted: #536151;
+  --app-solar: #526c12;
+  --app-battery: #1c63a0;
+  --app-grid: #60665c;
+  --app-consumption: #303830;
+  color-scheme: light;
+}
+[data-theme="auto"] {
+  --app-background: #fafcf9;
+  --app-panel: #f0f5eb;
+  --app-text: #202820;
+  --app-muted: #536151;
+  --app-solar: #526c12;
+  --app-battery: #1c63a0;
+  --app-grid: #60665c;
+  --app-consumption: #303830;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --app-background: #141a15;
+  --app-panel: #1b241a;
+  --app-text: #edf2e8;
+  --app-muted: #afbcaa;
+  --app-solar: #c5df70;
+  --app-battery: #80bfff;
+  --app-grid: #b0b8aa;
+  --app-consumption: #edf2e8;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    --app-background: #141a15;
+    --app-panel: #1b241a;
+    --app-text: #edf2e8;
+    --app-muted: #afbcaa;
+    --app-solar: #c5df70;
+    --app-battery: #80bfff;
+    --app-grid: #b0b8aa;
+    --app-consumption: #edf2e8;
+    color-scheme: dark;
+  }
+}
+:root {
+  --pattern-solar: 0;
+  --pattern-battery: 8 4;
+  --pattern-grid: 2 4;
+  --pattern-consumption: 12 4 2 4;
+}

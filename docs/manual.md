@@ -36,3 +36,9 @@ EN: “Connect your system” opens `/app/anmelden`. Paste your key and choose �
 DE: Die Live-Schnittstelle teilt Abrufe zwischen verbundenen Ansichten derselben Anlage. Ohne Verbindung endet die Abfrage. „Stand“ bezeichnet die Abrufzeit; EKD liefert keinen Messzeitpunkt. Fehlende Werte bleiben unbekannt. Bei einer Abfragepause bleiben letzte Werte nur mit gültiger Berechtigung verfügbar. Eine genaue Herkunftsaufteilung wird nur bei eindeutigen Eingangsdaten geliefert. Die Browseransicht wird separat angeschlossen.
 
 EN: The live interface shares requests across connected views of the same installation. Requests stop when the last connection closes. The timestamp is the retrieval time; EKD supplies no measurement timestamp. Missing values remain unknown. During a request pause, previous readings remain available only with valid authorization. Exact source attribution is provided only when the inputs determine it uniquely. Browser display is connected separately.
+
+## Zahlen und Erklärungen / Readings and explanations
+
+DE: Vollständige Werte erscheinen mit Einheit. „Mindestens“ kennzeichnet unvollständige Messungen; „– kein Messwert“ ersetzt fehlende oder unplausible Werte. Das „?“ öffnet Bedeutung, Berechnungsweg und Vollständigkeit; Escape oder „Schließen“ kehrt zum Auslöser zurück. Hell, Dunkel und Automatisch sind die verfügbaren Darstellungen; Automatisch folgt Ihrem Gerät. Diese Bausteine werden von den nächsten Ansichten eingebunden.
+
+EN: Complete readings include their unit. “At least” marks incomplete measurements; “– no reading” replaces missing or implausible values. “?” opens the meaning, calculation and completeness; Escape or “Close” returns focus to the trigger. Light, Dark and Automatic are available appearances; Automatic follows your device. These components are integrated by subsequent views.

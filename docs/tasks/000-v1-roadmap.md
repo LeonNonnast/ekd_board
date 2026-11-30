@@ -252,6 +252,8 @@ TRD: TRD-001 R04, R05; TRD-003 D06; TRD-004 U19, U20, U47, U62, U63.
 
 ### P4-T2: App-Gerüst und UX-Bausteine: Navigation, Statusband, Zahl, Erklärfenster, Fehlerkarte
 
+Implementierungs-/Gate-Nachweis: [TASK-012](012-app-bausteine.md), [ADR-020](../adr/020-app-bausteine.md); lokal geprüft, Orchestrator-Review ausstehend.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. TRD-004 §3.1, 3.3, 3.10, 3.11 (U50/U51), 3.12, §6–8, ADR-006 und web/src lesen.
 
 ZIEL: Wiederverwendbare, barrierefreie Bausteine, damit jede spätere Seite automatisch ehrlich, verständlich und zugänglich ist.

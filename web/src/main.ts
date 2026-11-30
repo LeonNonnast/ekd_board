@@ -7,6 +7,15 @@ import "./style.css";
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    ...(import.meta.env.DEV || import.meta.env.MODE === "test"
+      ? [
+          {
+            path: "/app/_bausteine",
+            component: () => import("./views/Storyboard.vue"),
+            meta: { appShell: true },
+          },
+        ]
+      : []),
     { path: "/", component: () => import("./views/Landing.vue") },
     { path: "/app/login", redirect: "/app/anmelden" },
     { path: "/app/anmelden", component: () => import("./views/Login.vue") },

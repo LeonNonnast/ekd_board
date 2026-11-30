@@ -12,7 +12,7 @@ watch(
 </script>
 <template>
   <a class="skip" href="#main">{{ t("skip") }}</a>
-  <header class="header">
+  <header v-if="!$route.meta.appShell" class="header">
     <RouterLink class="brand" to="/"> Energy Dashboard</RouterLink>
     <nav :aria-label="t('language')">
       <label class="sr-only" for="language">{{ t("language") }}</label>
@@ -23,7 +23,7 @@ watch(
     </nav>
   </header>
   <RouterView />
-  <footer>
+  <footer v-if="!$route.meta.appShell">
     <RouterLink class="brand" to="/">Energy Dashboard</RouterLink><span>{{ t("independent") }}</span>
     <div>
       <RouterLink to="/impressum">{{ t("imprint") }}</RouterLink><RouterLink

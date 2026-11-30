@@ -6,6 +6,8 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- feat: lokale App-Bausteine für Navigation, priorisierte Statusbänder, ehrliche Zahlen, Erklärfenster, Fehler, Ladezustände und Themes. DE/EN, Kontrast-/Tokenprüfung und Entwicklungs-/Test-Storyboard mit Komponenten-/Browserprüfungen; ADR-020/TASK-012. Keine neue Dependency oder öffentliche Funktion.
+
 - fix: Live-Streams unterscheiden Widerruf, Shutdown und langsame Empfänger; keine falsche Abmeldung bei Deployment oder weiterhin freigegebener Anlage. Schlüsselbezogene Abruffehler bleiben sitzungsgebunden, Scope-Budgetpausen behalten retryAt, Poll-Abbruch meldet Nichtverfügbarkeit. SSE-Schreibdeadline unter Auth-Fencing auf 100 ms reduziert; Regressionen und ADR-019 ergänzt.
 
 - feat: bedarfsgesteuerter Live-Poller je Konto/Anlage, autorisierte SSE-Snapshots/Updates/Status/20-s-Heartbeats und gebündelter Refresh mit bestehendem Budget/Cache; unmittelbarer Logout, Scope-/Event-Fencing, begrenzte Puffer und Shutdown. Ehrliche Watt-/Null-/Abrufzeit-Payloads sowie konservative serverseitige Flusskategorien. OpenAPI/Go/TS aktualisiert, Fake-Uhr-/Race-/PostgreSQL-TLS-Tests; ADR-019/TASK-011. Kein Browser-Dashboard oder Deployment.

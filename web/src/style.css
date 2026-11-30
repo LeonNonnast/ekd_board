@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/app/tokens.css";
 :root {
   font-family:
     Inter,
@@ -786,4 +787,194 @@ summary:focus-visible {
   white-space: normal;
   overflow-wrap: anywhere;
   max-width: 100%;
+}
+
+/* App primitives: 4 px spacing scale, intrinsic heights allow 200% text. */
+.app-shell {
+  --bg: var(--app-background);
+  --fg: var(--app-text);
+  --muted: var(--app-muted);
+  --panel: var(--app-panel);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100svh;
+  padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right))
+    calc(8rem + env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  overflow-wrap: anywhere;
+}
+.app-topbar {
+  display: flex;
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem 0;
+  min-height: 5rem;
+}
+.app-help {
+  margin-left: auto;
+}
+.app-installation-switch,
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+.app-installation-switch {
+  min-width: 0;
+}
+.app-installation-switch select {
+  max-width: 100%;
+}
+.app-content {
+  max-width: 60rem;
+  margin: auto;
+  min-width: 0;
+}
+.app-content h1 {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  max-width: none;
+}
+.app-content h2 {
+  font-size: 1.5rem;
+  max-width: none;
+}
+.app-content h3 {
+  font-size: 1.25rem;
+}
+.app-card,
+.app-skeleton {
+  padding: 1.5rem;
+  padding-inline: min(1.5rem, 24px);
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+  background: var(--panel);
+}
+.app-size-card {
+  min-height: 16rem;
+}
+.app-size-flow {
+  min-height: 24rem;
+}
+.app-size-value {
+  min-height: 8rem;
+}
+.app-value {
+  font-variant-numeric: tabular-nums;
+}
+.app-card .icon-button {
+  margin: 0.5rem;
+}
+.app-skeleton .app-actions {
+  margin-top: 1rem;
+}
+.skeleton-line {
+  display: block;
+  height: 1rem;
+  width: 60%;
+  background: var(--muted);
+  opacity: 0.25;
+  border-radius: 0.5rem;
+}
+.app-offline .app-readings {
+  color: var(--muted);
+}
+.app-status {
+  padding: 1rem;
+  border: 1px solid var(--muted);
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+}
+.app-navigation {
+  position: fixed;
+  z-index: 5;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-wrap: wrap; /* Whole labels move to a second row at enlarged text. */
+  gap: 0;
+  background: var(--bg);
+  color: var(--fg);
+  border-top: 1px solid var(--muted);
+  padding: 0.5rem max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
+}
+.app-navigation a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.5rem;
+  flex: 1 0 auto;
+  overflow-wrap: normal;
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+.app-navigation a.router-link-active {
+  text-decoration: underline;
+  font-weight: 700;
+}
+.app-navigation svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+.app-explainer {
+  color: var(--fg);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.app-explainer h2 {
+  font-size: 1.5rem;
+  max-width: none;
+}
+.app-explainer h3 {
+  font-size: 1.25rem;
+}
+.app-explainer dd {
+  margin: 0 0 1rem;
+}
+.app-explainer .sheet-header {
+  flex-wrap: wrap;
+}
+@media (min-width: 768px) {
+  .app-shell {
+    padding-left: 12rem;
+    padding-bottom: 2rem;
+  }
+  .app-navigation {
+    display: grid;
+    top: 0;
+    right: auto;
+    width: 10rem;
+    grid-template-columns: 1fr;
+    align-content: start;
+    border-right: 1px solid var(--muted);
+    border-top: 0;
+    padding-top: 2rem;
+  }
+  .app-navigation a {
+    flex-direction: row;
+    gap: 0.75rem;
+    justify-content: start;
+    padding: 1rem;
+  }
+  .app-explainer {
+    margin: 4rem max(1rem, calc((100vw - 60rem) / 2)) auto auto;
+    width: 32rem;
+  }
+}
+.app-content .error-card {
+  padding-inline: min(1.5rem, 24px);
+}
+.app-content .plain-button {
+  padding-inline: 0.5rem;
 }

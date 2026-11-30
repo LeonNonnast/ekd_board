@@ -42,3 +42,7 @@ Landing-CTA, Anmeldung mit Hilfesheet/öffentlichem QR, Anlagenwahl und Ankunft 
 ## P4-T1 Live-Server (30.11.2026)
 
 SSE und manueller Refresh hinter Auth angeschlossen; ein bedarfsgesteuerter Poller je Konto/Anlage, RAM-Cache und PostgreSQL-Budget, Heartbeats und Event-Fencing. Keine neue Migration/Dependency. Eine Replik bleibt verbindlich. Keine neue sichtbare Browserseite und kein Deployment. [ADR-019](adr/019-live-sse-koordinator.md), [TASK-011](tasks/011-live-sse.md).
+
+## P4-T2 App-Bausteine (30.11.2026)
+
+Wiederverwendbare lokale Vue-Komponenten, Themes und Kontrastprüfung, Storyboard ausschließlich DEV/test. Keine Änderung der privaten API oder der Datenhaltung. [ADR-020](adr/020-app-bausteine.md), [TASK-012](tasks/012-app-bausteine.md).
