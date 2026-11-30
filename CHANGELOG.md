@@ -6,6 +6,8 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- feat: vollständiger V1-OpenAPI-3.0.3-Vertrag mit 20 Operationen, typisierten SSE-Ereignissen, Qualitäts-/Coveragewerten, Konto-/Consent-/Export-Schemas und zentralen Fehlercodes; gepinnte Go-/TS-Codegenerierung, strikte 501-Stubs und API-Gates in CI. ADR-010 und CSRF-Header-Ergänzung, Lizenzinventur der Toolgraphs. Keine Auth-/Provider-Fachlogik.
+
 - docs: angenommenen Anlagen-Kontoanker ADR-008 transaktional und mit Kontinuitätsschutz präzisiert; ADR-009 für Abrufbudget, Prioritäten, Scope-Prüfungen, Caches und Backfill-Rechnung ergänzt; AGENTS/TRD/Providervertrag abgeglichen, P2-T3-Nachweis dokumentiert. Keine Laufzeitänderung.
 
 - fix: Energiefluss-Beschriftungen der Landingpage an die Überschrift angeglichen: „Sonne“ und „Batterie“ (DE), „Sun“ (EN).

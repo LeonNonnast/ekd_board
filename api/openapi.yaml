@@ -1,0 +1,1923 @@
+openapi: 3.0.3
+info:
+  title: Energy Analytics V1 Product API
+  version: 0.2.0
+  description: 'Read-only provider analytics; mutations affect only this service. All private outputs use Cache-Control:
+    no-store. Tenant and proven installation scope bind every access. Keys accepted only in HTTPS login body. UTC
+    timestamps and explicit local timezone. Error codes contain no user-visible text. Contract stubs return 501;
+    authentication and business logic follow in P3.'
+  license:
+    name: Proprietary; all rights reserved
+    url: https://energy-dashboard.nonnast.dev/impressum
+  contact:
+    name: Leon Nonnast
+    email: moin@nonnast.dev
+servers:
+- url: /
+  description: Same origin only; HTTPS required in production.
+tags:
+- name: Product
+  description: V1 account and energy analysis.
+security:
+- sessionCookie: []
+paths:
+  /v1/auth/login:
+    post:
+      operationId: Login
+      summary: Login
+      description: HTTPS canonical-origin POST only; rotates opaque session. Optional existing authorized session
+        confirms key rotation only with confirmKeyChange and fresh checks of both scopes. Without continuity, return
+        isolated LIVE without stored account settings. Exact Origin, Fetch Metadata, CSRF marker and login limits
+        apply.
+      tags:
+      - Product
+      security: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers:
+            Cache-Control: &id001
+              $ref: '#/components/headers/NoStore'
+            X-Request-ID: &id002
+              $ref: '#/components/headers/RequestId'
+            Set-Cookie:
+              schema:
+                type: string
+              description: __Host-energy_session opaque cookie; Secure; HttpOnly; SameSite=Lax; Path=/; no Domain.
+                Idle 12h, absolute 7d; new ID per login. No credential in response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - &id003
+        name: X-CSRF-Protection
+        in: header
+        required: true
+        schema:
+          type: string
+          enum:
+          - '1'
+        description: Fixed same-origin intent marker; required in addition to exact Origin and Fetch Metadata checks,
+          including login. Not a secret or session token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /v1/auth/logout:
+    post:
+      operationId: Logout
+      summary: Logout
+      description: Invalidate session and LIVE credentials, cancel requests/streams. Clear cookie. Sync consent
+        remains unchanged.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: Completed.
+          headers:
+            Cache-Control: *id001
+            X-Request-ID: *id002
+            Set-Cookie:
+              schema:
+                type: string
+              description: Expire __Host-energy_session; same security attributes as login.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - *id003
+  /v1/me:
+    get:
+      operationId: GetMe
+      summary: GetMe
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: &id004
+            Cache-Control: *id001
+            X-Request-ID: *id002
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+  /v1/installations:
+    get:
+      operationId: ListInstallations
+      summary: ListInstallations
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Installation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+  /v1/installations/{id}/live/events:
+    get:
+      operationId: LiveEvents
+      summary: LiveEvents
+      description: Same-origin EventSource cookie stream. event is snapshot/update/status/heartbeat; data is one
+        JSON LiveEvent; id is its monotonically increasing decimal streamId (compare as integers). Each connection/reconnect
+        starts with a full snapshot. No event exposes credentials. Revalidate scope <=15min and check session/generation
+        at every event/heartbeat; close on logout/revocation/expiry, fence in-flight outputs. Bounded buffers disconnect
+        slow consumers. Client opens only while visible and closes on hiding/pagehide; active connection lease is
+        demand, with no background polls after disconnect. Shared ADR-009 budget, 2min indicative refresh only.
+        HTTP errors are JSON before stream opens; after opening use status then close.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: 'SSE wire format: event: <type>\nid: <streamId>\ndata: <JSON LiveEvent>\n\n. JSON data is
+            described by LiveEvent.'
+          headers: *id004
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/LiveEvent'
+              x-event-schema:
+                $ref: '#/components/schemas/LiveEvent'
+              example: 'event: heartbeat
+
+                id: 1
+
+                data: {"type":"heartbeat","streamId":"1","at":"2026-11-30T12:00:00Z"}
+
+
+                '
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]+$
+        description: Reconnect hint; always start with a fresh snapshot; no persistent replay.
+  /v1/installations/{id}/series:
+    get:
+      operationId: GetSeries
+      summary: GetSeries
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Series'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+      - &id005
+        name: period
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Period'
+      - &id006
+        name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+        description: Local date in Europe/Berlin selecting the containing period.
+      - name: channels
+        in: query
+        required: true
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: false
+  /v1/installations/{id}/kpis:
+    get:
+      operationId: GetKpis
+      summary: GetKpis
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Kpis'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+      - *id005
+      - *id006
+      - name: ids
+        in: query
+        required: true
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: false
+  /v1/kpis/definitions:
+    get:
+      operationId: GetKpiDefinitions
+      summary: GetKpiDefinitions
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KpiDefinition'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+  /v1/installations/{id}/settings:
+    get:
+      operationId: GetSettings
+      summary: GetSettings
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+    put:
+      operationId: PutSettings
+      summary: PutSettings
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+  /v1/installations/{id}/tariffs:
+    get:
+      operationId: GetTariffs
+      summary: GetTariffs
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tariffs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+    put:
+      operationId: PutTariffs
+      summary: PutTariffs
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tariffs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tariffs'
+  /v1/preferences:
+    get:
+      operationId: GetPreferences
+      summary: GetPreferences
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+    put:
+      operationId: PutPreferences
+      summary: PutPreferences
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+  /v1/sync-consent:
+    get:
+      operationId: GetSyncConsent
+      summary: GetSyncConsent
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConsent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+    put:
+      operationId: PutSyncConsent
+      summary: PutSyncConsent
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConsent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentChange'
+  /v1/sync-status:
+    get:
+      operationId: GetSyncStatus
+      summary: GetSyncStatus
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+  /v1/export:
+    post:
+      operationId: CreateExport
+      summary: CreateExport
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '202':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Export'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - *id003
+  /v1/export/{id}:
+    get:
+      operationId: GetExport
+      summary: GetExport
+      description: Requires current session, proven installation scope and account continuity for stored data. Fail
+        closed on uncertain authorization. Private responses, including errors, are never cached.
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Successful private response.
+          headers: *id004
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Export'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Internal UUID; never a provider ID. Does not itself confer authorization.
+  /v1/account:
+    delete:
+      operationId: DeleteAccount
+      summary: DeleteAccount
+      description: 'Continuity-authorized account deletion only: revoke all sessions/scopes, fence jobs and commits;
+        delete credentials/verifiers/settings/measurements/derived data/exports/caches. Backup expiry follows documented
+        operations policy. No provider-side deletion or control.'
+      tags:
+      - Product
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: Completed.
+          headers: *id004
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - *id003
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-energy_session
+      description: 'Opaque session; Secure HttpOnly SameSite=Lax Path=/, no Domain. All unsafe operations also require
+        canonical Origin and X-CSRF-Protection: 1.'
+  headers:
+    NoStore:
+      required: true
+      schema:
+        type: string
+        enum:
+        - no-store
+      description: Never cache private responses, errors, SSE or exports.
+    RequestId:
+      required: true
+      schema:
+        type: string
+        minLength: 1
+      description: Random server request ID, no secrets.
+  responses:
+    BadRequest:
+      description: Invalid input (invalid_request).
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: key_invalid, key_expired or session_expired.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: key_forbidden, scope_revoked, continuity_required or csrf_rejected; do not disclose foreign resources.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: not_found or no_installation without revealing foreign resources.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: account_conflict or account_mismatch. Isolated LIVE may remain available; never merge accounts.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RateLimited:
+      description: provider_rate_limited or login_rate_limited; retryAfterSeconds from server budget.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotImplemented:
+      description: 'not_implemented: contract stub only; no provider calls or persistence.'
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unavailable:
+      description: provider_unavailable.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Failure:
+      description: internal_error; frontend translates code; no backend text or provider details.
+      headers: *id004
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    ErrorCode:
+      type: string
+      enum: &id007
+      - key_invalid
+      - key_expired
+      - key_forbidden
+      - no_installation
+      - scope_revoked
+      - provider_rate_limited
+      - provider_unavailable
+      - login_rate_limited
+      - session_expired
+      - account_conflict
+      - continuity_required
+      - account_mismatch
+      - invalid_request
+      - csrf_rejected
+      - not_found
+      - internal_error
+      - not_implemented
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        requestId:
+          type: string
+          minLength: 1
+        retryAfterSeconds:
+          type: integer
+          minimum: 0
+      required:
+      - code
+      - requestId
+    Channel:
+      type: string
+      enum:
+      - pv
+      - house
+      - total_load
+      - grid_import
+      - grid_export
+      - battery_charge
+      - battery_discharge
+      - battery_soc
+      - wallbox
+      - heat_pump
+      - heating_rod
+    Quality:
+      type: string
+      enum:
+      - complete
+      - partial
+      - unavailable
+      - invalid
+    Timezone:
+      type: string
+      enum:
+      - Europe/Berlin
+      description: IANA zone used for local period boundaries; storage and timestamps use UTC.
+    Language:
+      type: string
+      enum:
+      - de
+      - en
+    Period:
+      type: string
+      enum:
+      - day
+      - week
+      - month
+      - year
+    Coverage:
+      type: object
+      additionalProperties: false
+      properties:
+        validSeconds:
+          type: number
+          minimum: 0
+        requestedSeconds:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        ratio:
+          type: number
+          minimum: 0
+          maximum: 1
+      required:
+      - validSeconds
+      - requestedSeconds
+      - ratio
+      description: Valid common duration / requested duration, never an average of daily ratios.
+    Value:
+      type: object
+      additionalProperties: false
+      properties:
+        value:
+          type: number
+          nullable: true
+        unit:
+          type: string
+          enum:
+          - W
+          - Wh
+          - '%'
+          - s
+          - Wh/kWp
+        quality:
+          $ref: '#/components/schemas/Quality'
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+      required:
+      - value
+      - unit
+      - quality
+      - coverage
+      description: Unknown values are null, never zero. unavailable/invalid require null. Units are explicit; monetary
+        totals use Money, tariff rates use TariffRate.
+    Money:
+      type: object
+      additionalProperties: false
+      properties:
+        value:
+          type: string
+          nullable: true
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+        unit:
+          type: string
+          enum:
+          - ct
+        quality:
+          $ref: '#/components/schemas/Quality'
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+      required:
+      - value
+      - unit
+      - quality
+      - coverage
+    Preferences:
+      type: object
+      additionalProperties: false
+      properties:
+        language:
+          $ref: '#/components/schemas/Language'
+        theme:
+          type: string
+          enum:
+          - system
+          - light
+          - dark
+        displayMode:
+          type: string
+          enum:
+          - simple
+          - detailed
+          - analysis
+        homeLayout:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              cardId:
+                type: string
+                minLength: 1
+                maxLength: 100
+              visible:
+                type: boolean
+            required:
+            - cardId
+            - visible
+          maxItems: 100
+      required:
+      - language
+      - theme
+      - displayMode
+      - homeLayout
+      description: Ordered cards and display presets only; no calculations. Persisted only for continuity-authorized
+        accounts.
+    Account:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        access:
+          type: string
+          enum:
+          - authorized
+          - isolated_live
+      required:
+      - access
+      description: Account id is omitted for isolated LIVE; no existing account settings are disclosed.
+    Me:
+      type: object
+      additionalProperties: false
+      properties:
+        account:
+          $ref: '#/components/schemas/Account'
+        sessionExpiresAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        validUntil:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+          description: Provider-confirmed key expiry, null if unknown.
+        preferences:
+          $ref: '#/components/schemas/Preferences'
+      required:
+      - account
+      - sessionExpiresAt
+      - validUntil
+      description: Preferences only with confirmed continuity; isolated LIVE receives no stored settings.
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        apiKey:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: ^v1_[0-9]+_[A-Za-z0-9_-]+$
+          writeOnly: true
+          description: Provider key, HTTPS POST body only. Never log, persist in LIVE, or put into URLs.
+        confirmKeyChange:
+          type: boolean
+          default: false
+          description: Requires an already authorized active session and fresh scope checks for both keys. Unknown
+            key alone never grants stored account access.
+      required:
+      - apiKey
+    Installation:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+          uniqueItems: true
+        timezone:
+          $ref: '#/components/schemas/Timezone'
+      required:
+      - id
+      - name
+      - channels
+      - timezone
+      description: Internal installation UUID. Channels indicate confirmed availability, never inferred from missing
+        fields.
+    Window:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        end:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        timezone:
+          $ref: '#/components/schemas/Timezone'
+        dataAsOf:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+      required:
+      - start
+      - end
+      - timezone
+      - dataAsOf
+      description: Half-open [start,end); local period boundaries converted to UTC. Week starts Monday; date selects
+        containing period.
+    Reading:
+      type: object
+      additionalProperties: false
+      properties:
+        channel:
+          $ref: '#/components/schemas/Channel'
+        measurement:
+          $ref: '#/components/schemas/Value'
+        measuredAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+        fetchedAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+      required:
+      - channel
+      - measurement
+      - measuredAt
+      - fetchedAt
+    SnapshotEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+          - snapshot
+        streamId:
+          type: string
+          pattern: ^[0-9]+$
+        installationId:
+          type: string
+          format: uuid
+        timezone:
+          $ref: '#/components/schemas/Timezone'
+        readings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reading'
+      required:
+      - type
+      - streamId
+      - installationId
+      - timezone
+      - readings
+    UpdateEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+          - update
+        streamId:
+          type: string
+          pattern: ^[0-9]+$
+        installationId:
+          type: string
+          format: uuid
+        timezone:
+          $ref: '#/components/schemas/Timezone'
+        readings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reading'
+      required:
+      - type
+      - streamId
+      - installationId
+      - timezone
+      - readings
+    LiveStatus:
+      type: string
+      enum:
+      - current
+      - stale
+      - provider_rate_limited
+      - provider_unavailable
+      - scope_revoked
+      - session_expired
+      - key_invalid
+      - key_expired
+      - key_forbidden
+    StatusEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+          - status
+        streamId:
+          type: string
+          pattern: ^[0-9]+$
+        status:
+          $ref: '#/components/schemas/LiveStatus'
+        at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        nextAttemptAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+      required:
+      - type
+      - streamId
+      - status
+      - at
+      - nextAttemptAt
+    HeartbeatEvent:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+          - heartbeat
+        streamId:
+          type: string
+          pattern: ^[0-9]+$
+        at:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+      required:
+      - type
+      - streamId
+      - at
+    LiveEvent:
+      oneOf:
+      - $ref: '#/components/schemas/SnapshotEvent'
+      - $ref: '#/components/schemas/UpdateEvent'
+      - $ref: '#/components/schemas/StatusEvent'
+      - $ref: '#/components/schemas/HeartbeatEvent'
+      discriminator:
+        propertyName: type
+        mapping:
+          snapshot: '#/components/schemas/SnapshotEvent'
+          update: '#/components/schemas/UpdateEvent'
+          status: '#/components/schemas/StatusEvent'
+          heartbeat: '#/components/schemas/HeartbeatEvent'
+    SeriesPoint:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        end:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        measurement:
+          $ref: '#/components/schemas/Value'
+      required:
+      - start
+      - end
+      - measurement
+      description: Native half-open energy intervals preferred. No reset-spanning differences; no interpolation
+        without declared method and gap bound.
+    Series:
+      type: object
+      additionalProperties: false
+      properties:
+        window:
+          $ref: '#/components/schemas/Window'
+        series:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              channel:
+                $ref: '#/components/schemas/Channel'
+              method:
+                type: string
+                enum:
+                - native
+                - integration
+              maxGapSeconds:
+                type: integer
+                minimum: 0
+              points:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SeriesPoint'
+            required:
+            - channel
+            - method
+            - points
+      required:
+      - window
+      - series
+    LocalizedExplanation:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        meaning:
+          type: string
+        calculation:
+          type: string
+        limitations:
+          type: string
+      required:
+      - name
+      - meaning
+      - calculation
+      - limitations
+    KpiDefinition:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        version:
+          type: string
+        hash:
+          type: string
+        explanations:
+          type: object
+          additionalProperties: false
+          properties:
+            de:
+              $ref: '#/components/schemas/LocalizedExplanation'
+            en:
+              $ref: '#/components/schemas/LocalizedExplanation'
+          required:
+          - de
+          - en
+        unit:
+          type: string
+        requiredChannels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+      required:
+      - id
+      - version
+      - hash
+      - explanations
+      - unit
+      - requiredChannels
+      description: Backend definitions own all computations. Explanation text uses everyday language in both locales.
+    KpiResult:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        definitionVersion:
+          type: string
+        definitionHash:
+          type: string
+        result:
+          oneOf:
+          - $ref: '#/components/schemas/Value'
+          - $ref: '#/components/schemas/Money'
+        assumptions:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - definitionVersion
+      - definitionHash
+      - result
+      - assumptions
+    Kpis:
+      type: object
+      additionalProperties: false
+      properties:
+        window:
+          $ref: '#/components/schemas/Window'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/KpiResult'
+      required:
+      - window
+      - results
+    Settings:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        thresholds:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                minLength: 1
+              value:
+                type: number
+              unit:
+                type: string
+                enum:
+                - W
+                - Wh
+                - '%'
+                - s
+            required:
+            - id
+            - value
+            - unit
+          maxItems: 100
+      required:
+      - name
+      - thresholds
+      description: Threshold IDs, defaults and accepted ranges are supplied by backend definitions; no frontend
+        formulas.
+    TariffRate:
+      type: object
+      additionalProperties: false
+      properties:
+        value:
+          type: string
+          pattern: ^[0-9]+(\.[0-9]{1,6})?$
+        unit:
+          type: string
+          enum:
+          - ct/kWh
+      required:
+      - value
+      - unit
+      description: Exact decimal string, no binary floating point for money.
+    Tariff:
+      type: object
+      additionalProperties: false
+      properties:
+        start:
+          type: string
+          format: date-time
+          pattern: Z$
+          description: UTC timestamp ending in Z.
+        end:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+        importRate:
+          $ref: '#/components/schemas/TariffRate'
+        exportRate:
+          $ref: '#/components/schemas/TariffRate'
+      required:
+      - start
+      - end
+      - importRate
+      - exportRate
+      description: Half-open validity, null end means open-ended; overlapping tariffs rejected atomically.
+    Tariffs:
+      type: object
+      additionalProperties: false
+      properties:
+        timezone:
+          $ref: '#/components/schemas/Timezone'
+        tariffs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tariff'
+          maxItems: 1000
+      required:
+      - timezone
+      - tariffs
+    ConsentTerms:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          minLength: 1
+        installationIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Channel'
+          minItems: 1
+          uniqueItems: true
+        frequencySeconds:
+          type: integer
+          minimum: 1
+        retentionDays:
+          type: integer
+          minimum: 1
+        revocation:
+          type: string
+          minLength: 1
+      required:
+      - version
+      - purpose
+      - installationIds
+      - channels
+      - frequencySeconds
+      - retentionDays
+      - revocation
+      description: Versioned server terms, echoed exactly on grant. Frequency/retention values decided in ADR-013
+        before Sync implementation; no invented defaults.
+    ConsentChange:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        terms:
+          $ref: '#/components/schemas/ConsentTerms'
+        deleteMeasurements:
+          type: boolean
+          default: true
+      required:
+      - enabled
+      description: Grant requires matching current terms. Revocation increments generation, deletes credentials,
+        stops jobs and fences in-flight commits. Logout alone does not revoke.
+    SyncConsent:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        terms:
+          $ref: '#/components/schemas/ConsentTerms'
+        generation:
+          type: integer
+          format: int64
+          minimum: 0
+        grantedAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+        revokedAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+        deletionDueAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+      required:
+      - enabled
+      - terms
+      - generation
+      - grantedAt
+      - revokedAt
+      - deletionDueAt
+      description: Current or offered versioned terms; lifecycle timestamps are null when inapplicable.
+    SyncStatus:
+      type: object
+      additionalProperties: false
+      properties:
+        state:
+          type: string
+          enum:
+          - disabled
+          - queued
+          - running
+          - paused
+          - complete
+        reason:
+          type: string
+          enum: *id007
+          nullable: true
+        completedRequests:
+          type: integer
+          minimum: 0
+        remainingRequests:
+          type: integer
+          minimum: 0
+          nullable: true
+        estimatedRemainingSeconds:
+          type: integer
+          minimum: 0
+          nullable: true
+        lastSuccessAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+        nextAttemptAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+      required:
+      - state
+      - reason
+      - completedRequests
+      - remainingRequests
+      - estimatedRemainingSeconds
+      - lastSuccessAt
+      - nextAttemptAt
+      description: Estimates derive from shared ADR-009 budget; null duration when paused or unknown.
+    Export:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+          - queued
+          - running
+          - ready
+          - failed
+          - expired
+        expiresAt:
+          type: string
+          format: date-time
+          pattern: Z$
+          nullable: true
+        data:
+          type: object
+          additionalProperties: false
+          properties:
+            account:
+              $ref: '#/components/schemas/Account'
+            preferences:
+              $ref: '#/components/schemas/Preferences'
+            installations:
+              type: array
+              items:
+                $ref: '#/components/schemas/Installation'
+            settings:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  installationId:
+                    type: string
+                    format: uuid
+                  settings:
+                    $ref: '#/components/schemas/Settings'
+                  tariffs:
+                    $ref: '#/components/schemas/Tariffs'
+                required:
+                - installationId
+                - settings
+                - tariffs
+            syncConsent:
+              $ref: '#/components/schemas/SyncConsent'
+            measurements:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  installationId:
+                    type: string
+                    format: uuid
+                  series:
+                    $ref: '#/components/schemas/Series'
+                required:
+                - installationId
+                - series
+            kpis:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  installationId:
+                    type: string
+                    format: uuid
+                  kpis:
+                    $ref: '#/components/schemas/Kpis'
+                required:
+                - installationId
+                - kpis
+          required:
+          - account
+          - preferences
+          - installations
+          - settings
+          - syncConsent
+          - measurements
+          - kpis
+      required:
+      - id
+      - state
+      - expiresAt
+      description: Tenant and current scope bound JSON export. Data present only when ready. Includes retained data
+        and reproducibility metadata, never keys/session hashes/verifiers. No public download URLs.

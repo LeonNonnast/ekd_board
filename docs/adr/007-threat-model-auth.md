@@ -62,3 +62,7 @@ Ein gestohlener gültiger EKD-Key kann aktuellen Providerzugriff ermöglichen; U
 Annahmen: eine Serverreplik, korrekte HTTPS-/Proxykonfiguration, geschützte Betriebszugänge und getrennte Env-Secrets. Keine Behauptung eines abgeschlossenen Railway-DPA, verifizierter Hostingregion oder konkreter Host-Log-/Backupfristen ohne Betriebsnachweis. Rechtstexte müssen mit tatsächlicher Inbetriebnahme und Retention abgeglichen werden; technische G01–G07 bleiben verbindlich.
 
 Vor öffentlichem 1.0.0 extern blockierend bleiben **EKD-Nutzungsbedingungen/Drittanbieter-Erlaubnis** und **EKD-Antwort zur UUID bei Eigentümerwechsel**. ADR-008 b+c ist angenommen und kein weiterer Entscheidungsblocker. Implementierungs-/Testnachweise und Sicherheitsreview sind noch zu erbringen: [TASK-004](../tasks/004-threat-model.md). Keine Live-Requests für diese Arbeit.
+
+## Ergänzung 30.11.2026 – Contract P2-T4
+
+Der beauftragte CSRF-Header ergänzt die Origin-/Fetch-Metadata-Prüfung: alle schreibenden Produktoperationen einschließlich Login verlangen `X-CSRF-Protection: 1`. Der Wert ist ein fester Same-Origin-Intent-Marker, kein Secret und kein Sitzungs-Token; kein zusätzliches Cookie oder Bootstrap-Endpunkt. Origin und Fetch Metadata bleiben zwingend gemäß obiger Regeln. Die tatsächliche Guard-Implementierung und Negativtests folgen in P3; die 501-Stubs autorisieren keinen Zugriff. Werkzeug-/Contract-Entscheidung: [ADR-010](010-api-contract-codegen.md).

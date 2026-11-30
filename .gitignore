@@ -7,3 +7,5 @@ bin/
 coverage/
 web/playwright-report/
 web/test-results/
+
+/tools/openapi/node_modules/

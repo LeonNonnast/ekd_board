@@ -51,3 +51,7 @@ JSON-slog enthält Request-ID, HTTP-Methode und Dauer, keine Pfade, Querystrings
 ## Auth-Voraussetzung für P3
 
 [ADR-007](adr/007-threat-model-auth.md) legt Auth-/Sitzungsschutz fest (angenommen vorbehaltlich Orchestrator-Review); noch keine Auth-Implementierung. Vor deren Betrieb sind Prozess-Credential-Speicher, externe versionierte Verschlüsselungs-/Verifier-Secrets, eine einzelne Serverreplik, vertrauenswürdige Proxygrenzen und die kanonische HTTPS-Origin zu prüfen. Sitzungen: 12 h Leerlauf, 7 Tage absolut; Prozessneustart verlangt erneute Anmeldung. Kein Web-Admin in V1; CLI mit Server-Zugang, `/metrics` separat per Env-Bearer-Token. Log-/Backupfristen und Railway-Vertrags-/Transferbedingungen mit der tatsächlichen Konfiguration abgleichen und Rechtstexte aktuell halten. [Review-/Gate-Nachweis TASK-004](tasks/004-threat-model.md).
+
+## V1-API-Vertrag
+
+Build-Voraussetzung für API-Gates: `make api-tools` installiert den separaten gesperrten npm-Toolgraph. `make openapi-lint generate-check` prüft eigene Spec und Generatreproduktion; die EKD-Fremdspec ist davon getrennt. `make generate` ist bei Vertragsänderungen auszuführen. P2-T4-Endpunkte liefern 501 (Transportfehler 400), no-store und Request-ID ohne interne Fehlertexte. Noch keine Sitzungs-/Provider-/Sync-Funktionen; kein zusätzlicher Betriebsdienst, keine Migration. Siehe ADR-010 und TASK-006. Vor Freigabe müssen P3-Guards samt Tenant-/CSRF-Negativtests die dokumentierten Security-Regeln tatsächlich durchsetzen.

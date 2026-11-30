@@ -1,0 +1,14 @@
+{
+  "name": "energy-api-tools",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@redocly/cli": "2.86.0",
+    "js-yaml": "4.3.2",
+    "openapi-typescript": "7.13.0"
+  },
+  "overrides": {
+    "glob": "14.0.2",
+    "minimatch": "11.0.1"
+  }
+}

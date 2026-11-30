@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/LeonNonnast/ekd_board/internal/api"
 	"github.com/go-chi/chi/v5"
 	"io/fs"
 	"log/slog"
@@ -58,7 +59,8 @@ func New(files fs.FS, ready Ready, logger *slog.Logger, production bool) http.Ha
 		}
 		jsonResponse(w, 200, "ready")
 	})
-	api404 := func(w http.ResponseWriter, _ *http.Request) { jsonResponse(w, 404, "not_found") }
+	api.Register(r)
+	api404 := api.NotFound
 	r.HandleFunc("/v1", api404)
 	r.HandleFunc("/v1/*", api404)
 	static := http.FileServer(http.FS(files))

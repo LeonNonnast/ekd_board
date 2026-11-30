@@ -2,7 +2,7 @@
 
 Rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster Provider: EKD AMPERE.IQ.
 
-Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Noch kein Providerzugriff, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; noch kein Providerzugriff, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
 
 ## Lokal starten
 
@@ -22,6 +22,8 @@ Der Vite-Build schreibt `internal/webembed/dist`; diese Dateien werden in das Go
 ## Verifizierte Prüfungen
 
 ```sh
+make api-tools                 # gesperrte API-Entwicklungswerkzeuge
+make openapi-lint generate-check # Spec/Invarianten und bytegleiche Go-/TS-Generierung
 make web-check                 # npm ci, typecheck, lint, Vitest, Build
 make format-check vet lint test vuln
 make postgres-test             # echte disposable PostgreSQL-18-DB, Race-Test
@@ -52,3 +54,7 @@ Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier 
 Hippocampus-Live-Verweise bleiben unresolved, solange der Dienst nicht verbunden ist. Drittanbieterhinweise unter `docs/licenses/`; keine Open-Source-Lizenz für den Anwendungscode.
 
 Auth-Voraussetzung: [ADR-007 Threat Model](docs/adr/007-threat-model-auth.md), [Review und Nachweise](docs/tasks/004-threat-model.md). Interne V1-Grenze: kein Billing und keine Werbung; keine entsprechenden Nutzerversprechen.
+
+## Produkt-API
+
+[OpenAPI-Vertrag](api/openapi.yaml), [ADR-010](docs/adr/010-api-contract-codegen.md), [P2-T4-Nachweis](docs/tasks/006-api-contract.md). `make generate` erzeugt Go strict/chi-Servertypen und TypeScript-Typen. `make generate-check` generiert erneut, vergleicht byteweise und prüft Git-Diffs der Generatverzeichnisse. Vorher einmal `make api-tools` ausführen; Node gemäß ADR-005 verwenden. Der Go-Toolgraph ist separat gesperrt. Private Routen liefern derzeit ausschließlich 501 mit `{code, requestId}`; fehlerhafte Transportparameter/JSON 400. Kein EKD-Zugriff und keine Konto-/Energiedatenpersistenz durch Stubs. Die Auth-/CSRF-Deklarationen sind Vertrag, noch keine implementierten Guards.

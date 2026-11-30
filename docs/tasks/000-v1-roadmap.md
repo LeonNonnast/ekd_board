@@ -116,6 +116,8 @@ TRD: TRD-001 R04, R05; TRD-004 U20, U38, U62, U63.
 
 ### P2-T4: OpenAPI-Contract v1 und Codegen-Pipeline (Go + TypeScript)
 
+Status: lokal implementiert und geprüft; [Nachweis TASK-006](006-api-contract.md), [ADR-010](../adr/010-api-contract-codegen.md). Orchestrator-Review/Commit und GitHub-CI-Nachweis offen.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. AGENTS.md, ADR-005 (oapi-codegen 2.9.0 gepinnt), ADR-007/008/009, TRD-001 R05/R06 und TRD-004 (§3, §8) lesen.
 
 ZIEL: Contract First. api/openapi.yaml (OpenAPI 3.1 oder 3.0.3, begründet) beschreibt die gesamte V1-Produkt-API, die Codegenerierung läuft reproduzierbar und CI prüft Diff-Freiheit.

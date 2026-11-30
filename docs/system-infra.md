@@ -22,3 +22,7 @@ Deployment-Nachweise je Phase: versioniertes Artefakt in Nichtproduktion, Health
 Änderungsprotokoll: 30.11.2026 – initialer dokumentierter Ist-Stand; Querverweise manuell zu prüfen. Nächste Evidenz: [TASK-001](tasks/001-provider-discovery.md).
 
 P1: öffentliche DE/EN-Landingpage, Login-Platzhalter, Rechtstextentwürfe; Health/Ready, Env-Validierung, goose-Migrationen mit Advisory-Lock, strukturierte Logs und Securityheader implementiert. Keine Auth-/Tenant-/Provider-/Syncdaten. Lokale Verifikation und Grenzen: [P1-Task](tasks/002-p1-foundation-landing.md). Betriebsabläufe: [operations.md](operations.md). In dieser Session keine Railway-Änderungen, keine Secrets gesetzt und kein Push/Deploy. Commit-Erstellung durch schreibgeschütztes `.git` blockiert.
+
+## P2-T4 Produktvertrag (30.11.2026)
+
+20 V1-Operationen in `api/openapi.yaml`, OpenAPI 3.0.3, Go strict/chi und TS generiert. HTTP-Routen als 501-Stubs angebunden; keine Auth-/Provider-/Datenfunktionen. CI um Spec-Lint, Vertragsinvarianten und diff-freie Generierung ergänzt. Toolchain und ergänzender CSRF-Header: [ADR-010](adr/010-api-contract-codegen.md). Lokale Nachweise und Reviewgrenzen: [TASK-006](tasks/006-api-contract.md).
