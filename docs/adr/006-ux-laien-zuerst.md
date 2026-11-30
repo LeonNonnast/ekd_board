@@ -6,7 +6,7 @@ Status: angenommen durch den Nutzer am 30.11.2026 (verbindliche Orchestrator-Vor
 
 Der Nutzer hat am 30.11.2026 festgelegt: Das Energy Dashboard ist ein Produkt für Anwender, nicht für Techniker. Angesprochen sind alle Besitzer einer Solaranlage, die so etwas nicht selbst bauen können. Leitlinie: „Höchste Flexibilität unter einfachsten Bedingungen. UX steht im Vordergrund.“
 
-Die technischen Regeln aus AGENTS.md und TRD-001 bleiben gültig: Anmeldung per persönlichem EKD-Schlüssel, „Live“ ohne Speicherung als Standard, „Sync“ nur nach versionierter Einwilligung, Coverage-Status statt stiller Nullen, keine KPI-Berechnung im Frontend, DE/EN, WCAG 2.2 AA, PWA ohne private Daten. Diese Regeln erzeugen Begriffe (Coverage, Scope, Sync, KPI-Version, Rate-Limit), die für Laien unverständlich sind und Vertrauen kosten.
+Die technischen Regeln aus AGENTS.md und TRD-001 bleiben gültig: Anmeldung per persönlichem EKD-Schlüssel, „Live“ ohne dauerhafte Messdaten-/Keyspeicherung als Standard, „Sync“ nur nach versionierter Einwilligung, Coverage-Status statt stiller Nullen, keine KPI-Berechnung im Frontend, DE/EN, WCAG 2.2 AA, PWA ohne private Daten. Diese Regeln erzeugen Begriffe (Coverage, Scope, Sync, KPI-Version, Rate-Limit), die für Laien unverständlich sind und Vertrauen kosten.
 
 Zusätzliche Rahmenbedingungen:
 - Der Schlüssel entsteht in der Ampere.IQ-App (belegt: „Mehr → Konfiguration API-Zugang“, ab 1.21.1) und ist lang; Abtippen ist praktisch unmöglich.
@@ -51,3 +51,11 @@ Zusätzliche Rahmenbedingungen:
 - Eine QR-Code-Lösung wird als Abhängigkeit per ADR begründet und gepinnt oder statisch erzeugt.
 - Vor Veröffentlichung sind ein Usability-Test mit Nicht-Technikern (mind. 2 über 60) und die Verifikation der Schlüssel-Anleitung mit der echten App erforderlich.
 - Mehraufwand: Satzvorlagen je Karte, Tabellen-/Listenalternativen, Demo-Datensatz mit Lücken und Nacht. Dafür sinken Supportfragen und Abbrüche; das Produkt ist für die Zielgruppe überhaupt erst nutzbar.
+
+## Änderungsvermerk 30.11.2026 – Nutzerentscheidung
+
+Diese Ergänzung hat Vorrang vor den Punkten 4, 9, 12 und der verworfenen Alternative „Zwei Modi“: Smartphone als Hauptgerät mit unterer App-Navigation, Primäraktion im Daumenbereich, Safe Areas und mindestens 48 px Touch-Zielen. Informationen und Nebenaktionen hinter einem dezenten Info-Knopf als Bottom-Sheet/Popover. Anmeldung zeigt standardmäßig nur Schlüsselfeld und „Anmelden“; Anleitung und Verarbeitungshinweise im Info-Sheet (Ampere.IQ-App → Mehr → Konfiguration API-Zugang). Keine dauerhaften Erklärungstexte im Formular.
+
+Dashboard-Presets „Einfach“ (Standard: Energiefluss und wenige Kernaussagen), „Ausführlich“ (Verlauf, Batterie-/Gerätedetails), „Analyse“ (Vergleiche, Tabellen, Berechnungswege), Wechsel mit einem Klick und im Konto gespeichert; Karten zusätzlich ein-/ausblendbar. Presets verändern ausschließlich Darstellung, niemals Berechnungen. Alternative ohne Presets damit ersetzt; Konsequenz: zusätzlicher Darstellungs-/Persistenztest, keine zweite KPI-Logik.
+
+Keine Kosten-/Werbeversprechen, Entwicklungsstatus oder angekündigten Funktionen in sichtbaren Texten. Ehrliche Trennung: Konto/Einstellungen/Sitzungen serverseitig; LIVE-Key nur zeitlich begrenzt verschlüsselt im Serverspeicher, Messwerte nicht dauerhaft; persistierte Messwerte/Keys ausschließlich mit Einwilligung. Auth-/Ablaufregeln siehe [ADR-007](007-threat-model-auth.md). Hilfe über ein Symbol bleibt mit einem Tipp erreichbar; Phishing-Hinweis dort und in der Hilfe, Unabhängigkeit im Footer.

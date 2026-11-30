@@ -2,12 +2,12 @@
 
 ## Deutsch
 
-Energy Dashboard befindet sich in Entwicklung. Die Startseite erklärt die geplante kostenlose und werbefreie Energieanalyse. DE/EN lässt sich oben umschalten; die erste Sprache folgt dem Browser. Hell/Dunkel und reduzierte Bewegung folgen den Systemeinstellungen. Es werden keine Spracheinstellungen oder API-Keys im Browser gespeichert.
+Die Startseite zeigt schematisch den Energiefluss zwischen Solaranlage, Haus, Speicher und Netz. Die Grafik enthält keine Messwerte Ihrer Anlage. Über „Datenschutz“ erreichen Sie die Angaben zur Datenverarbeitung; Anbieter und Kontakt stehen im Impressum.
 
-„Anmelden“ öffnet einen Platzhalter mit deaktiviertem Formular. Noch keinen API-Key eingeben. Live, Analyse, Speicher, Finanzen und Sync sind noch nicht verfügbar. Der SVG-Energiefluss ist ein Schema ohne Messwerte. Impressum und Datenschutz sind ausdrücklich unvollständige Entwürfe.
+DE/EN wählen Sie oben rechts. Hell/Dunkel und reduzierte Bewegung richten sich nach den Systemeinstellungen. Die öffentlichen Seiten benötigen keinen EKD-Schlüssel und rufen keine Anlagendaten ab.
 
 ## English
 
-Energy Dashboard is in development. The home page explains the planned free, ad-free energy analysis. Switch DE/EN in the header; the initial language follows your browser. Light/dark and reduced motion follow your system preferences. Language preferences and API keys are not stored in the browser.
+The home page shows a schematic energy flow between solar panels, home, battery and grid. The diagram contains no measurements from your installation. “Privacy” explains data processing; operator and contact details are in the legal notice.
 
-“Sign in” opens a placeholder with a disabled form. Do not enter an API key. Live, analysis, battery, finances and sync are not available yet. The SVG energy flow is a schematic without measurements. The legal notice and privacy statement are explicitly incomplete drafts.
+Choose DE/EN in the top right. Light/dark appearance and reduced motion follow your system settings. The public pages require no EKD key and retrieve no installation data.

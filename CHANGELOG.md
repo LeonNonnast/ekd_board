@@ -6,6 +6,14 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- fix: Energiefluss-Beschriftungen der Landingpage an die Überschrift angeglichen: „Sonne“ und „Batterie“ (DE), „Sun“ (EN).
+
+- fix: Landing-Szenen und Positionierung DE/EN gemäß ADR-015, Titel/Meta und zugehörige TRDs angeglichen; Trackingfreiheitszusage aus Datenschutz entfernt und Textregressionstests ergänzt.
+
+- fix: öffentliche DE/EN-Texte in Sie-Anrede ohne Kosten-/Werbeversprechen und Entwicklungsstatus; unfertige Funktionen/Anmelde-CTAs ausgeblendet, `/app/login` zeigt die Landingpage. Anbieter-/Datenschutzangaben ergänzt, mobile Abstände und Safe Areas vereinheitlicht; Browserprüfungen mit Screenshots für 360/768/1280 px, iPhone und Pixel.
+- docs: ADR-007 mit Auth-Threat-Model, Maßnahmen/Testzuordnung, Sitzungsfristen, CSRF- und Kontinuitätsentscheidungen; Review-Checkliste TASK-004. Nutzerkorrekturen zu Smartphone, Info-Sheets und Dashboard-Presets in ADR/TRD übernommen. Noch keine Auth-Implementierung.
+
+
 - fix: sechs rückwärts laufende Jahres-Fixture-Intervalle auf den synthetischen Jahresbeginn 2014/2015 korrigiert; alle EKD-Fixtures auf gültige und lückenlose Zeitintervalle geprüft.
 
 - docs: EKD-Spec 0.64.6 byte-identisch verankert, Discovery-Befunde nach Quellen getrennt, 25 vollständig synthetisierte Antwort-Fixtures übernommen; keine neuen Live-Aufrufe.

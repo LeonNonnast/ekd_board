@@ -13,24 +13,22 @@ watch(
 <template>
   <a class="skip" href="#main">{{ t("skip") }}</a>
   <header class="header">
-    <RouterLink class="brand" to="/"><span class="brand-icon" aria-hidden="true">☀</span> Energy
-      Dashboard</RouterLink>
-    <nav :aria-label="t('features')">
+    <RouterLink class="brand" to="/"> Energy Dashboard</RouterLink>
+    <nav :aria-label="t('language')">
       <label class="sr-only" for="language">{{ t("language") }}</label>
       <select id="language" v-model="locale">
         <option value="de">DE</option>
         <option value="en">EN</option>
       </select>
-      <RouterLink class="nav-login" to="/app/login">{{
-        t("login")
-      }}</RouterLink>
     </nav>
   </header>
   <RouterView />
   <footer>
-    <RouterLink class="brand" to="/">Energy Dashboard</RouterLink><span>{{ t("free") }}</span>
+    <RouterLink class="brand" to="/">Energy Dashboard</RouterLink><span>{{ t("independent") }}</span>
     <div>
-      <RouterLink to="/impressum">{{ t("imprint") }}</RouterLink><RouterLink to="/datenschutz">{{ t("privacy") }}</RouterLink>
+      <RouterLink to="/impressum">{{ t("imprint") }}</RouterLink><RouterLink
+        to="/datenschutz"
+      >{{ t("privacy") }}</RouterLink>
     </div>
   </footer>
 </template>

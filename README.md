@@ -1,8 +1,8 @@
 # Energy Dashboard
 
-Kostenlose, werbefreie und rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster geplanter Provider: EKD AMPERE.IQ.
+Rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster Provider: EKD AMPERE.IQ.
 
-Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Login und Rechtstexte sind ausdrücklich Platzhalter/Entwürfe. Noch kein Providerzugriff, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Noch kein Providerzugriff, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
 
 ## Lokal starten
 
@@ -15,7 +15,7 @@ cd ..
 make run
 ```
 
-http://localhost:8080 liefert die Landingpage; `/app/login` den nicht funktionsfähigen Login-Entwurf. Ohne DATABASE_URL ist `/healthz` 200 und `/readyz` absichtlich 503. Keine Env-Datei wird automatisch eingelesen. Für eine lokale DB DATABASE_URL in der aufrufenden Shell setzen; niemals die Produktivdatenbank für Tests verwenden. `.env.example` dokumentiert alle Variablen ohne Secrets. Secrets sind lokal nicht erforderlich.
+http://localhost:8080 liefert die Landingpage; `/app/login` dieselbe öffentliche Landingpage ohne Formular. Ohne DATABASE_URL ist `/healthz` 200 und `/readyz` absichtlich 503. Keine Env-Datei wird automatisch eingelesen. Für eine lokale DB DATABASE_URL in der aufrufenden Shell setzen; niemals die Produktivdatenbank für Tests verwenden. `.env.example` dokumentiert alle Variablen ohne Secrets. Secrets sind lokal nicht erforderlich.
 
 Der Vite-Build schreibt `internal/webembed/dist`; diese Dateien werden in das Go-Binary eingebettet und nicht versioniert. Deshalb vor Go-Build/Tests auf frischem Checkout zuerst `npm ci` und `npm run build` in `web` ausführen. Optional `npm run dev` in `web` für Frontend-HMR; öffentliche Seiten benötigen keine API.
 
@@ -49,3 +49,5 @@ Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier 
 - [Kurzanleitung DE/EN](docs/manual.md)
 
 Hippocampus-Live-Verweise bleiben unresolved, solange der Dienst nicht verbunden ist. Drittanbieterhinweise unter `docs/licenses/`; keine Open-Source-Lizenz für den Anwendungscode.
+
+Auth-Voraussetzung: [ADR-007 Threat Model](docs/adr/007-threat-model-auth.md), [Review und Nachweise](docs/tasks/004-threat-model.md). Interne V1-Grenze: kein Billing und keine Werbung; keine entsprechenden Nutzerversprechen.

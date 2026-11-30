@@ -76,6 +76,7 @@ h3 {
 }
 p {
   max-width: 42rem;
+  margin-bottom: 1.5rem;
 }
 .header,
 footer {
@@ -414,4 +415,110 @@ footer div {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Shared spacing follows the Tailwind 4 px scale. */
+h1 {
+  margin-bottom: 2rem;
+}
+h2 {
+  margin-bottom: 1.5rem;
+}
+.header,
+footer,
+.hero,
+.section,
+.document {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+.header {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: 1rem;
+}
+.header a,
+select,
+footer a,
+.text-link,
+.document li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+select {
+  padding: 0.5rem 0.75rem;
+}
+.hero {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+  gap: 3rem;
+}
+.hero-actions {
+  margin: 2rem 0 0;
+}
+.button {
+  padding: 0.75rem 2rem;
+}
+footer {
+  padding-top: 2rem;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  gap: 1rem 2rem;
+}
+footer div {
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.document {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  overflow-wrap: anywhere;
+}
+.document h1 {
+  margin-bottom: 3rem;
+}
+.document h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+  max-width: none;
+  line-height: 1.25;
+}
+.document section + section {
+  margin-top: 2.5rem;
+}
+.document ul {
+  padding-left: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .header,
+  footer,
+  .hero,
+  .section {
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+  .hero-actions .button {
+    width: 100%;
+  }
+  .section {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+  .privacy {
+    gap: 1rem;
+  }
+}
+
+.introduction {
+  grid-template-columns: 1fr;
+  min-height: auto;
+}
+.section .energy-diagram {
+  max-width: 40rem;
+  margin: auto;
 }

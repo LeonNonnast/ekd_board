@@ -7,7 +7,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", component: () => import("./views/Landing.vue") },
-    { path: "/app/login", component: () => import("./views/Login.vue") },
+    { path: "/app/login", component: () => import("./views/Landing.vue") },
     {
       path: "/impressum",
       component: () => import("./views/Legal.vue"),

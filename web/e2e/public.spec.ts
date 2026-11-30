@@ -1,38 +1,55 @@
-import { test, expect } from '@playwright/test'
-test('landing, language, login and draft legal pages', async ({ page }) => {
- const errors: string[] = []
- page.on('pageerror', error => errors.push(error.message))
- await page.goto('/')
- await expect(page.getByRole('heading', { level: 1 })).toHaveText('Verstehe, wohin deine Energie fließt.')
- await page.getByLabel('Sprache').selectOption('en')
- await expect(page.locator('html')).toHaveAttribute('lang', 'en')
- await expect(page.getByRole('heading', { level: 1 })).toHaveText('Understand where your energy goes.')
- await page.getByRole('link', { name: 'Sign in', exact: true }).first().click()
- await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign-in coming soon')
- await expect(page.getByLabel('API key', { exact: true })).toBeDisabled()
- await page.getByRole('link', { name: 'Legal notice', exact: true }).click()
- await expect(page.getByText('Draft – pending legal approval')).toBeVisible()
- await page.getByRole('link', { name: 'Privacy', exact: true }).click()
- await expect(page.getByText('Draft – pending legal approval')).toBeVisible()
- expect(errors).toEqual([])
+import { test, expect, devices } from '@playwright/test'
+
+test('public pages and language switch have no inactive login', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ihre Solaranlage. Verständlich.')
+  await expect(page).toHaveTitle('Energy Dashboard – Ihre Solaranlage verständlich')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Energy Dashboard – Ihre Solaranlage verständlich')
+  await expect(page.locator('a[href="/app/login"]')).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Sprache' }).selectOption('en')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your solar system. Made clear.')
+  for (const [name, title] of [['Legal notice', 'Operator'], ['Privacy', 'Controller']]) {
+    await page.getByRole('contentinfo').getByRole('link', { name, exact: true }).click()
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await expect(page.locator('main')).toContainText('moin(at)nonnast(dot)dev')
+  }
+  expect(errors).toEqual([])
 })
-test('reduced motion, dark mobile, local assets and no API requests', async ({ page }) => {
- await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
- await page.setViewportSize({ width: 375, height: 812 })
- const requests: string[] = []
- page.on('request', request => requests.push(request.url()))
- await page.goto('/')
- await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
- await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
- expect(requests.every(url => url.startsWith('http://127.0.0.1:18080/'))).toBe(true)
- expect(requests.some(url => /\/v1\/|gsap-|ScrollTrigger-|animation-/.test(url))).toBe(false)
- expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
- await expect(page.context().cookies()).resolves.toEqual([])
-})
-test('login direct load never loads GSAP', async ({ page }) => {
- const requests: string[] = []
- page.on('request', request => requests.push(request.url()))
- await page.goto('/app/login')
- await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anmeldung folgt')
- expect(requests.some(url => /gsap-|ScrollTrigger-|animation-/.test(url))).toBe(false)
-})
+
+const profiles = [
+  { name: '360', viewport: { width: 360, height: 800 } },
+  { name: '768', viewport: { width: 768, height: 1024 } },
+  { name: '1280', viewport: { width: 1280, height: 900 } },
+  { name: 'iphone', ...devices['iPhone 13'], defaultBrowserType: undefined },
+  { name: 'pixel', ...devices['Pixel 7'], defaultBrowserType: undefined },
+]
+for (const profile of profiles) {
+  test(`public pages layout ${profile.name}`, async ({ browser }, testInfo) => {
+    const context = await browser.newContext({ ...profile, locale: 'de-DE', reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    const requests: string[] = []
+    page.on('request', request => requests.push(request.url()))
+    for (const locale of ['de', 'en']) {
+      for (const path of ['/', '/app/login', '/impressum', '/datenschutz']) {
+        await page.goto(path)
+        await page.locator('#language').selectOption(locale)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.locator('form, input')).toHaveCount(0)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+        const targets = await page.locator('header a, select, footer a, .button, .text-link, main li a').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height))
+        expect(targets.every(height => height >= 48)).toBe(true)
+        await page.screenshot({ path: testInfo.outputPath(`${locale}-${path.replaceAll('/', '_') || 'home'}.png`), fullPage: true })
+      }
+    }
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/')
+    await page.screenshot({ path: testInfo.outputPath('dark.png'), fullPage: true })
+    expect(requests.every(url => url.startsWith('http://127.0.0.1:18080/'))).toBe(true)
+    expect(requests.some(url => /\/v1\/|gsap-|ScrollTrigger-|animation-/.test(url))).toBe(false)
+    expect(await context.cookies()).toEqual([])
+    await context.close()
+  })
+}

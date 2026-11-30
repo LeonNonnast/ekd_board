@@ -21,23 +21,24 @@ onBeforeUnmount(() => {
   disposed = true;
   dispose?.();
 });
-const features = ["live", "analysis", "battery", "finance"] as const;
 </script>
 <template>
   <main id="main" ref="root">
-    <section class="hero">
+    <section class="hero introduction">
       <div class="scene-copy">
         <p class="kicker">{{ t("kicker") }}</p>
         <h1>{{ t("headline") }}</h1>
         <p class="lede">{{ t("intro") }}</p>
         <div class="hero-actions">
-          <RouterLink class="button" to="/app/login">{{
-            t("login")
-          }}</RouterLink><a href="#features">{{ t("explore") }}</a>
+          <a class="button" href="#privacy">{{ t("privacy") }}</a>
         </div>
-        <p class="free">{{ t("free") }}</p>
-        <p class="small">{{ t("provider") }}<br />{{ t("development") }}</p>
       </div>
+    </section>
+    <section class="section reveal">
+      <h2>{{ t("simpleTitle") }}</h2>
+    </section>
+    <section class="section reveal">
+      <h2>{{ t("togetherTitle") }}</h2>
       <figure class="energy-diagram">
         <svg viewBox="0 0 560 520" role="img" :aria-label="t('illustration')">
           <defs>
@@ -96,37 +97,22 @@ const features = ["live", "analysis", "battery", "finance"] as const;
         </figcaption>
       </figure>
     </section>
-    <section id="features" class="features section">
-      <div class="reveal">
-        <p class="kicker">{{ t("featureKicker") }}</p>
-        <h2>{{ t("featureTitle") }}</h2>
-        <p class="small">{{ t("planned") }}</p>
-      </div>
-      <div class="feature-grid">
-        <article v-for="feature in features" :key="feature" class="reveal">
-          <span class="feature-mark" aria-hidden="true">{{
-            { live: "◉", analysis: "▥", battery: "▤", finance: "◎" }[feature]
-          }}</span>
-          <h3>{{ t(`${feature}Title`) }}</h3>
-          <p>{{ t(`${feature}Text`) }}</p>
-        </article>
-      </div>
+    <section class="section reveal">
+      <h2>{{ t("flexibleTitle") }}</h2>
+      <p>{{ t("flexibleDetails") }}</p>
     </section>
-    <section class="privacy section reveal">
+    <section id="privacy" class="privacy section reveal">
       <div>
-        <p class="kicker">{{ t("privateKicker") }}</p>
         <h2>{{ t("privateTitle") }}</h2>
       </div>
       <div>
+        <p>{{ t("privatePromise") }}</p>
         <p>{{ t("livePrivacy") }}</p>
         <p>{{ t("syncPrivacy") }}</p>
-        <p class="small">{{ t("tracking") }}</p>
+        <RouterLink class="text-link" to="/datenschutz">{{
+          t("privacyDetails")
+        }}</RouterLink>
       </div>
-    </section>
-    <section class="closing section reveal">
-      <p class="kicker">{{ t("free") }}</p>
-      <h2>{{ t("closing") }}</h2>
-      <RouterLink class="button" to="/app/login">{{ t("login") }}</RouterLink>
     </section>
   </main>
 </template>
