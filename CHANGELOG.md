@@ -6,6 +6,11 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- fix: öffentliche DE/EN-Landingtexte nach ADR-015, Sie-Anrede und lokalisierte Metadaten; Anmelde-Links entfernt und `/app/login` auf `/` umgeleitet.
+- fix: vollständiges Impressum und Datenschutz für die aktuelle Website, konsistente Abstände und 48-px-Touch-Ziele; Copy-Guard und Browserprüfungen für Sprache, Rechtsseiten und Mobilgeräte.
+- docs: angenommene ADR-006/008/015 und TRD-004 übernommen; Kontoanker in AGENTS/TRD-001 auf Anlagen-UUIDs korrigiert, Landing-Anforderungen und Handbuch aktualisiert.
+
+
 - feat: P1 Go-Foundation mit validierter Env-Konfiguration, JSON-Logs, Securityheadern, Health/DB-Readiness, PostgreSQL-Migrationen unter Advisory-Lock und kontrolliertem Shutdown.
 - feat: eingebettete Vue-SPA mit DE/EN-Landingpage, GSAP/ScrollTrigger-Energiefluss nur auf der Landingroute, Light/Dark, reduzierter Bewegung, Login-Platzhalter und markierten Rechtstextentwürfen.
 - build: exakt gepinnte Go-/Web-Toolchain, Single-Binary-Docker-Build ohne Node zur Laufzeit, Railway-Konfiguration, Make-Gates, CI, PostgreSQL-/Browser-/Container-Tests und geprüfte Drittanbieterhinweise.

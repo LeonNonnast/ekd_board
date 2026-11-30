@@ -22,3 +22,5 @@ Deployment-Nachweise je Phase: versioniertes Artefakt in Nichtproduktion, Health
 Änderungsprotokoll: 30.11.2026 – initialer dokumentierter Ist-Stand; Querverweise manuell zu prüfen. Nächste Evidenz: [TASK-001](tasks/001-provider-discovery.md).
 
 P1: öffentliche DE/EN-Landingpage, Login-Platzhalter, Rechtstextentwürfe; Health/Ready, Env-Validierung, goose-Migrationen mit Advisory-Lock, strukturierte Logs und Securityheader implementiert. Keine Auth-/Tenant-/Provider-/Syncdaten. Lokale Verifikation und Grenzen: [P1-Task](tasks/002-p1-foundation-landing.md). Betriebsabläufe: [operations.md](operations.md). In dieser Session keine Railway-Änderungen, keine Secrets gesetzt und kein Push/Deploy. Commit-Erstellung durch schreibgeschütztes `.git` blockiert.
+
+Hotfix 30.11.2026: öffentliche Texte nach ADR-015, aktuelle vollständige DE/EN-Rechtstexte und Anmelde-Weiterleitung lokal umgesetzt; Nachweise und Veröffentlichungsstatus in [TASK-003](tasks/003-hotfix-landing-copy.md). Frühere Hinweise auf ausgelieferte Rechtstextentwürfe/Login-Platzhalter beschreiben den P1-Ausgangsstand.

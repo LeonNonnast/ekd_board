@@ -2,116 +2,156 @@ import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
     skip: "Zum Inhalt",
-    login: "Anmelden",
     features: "Funktionen",
     privacy: "Datenschutz",
     imprint: "Impressum",
     language: "Sprache",
-    kicker: "Deine Energie. Dein Überblick.",
-    headline: "Verstehe, wohin deine Energie fließt.",
+    headline: "Ihre Solaranlage. Verständlich.",
     intro:
-      "Sonne, Haus und Speicher im Zusammenspiel. Ein klarer Blick auf deine Anlage – ohne Ablenkung.",
-    free: "Kostenlos und werbefrei.",
-    provider: "Erster geplanter Provider: EKD AMPERE.IQ",
-    development: "In Entwicklung · Anmeldung folgt",
-    explore: "Energie verstehen",
-    illustration:
-      "Schematischer Energiefluss von der Photovoltaik zu Haus, Speicher und Netz. Keine Live-Daten.",
-    pv: "Photovoltaik",
+      "Was Ihre Anlage erzeugt, was Sie verbrauchen und was Ihnen das bringt – an einem Ort.",
+    explore: "Energiefluss ansehen",
+    simpleTitle: "Ein Schlüssel aus Ihrer Ampere.IQ-App.",
+    simpleText: "Der Schlüssel ermöglicht lesenden Zugriff auf Ihre Anlage.",
+    illustration: "Schematische Darstellung ohne Messwerte.",
+    pv: "Solarstrom",
     house: "Haus",
-    battery: "Speicher",
+    battery: "Batterie",
     grid: "Netz",
-    diagram: "Ein System. Alles verbunden.",
-    featureKicker: "Weniger Rätsel. Mehr Überblick.",
-    featureTitle: "Deine Anlage, verständlich.",
-    planned: "Geplant für V1",
-    liveTitle: "Live",
-    liveText:
-      "Erzeugung und Verbrauch auf einen Blick. Nur wenn du hinschaust.",
-    analysisTitle: "Analyse",
-    analysisText:
-      "Zeiträume vergleichen. Datenlücken erkennen. Energie verstehen.",
-    batteryTitle: "Speicher",
-    batteryText: "Laden, Entladen und Ladezustand nachvollziehen.",
-    financeTitle: "Finanzen",
-    financeText:
-      "Bezug und Einspeisung mit deinen zeitgültigen Tarifen einordnen.",
-    privateKicker: "Deine Daten bleiben deine Sache.",
-    privateTitle: "Bewusst privat.",
-    livePrivacy:
-      "Im geplanten Live-Modus speichern wir weder deinen API-Key noch deine Energiedaten dauerhaft.",
-    syncPrivacy:
-      "Sync nur nach gesonderter Einwilligung. Du bestimmst den Umfang und kannst jederzeit widerrufen.",
-    tracking: "Kein Tracking. Keine Werbung. Keine externen Schriftarten.",
-    closing: "Mehr Klarheit für deine Energie.",
+    diagram: "Sonne, Haus, Batterie und Netz in einer Ansicht.",
+    featureTitle: "Zuerst das Wichtigste.",
+    featureText: "Details, wenn Sie sie wollen.",
+    liveTitle: "Jetzt",
+    liveText: "Sehen, wohin Ihr Solarstrom fließt.",
+    analysisTitle: "Verlauf",
+    analysisText: "Erzeugung und Verbrauch über die Zeit einordnen.",
+    batteryTitle: "Batterie",
+    batteryText: "Füllstand, Laden und Entladen verstehen.",
+    financeTitle: "Geld",
+    financeText: "Strombezug und Einspeisung mit Ihren Tarifen einordnen.",
+    privateTitle: "Was mit Ihren Daten geschieht.",
+    privateText:
+      "Diese Seite ruft keine Messwerte Ihrer Anlage ab. Beim Seitenaufruf werden technische Verbindungsdaten auf unseren Servern verarbeitet.",
+    independent: "Unabhängiges Angebot, nicht von EKD.",
     back: "Zur Startseite",
-    loginTitle: "Anmeldung folgt",
-    loginText:
-      "Die sichere Verbindung zu EKD AMPERE.IQ wird noch vorbereitet. Bitte gib hier noch keinen API-Key ein.",
-    key: "API-Key",
-    unavailable: "Noch nicht verfügbar",
-    draft: "Entwurf – nicht rechtlich freigegeben",
-    imprintText:
-      "Anbieter: [Name ergänzen]. Anschrift: [ladungsfähige Anschrift ergänzen]. Kontakt: [E-Mail ergänzen]. Verantwortliche Person und gesetzliche Pflichtangaben vor Veröffentlichung vervollständigen.",
-    privacyText:
-      "Verantwortlich: [Name und Kontakt ergänzen]. Diese Vorschauseite setzt keine Cookies und fragt keine Energiedaten ab. Beim Hosting können technische Verbindungsdaten verarbeitet werden. Hostinganbieter, Rechtsgrundlagen, Empfänger, Speicherdauer, Betroffenenrechte und Aufsichtsbehörde müssen vor Veröffentlichung geprüft und ergänzt werden.",
     missing: "Seite nicht gefunden",
+    metaTitle: "Energy Dashboard – Ihre Solaranlage verständlich",
+    metaDescription:
+      "Ihre Solaranlage verständlich, an einem Ort, ohne Technikwissen.",
+    operatorTitle: "Anbieter und Verantwortlicher",
+    operatorText: "Leon Nonnast\nKreuzweg 3\n27798 Hude\nDeutschland",
+    contactTitle: "Kontakt",
+    contactText: "E-Mail: moin(at)nonnast(dot)dev",
+    imprintBasis: "Angaben gemäß § 5 DDG.",
+    responsibleTitle: "Verantwortlich für den Inhalt",
+    responsibleText:
+      "Verantwortlich gemäß § 18 Abs. 2 MStV: Leon Nonnast, Kreuzweg 3, 27798 Hude, Deutschland.",
+    disputeTitle: "Verbraucherstreitbeilegung",
+    disputeText:
+      "Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+    scopeTitle: "Geltungsbereich",
+    scopeText:
+      "Diese Erklärung beschreibt die Verarbeitung personenbezogener Daten beim Besuch dieser Website.",
+    logsTitle: "Server-Logfiles",
+    logsText:
+      "Beim Aufruf der Website werden IP-Adresse, Zeitpunkt, aufgerufene URL, Referrer und Browserinformationen in Server-Logfiles verarbeitet. Dies dient der sicheren Auslieferung der Seite, der Fehleranalyse und der Abwehr von Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist der sichere und zuverlässige Betrieb der Website.",
+    retentionTitle: "Speicherdauer",
+    retentionText:
+      "Verbindungsdaten werden nur so lange aufbewahrt, wie sie für den sicheren Betrieb und die Aufklärung von Störungen oder Missbrauch erforderlich sind. Danach werden sie gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.",
+    hostingTitle: "Hosting und Empfänger",
+    hostingText:
+      "Die Website wird bei Railway Corporation, USA, gehostet. Railway verarbeitet technische Verbindungsdaten als Auftragsverarbeiter. Grundlage ist der Auftragsverarbeitungsvertrag (Data Processing Addendum, DPA). Für Übermittlungen in die USA sind EU-Standardvertragsklauseln in den DPA einbezogen. Rechtsgrundlage für das Hosting ist Art. 6 Abs. 1 lit. f DSGVO.",
+    dpaLink: "Auftragsverarbeitungsvertrag von Railway",
+    browserTitle: "Cookies und Ressourcen",
+    browserText:
+      "Diese Website setzt keine Cookies und verwendet weder Tracking- noch Analyse-Tools. Schriftarten, Skripte und Grafiken werden von dieser Website geladen, ohne externe Ressourcen einzubinden. Die Sprachauswahl wird nur für den geöffneten Seitenbesuch gehalten.",
+    rightsTitle: "Ihre Rechte",
+    rightsText:
+      "Sie haben nach Maßgabe der gesetzlichen Voraussetzungen das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Zur Ausübung Ihrer Rechte wenden Sie sich an die oben genannte E-Mail-Adresse.",
+    objectionTitle: "Widerspruchsrecht",
+    objectionText:
+      "Bei einer Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, gemäß Art. 21 DSGVO widersprechen.",
+    complaintTitle: "Beschwerderecht",
+    complaintText:
+      "Sie können sich gemäß Art. 77 DSGVO bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere bei der Landesbeauftragten für den Datenschutz Niedersachsen, Prinzenstraße 5, 30159 Hannover.",
+    authorityLink: "Datenschutzaufsicht Niedersachsen",
+    updated: "Stand: 30.11.2026",
   },
   en: {
     skip: "Skip to content",
-    login: "Sign in",
     features: "Features",
     privacy: "Privacy",
     imprint: "Legal notice",
     language: "Language",
-    kicker: "Your energy. Your overview.",
-    headline: "Understand where your energy goes.",
+    headline: "Your solar system. Made clear.",
     intro:
-      "Solar, home and battery, working together. A clear view of your system, without distractions.",
-    free: "Free and ad-free.",
-    provider: "First planned provider: EKD AMPERE.IQ",
-    development: "In development · Sign-in coming soon",
-    explore: "Understand your energy",
-    illustration:
-      "Schematic energy flow from solar panels to home, battery and grid. No live data.",
-    pv: "Solar panels",
+      "What your system generates, what you use and what it means for you – in one place.",
+    explore: "View energy flow",
+    simpleTitle: "A key from your Ampere.IQ app.",
+    simpleText: "The key provides read-only access to your system.",
+    illustration: "Schematic illustration without measurements.",
+    pv: "Solar power",
     house: "Home",
     battery: "Battery",
     grid: "Grid",
-    diagram: "One system. All connected.",
-    featureKicker: "Less guesswork. More insight.",
-    featureTitle: "Your system, made clear.",
-    planned: "Planned for V1",
-    liveTitle: "Live",
-    liveText:
-      "Generation and consumption at a glance. Only while you are watching.",
-    analysisTitle: "Analysis",
-    analysisText: "Compare periods. Identify gaps. Understand your energy.",
+    diagram: "Solar, home, battery and grid in one view.",
+    featureTitle: "The essentials first.",
+    featureText: "Details when you want them.",
+    liveTitle: "Now",
+    liveText: "See where your solar power goes.",
+    analysisTitle: "History",
+    analysisText: "Understand generation and consumption over time.",
     batteryTitle: "Battery",
-    batteryText: "Follow charging, discharging and state of charge.",
-    financeTitle: "Finances",
-    financeText:
-      "Understand imports and exports using your time-based tariffs.",
-    privateKicker: "Your data is your business.",
-    privateTitle: "Private by design.",
-    livePrivacy:
-      "In the planned live mode, neither your API key nor your energy data is stored persistently.",
-    syncPrivacy:
-      "Sync requires separate consent. You choose the scope and can revoke it at any time.",
-    tracking: "No tracking. No advertising. No external fonts.",
-    closing: "A clearer view of your energy.",
+    batteryText: "Understand charge level, charging and discharging.",
+    financeTitle: "Money",
+    financeText: "Put grid imports and exports in context with your tariffs.",
+    privateTitle: "What happens to your data.",
+    privateText:
+      "This website does not retrieve measurements from your system. Technical connection data is processed on our servers when you visit.",
+    independent: "An independent service, not provided by EKD.",
     back: "Back to home",
-    loginTitle: "Sign-in coming soon",
-    loginText:
-      "The secure connection to EKD AMPERE.IQ is being prepared. Please do not enter an API key here yet.",
-    key: "API key",
-    unavailable: "Not available yet",
-    draft: "Draft – pending legal approval",
-    imprintText:
-      "Operator: [add name]. Address: [add service address]. Contact: [add email]. Complete the responsible person and mandatory legal information before publication.",
-    privacyText:
-      "Controller: [add name and contact]. This preview sets no cookies and requests no energy data. Hosting may process technical connection data. The hosting provider, legal bases, recipients, retention, data subject rights and supervisory authority must be reviewed and added before publication.",
     missing: "Page not found",
+    metaTitle: "Energy Dashboard – Your solar system made clear",
+    metaDescription:
+      "Understand your solar system in one place, without technical knowledge.",
+    operatorTitle: "Operator and controller",
+    operatorText: "Leon Nonnast\nKreuzweg 3\n27798 Hude\nGermany",
+    contactTitle: "Contact",
+    contactText: "Email: moin(at)nonnast(dot)dev",
+    imprintBasis:
+      "Information pursuant to section 5 of the German Digital Services Act (DDG).",
+    responsibleTitle: "Responsible for content",
+    responsibleText:
+      "Responsible under section 18(2) of the German Interstate Media Treaty (MStV): Leon Nonnast, Kreuzweg 3, 27798 Hude, Germany.",
+    disputeTitle: "Consumer dispute resolution",
+    disputeText:
+      "We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board.",
+    scopeTitle: "Scope",
+    scopeText:
+      "This notice describes the processing of personal data when you visit this website.",
+    logsTitle: "Server logs",
+    logsText:
+      "When you visit, your IP address, access time, requested URL, referrer and browser information are processed in server logs. This supports secure delivery, troubleshooting and prevention of abuse. The legal basis is Article 6(1)(f) GDPR; our legitimate interest is the secure and reliable operation of the website.",
+    retentionTitle: "Retention",
+    retentionText:
+      "Connection data is retained only as long as required to operate the website securely and investigate faults or abuse. It is then deleted unless statutory retention duties apply.",
+    hostingTitle: "Hosting and recipients",
+    hostingText:
+      "The website is hosted by Railway Corporation, USA. Railway processes technical connection data as a processor under its Data Processing Addendum (DPA). The DPA incorporates EU Standard Contractual Clauses for transfers to the USA. The legal basis for hosting is Article 6(1)(f) GDPR.",
+    dpaLink: "Railway Data Processing Addendum",
+    browserTitle: "Cookies and resources",
+    browserText:
+      "This website does not set cookies or use tracking or analytics tools. Fonts, scripts and graphics are served by this website without embedding external resources. The language selection is kept only for the current page visit.",
+    rightsTitle: "Your rights",
+    rightsText:
+      "Subject to the statutory conditions, you have rights of access (Article 15 GDPR), rectification (Article 16), erasure (Article 17), restriction of processing (Article 18) and data portability (Article 20). To exercise your rights, contact the email address above.",
+    objectionTitle: "Right to object",
+    objectionText:
+      "Where processing is based on Article 6(1)(f) GDPR, you may object under Article 21 GDPR on grounds relating to your particular situation.",
+    complaintTitle: "Right to complain",
+    complaintText:
+      "Under Article 77 GDPR you may complain to a data protection supervisory authority, in particular the Lower Saxony data protection authority (Landesbeauftragte für den Datenschutz Niedersachsen), Prinzenstraße 5, 30159 Hannover, Germany.",
+    authorityLink: "Lower Saxony data protection authority",
+    updated: "Last updated: 30 November 2026",
   },
 };
 export function makeI18n(

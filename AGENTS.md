@@ -20,9 +20,9 @@ Vue-Build per go:embed im Go Single Binary; Multi-stage Docker ohne Node zur Lau
 
 ## Provider und Sicherheit
 
-Keine EKD-Endpunkte, Einheiten, Vorzeichen, Frequenzen oder Identitäten erfinden. Kandidaten und 60 Requests/h sind unbestätigt. Phase 0 dokumentiert Vertrag, anonymisierte Fixtures, stabile authentifizierte Kunden-ID, Key-Scopes, Historie, Limits und Nutzungsrechte. Fehlende stabile Kunden-ID ist ein Release-Blocker.
+Keine EKD-Endpunkte, Einheiten, Vorzeichen, Frequenzen oder Identitäten erfinden. Kandidaten und 60 Requests/h sind unbestätigt. Phase 0 dokumentiert Vertrag, anonymisierte Fixtures, authentifizierte Anlagen-UUIDs gemäß ADR-008, Key-Scopes, Historie, Limits und Nutzungsrechte. Vor öffentlichem 1.0.0 blockieren die EKD-Nutzungsbedingungen und die EKD-Rückfrage zur UUID bei Eigentümerwechsel (ADR-008).
 
-Identität ausschließlich über (provider, externalCustomerId), interne UUID bei Keyrotation stabil. Jede Query, jeder Cache und Job an Mandant und nachgewiesene Anlagenberechtigung binden; bei unklarer Berechtigung Zugriff verweigern. Kein Merge über E-Mail, Namen oder Keyhash. Admin separat autorisieren. Negative Cross-Tenant-Tests verpflichtend.
+Kontoanker ausschließlich über (provider, externalInstallationUuid), gemäß [ADR-008](docs/adr/008-kontoanker-anlagen-uuid.md), Option (b) + (c). Interne Konto-UUID bei eindeutig bestätigter Zuordnung stabil; unbekannte Keys entsperren ohne Kontinuitätsnachweis keine gespeicherten Daten. Jede Query, jeder Cache und Job an Mandant und nachgewiesene Anlagenberechtigung binden; bei unklarer Berechtigung Zugriff verweigern. Kein Merge über E-Mail, Namen oder Keyhash. Admin separat autorisieren. Negative Cross-Tenant-Tests verpflichtend.
 
 Vor Auth-Implementierung Threat Model: Keydiebstahl, IDOR, Session-Fixation, CSRF, XSS, Leaks, Widerrufsraces. Keys nur per HTTPS POST; niemals URL, Logs, Telemetrie, Browser-Storage oder Bundle. Opaque Sessions mit gehashten IDs, Ablauf/Rotation und Secure/HttpOnly/SameSite-Cookies; CSRF-Schutz und Login-Limits. Private Antworten no-store. Verschlüsselte persistierte Credentials mit authentifizierter Verschlüsselung, Nonce und Keyversion; Master-Key außerhalb der DB. Keine Kundendaten in Prompts/Fixtures.
 

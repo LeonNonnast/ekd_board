@@ -5,7 +5,7 @@ Status: freigegeben 30.11.2026. Entscheidung: [ADR-004](../adr/004-landing-page.
 ## Anforderungen
 
 - **L01** `GET /` liefert die Landingpage ohne Login, ohne API-Aufruf, ohne Cookies außer technisch notwendigen.
-- **L02** Sektionen: Hero mit CTA „Anmelden“ → `/app/login`; animierter Energiefluss (PV, Haus, Speicher, Netz) als SVG; Funktionen Live/Analyse/Speicher/Finanzen; Datenschutz (Live ohne Speicherung, Sync nur nach Einwilligung, Widerruf jederzeit); „kostenlos, werbefrei“; Hinweis „Erster Provider: EKD AMPERE.IQ“; Footer mit Impressum/Datenschutz.
+- **L02** Texte nach [ADR-015](../adr/015-positionierung-und-botschaft.md): Hero, Schlüsselzugang, schematischer Energiefluss, Jetzt/Verlauf/Batterie/Geld, aktuelle Datenverarbeitung; DE in Sie-Anrede. Keine Anmelde-Links bis zur funktionsfähigen Anmeldung; `/app/login` leitet auf `/` um. Footer mit Impressum, Datenschutz, Sprache und Unabhängigkeitshinweis. Keine Preisversprechen, Entwicklungsnotizen oder Platzhalter. Rechtstexte beschreiben ausschließlich die aktuelle Website.
 - **L03** GSAP + ScrollTrigger für Einblend- und Szenenanimationen; Energiefluss mit animierten Linien. Bei `prefers-reduced-motion: reduce` keine Bewegung.
 - **L04** DE/EN umschaltbar, Standard nach Browsersprache.
 - **L05** Mobile-first, Tastatur, sichtbarer Fokus, Kontrast AA, semantisches HTML, Light/Dark.

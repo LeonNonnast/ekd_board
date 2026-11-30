@@ -6,6 +6,10 @@ watch(
   locale,
   (value) => {
     document.documentElement.lang = value;
+    document.title = t("metaTitle");
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", t("metaDescription"));
   },
   { immediate: true },
 );
@@ -13,24 +17,21 @@ watch(
 <template>
   <a class="skip" href="#main">{{ t("skip") }}</a>
   <header class="header">
-    <RouterLink class="brand" to="/"><span class="brand-icon" aria-hidden="true">☀</span> Energy
-      Dashboard</RouterLink>
-    <nav :aria-label="t('features')">
-      <label class="sr-only" for="language">{{ t("language") }}</label>
-      <select id="language" v-model="locale">
-        <option value="de">DE</option>
-        <option value="en">EN</option>
-      </select>
-      <RouterLink class="nav-login" to="/app/login">{{
-        t("login")
-      }}</RouterLink>
-    </nav>
+    <RouterLink class="brand" to="/">Energy Dashboard</RouterLink>
   </header>
   <RouterView />
   <footer>
-    <RouterLink class="brand" to="/">Energy Dashboard</RouterLink><span>{{ t("free") }}</span>
-    <div>
-      <RouterLink to="/impressum">{{ t("imprint") }}</RouterLink><RouterLink to="/datenschutz">{{ t("privacy") }}</RouterLink>
+    <p>{{ t("independent") }}</p>
+    <div class="footer-links">
+      <RouterLink to="/impressum">{{ t("imprint") }}</RouterLink>
+      <RouterLink to="/datenschutz">{{ t("privacy") }}</RouterLink>
+      <div class="language-control">
+        <label for="language">{{ t("language") }}</label>
+        <select id="language" v-model="locale">
+          <option value="de">DE</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
     </div>
   </footer>
 </template>
