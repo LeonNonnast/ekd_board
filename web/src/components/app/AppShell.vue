@@ -9,6 +9,7 @@ import type { Theme } from "./ThemeSelect.vue";
 export type Destination = "jetzt" | "verlauf" | "geld" | "mehr";
 withDefaults(
   defineProps<{
+    demo?: boolean;
     installations?: { id: string; name: string }[];
     selectedId?: string;
     enabled?: Destination[];
@@ -42,29 +43,51 @@ const paths = {
     :data-theme="theme"
     :class="{ 'app-offline': offline }"
   >
-    <div class="app-topbar">
-      <nav :aria-label="t('language')"><label class="sr-only" for="language">{{ t("language") }}</label><select id="language" v-model="locale"><option value="de">DE</option><option value="en">EN</option></select></nav>
+    <header class="app-topbar">
+      <nav :aria-label="t('language')">
+        <label class="sr-only" for="language">{{ t("language") }}</label><select
+          id="language"
+          v-model="locale"
+        >
+          <option value="de">DE</option>
+          <option value="en">EN</option>
+        </select>
+      </nav>
       <div v-if="installations.length > 1" class="app-installation-switch">
-        <label class="sr-only" :for="id">{{ t("ui.installation") }}</label><select
+        <label class="sr-only" :for="id">{{
+          t("ui.installation")
+        }}</label><select
           :id="id"
           :value="selectedId"
           @change="emit('select', ($event.target as HTMLSelectElement).value)"
         >
           <option v-for="item in installations" :key="item.id" :value="item.id">
             {{ item.name }}
-          </option>
-        </select><button class="plain-button" type="button" @click="emit('rename')">
+          </option></select
+        ><button class="plain-button" type="button" @click="emit('rename')">
           {{ t("ui.rename") }}
         </button>
       </div>
-      <div class="app-help"><slot name="help"><AuthHelp /></slot></div>
-    </div>
+      <div class="app-help">
+        <slot name="help"
+          ><RouterLink
+            v-if="demo"
+            class="icon-button"
+            to="/hilfe"
+            :aria-label="t('auth.help')"
+            >?</RouterLink
+          ><AuthHelp v-else
+        /></slot>
+      </div>
+    </header>
     <nav class="app-navigation" :aria-label="t('ui.navigation')">
       <template v-for="(path, destination) in paths" :key="destination">
         <RouterLink
           v-if="enabled.includes(destination)"
-          :to="`/app/${destination}`"
-        ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg><span>{{ t(`ui.nav.${destination}`) }}</span></RouterLink>
+          :to="demo ? '/beispiel' : `/app/${destination}`"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg
+          ><span>{{ t(`ui.nav.${destination}`) }}</span></RouterLink
+        >
       </template>
       <slot name="primary-action" />
     </nav>

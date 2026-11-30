@@ -1,0 +1,2406 @@
+[
+  {
+    "snapshot": {
+      "installationId": "00000000-0000-4000-8000-000000000001",
+      "timezone": "Europe/Berlin",
+      "readings": [
+        {
+          "channel": "pv",
+          "value": 2634.449278312263,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "house",
+          "value": 442,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "grid_import",
+          "value": 0,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "grid_export",
+          "value": 1592.4492783122628,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "battery_charge",
+          "value": 600,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "battery_discharge",
+          "value": 0,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "wallbox",
+          "value": null,
+          "unit": "W",
+          "quality": "unavailable",
+          "derived": false
+        },
+        {
+          "channel": "heat_pump",
+          "value": null,
+          "unit": "W",
+          "quality": "unavailable",
+          "derived": false
+        },
+        {
+          "channel": "heating_rod",
+          "value": null,
+          "unit": "W",
+          "quality": "unavailable",
+          "derived": false
+        },
+        {
+          "channel": "battery_soc",
+          "value": 50,
+          "unit": "%",
+          "quality": "complete",
+          "derived": false
+        }
+      ],
+      "fetchedAt": "2026-06-15T12:00:00Z",
+      "availableChannels": [
+        "pv",
+        "house",
+        "grid_import",
+        "grid_export",
+        "battery_charge",
+        "battery_discharge",
+        "battery_soc"
+      ],
+      "flow": {
+        "category": "unavailable",
+        "edges": []
+      }
+    },
+    "series": {
+      "window": {
+        "dataAsOf": "2026-06-15T12:00:00Z",
+        "end": "2026-06-15T12:00:00Z",
+        "start": "2026-06-14T22:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "series": [
+        {
+          "channel": "pv",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 297.37045
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 1068.6779
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 1767.1567
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 2345.2068
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 0,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 0
+                },
+                "quality": "unavailable",
+                "unit": "Wh",
+                "value": null
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 2993.3394
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 3019.2527
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 2839.4092
+              },
+              "start": "2026-06-15T11:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 0.9285714,
+              "requestedSeconds": 50400,
+              "validSeconds": 46800
+            },
+            "quality": "partial",
+            "unit": "Wh",
+            "value": 14330.413
+          }
+        },
+        {
+          "channel": "total_load",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 0,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 0
+                },
+                "quality": "unavailable",
+                "unit": "Wh",
+                "value": null
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T11:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 0.9285714,
+              "requestedSeconds": 50400,
+              "validSeconds": 46800
+            },
+            "quality": "partial",
+            "unit": "Wh",
+            "value": 5746
+          }
+        },
+        {
+          "channel": "grid_import",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 71.26092
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 0,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 0
+                },
+                "quality": "unavailable",
+                "unit": "Wh",
+                "value": null
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T11:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 0.9285714,
+              "requestedSeconds": 50400,
+              "validSeconds": 46800
+            },
+            "quality": "partial",
+            "unit": "Wh",
+            "value": 1523.2609
+          }
+        },
+        {
+          "channel": "grid_export",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 106.3913
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 725.15674
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 1303.2068
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 0,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 0
+                },
+                "quality": "unavailable",
+                "unit": "Wh",
+                "value": null
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 1951.3394
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 1977.2527
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 1797.409
+              },
+              "start": "2026-06-15T11:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 0.9285714,
+              "requestedSeconds": 50400,
+              "validSeconds": 46800
+            },
+            "quality": "partial",
+            "unit": "Wh",
+            "value": 7860.756
+          }
+        }
+      ]
+    }
+  },
+  {
+    "snapshot": {
+      "installationId": "00000000-0000-4000-8000-000000000001",
+      "timezone": "Europe/Berlin",
+      "readings": [
+        {
+          "channel": "pv",
+          "value": 0,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "house",
+          "value": 442,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "grid_import",
+          "value": 242,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "grid_export",
+          "value": 0,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "battery_charge",
+          "value": 0,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "battery_discharge",
+          "value": 200,
+          "unit": "W",
+          "quality": "complete",
+          "derived": false
+        },
+        {
+          "channel": "wallbox",
+          "value": null,
+          "unit": "W",
+          "quality": "unavailable",
+          "derived": false
+        },
+        {
+          "channel": "heat_pump",
+          "value": null,
+          "unit": "W",
+          "quality": "unavailable",
+          "derived": false
+        },
+        {
+          "channel": "heating_rod",
+          "value": null,
+          "unit": "W",
+          "quality": "unavailable",
+          "derived": false
+        },
+        {
+          "channel": "battery_soc",
+          "value": 50,
+          "unit": "%",
+          "quality": "complete",
+          "derived": false
+        }
+      ],
+      "fetchedAt": "2026-06-15T21:00:00Z",
+      "availableChannels": [
+        "pv",
+        "house",
+        "grid_import",
+        "grid_export",
+        "battery_charge",
+        "battery_discharge",
+        "battery_soc"
+      ],
+      "flow": {
+        "category": "no_solar",
+        "edges": []
+      }
+    },
+    "series": {
+      "window": {
+        "dataAsOf": "2026-06-15T21:00:00Z",
+        "end": "2026-06-15T21:00:00Z",
+        "start": "2026-06-14T22:00:00Z",
+        "timezone": "Europe/Berlin"
+      },
+      "series": [
+        {
+          "channel": "pv",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T11:00:00Z"
+            },
+            {
+              "end": "2026-06-15T13:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T12:00:00Z"
+            },
+            {
+              "end": "2026-06-15T14:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T13:00:00Z"
+            },
+            {
+              "end": "2026-06-15T15:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T14:00:00Z"
+            },
+            {
+              "end": "2026-06-15T16:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T15:00:00Z"
+            },
+            {
+              "end": "2026-06-15T17:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T16:00:00Z"
+            },
+            {
+              "end": "2026-06-15T18:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T17:00:00Z"
+            },
+            {
+              "end": "2026-06-15T19:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T18:00:00Z"
+            },
+            {
+              "end": "2026-06-15T20:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T19:00:00Z"
+            },
+            {
+              "end": "2026-06-15T21:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T20:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 1,
+              "requestedSeconds": 82800,
+              "validSeconds": 82800
+            },
+            "quality": "complete",
+            "unit": "Wh",
+            "value": 0
+          }
+        },
+        {
+          "channel": "total_load",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T11:00:00Z"
+            },
+            {
+              "end": "2026-06-15T13:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T12:00:00Z"
+            },
+            {
+              "end": "2026-06-15T14:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T13:00:00Z"
+            },
+            {
+              "end": "2026-06-15T15:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T14:00:00Z"
+            },
+            {
+              "end": "2026-06-15T16:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T15:00:00Z"
+            },
+            {
+              "end": "2026-06-15T17:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T16:00:00Z"
+            },
+            {
+              "end": "2026-06-15T18:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T17:00:00Z"
+            },
+            {
+              "end": "2026-06-15T19:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T18:00:00Z"
+            },
+            {
+              "end": "2026-06-15T20:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T19:00:00Z"
+            },
+            {
+              "end": "2026-06-15T21:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 442
+              },
+              "start": "2026-06-15T20:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 1,
+              "requestedSeconds": 82800,
+              "validSeconds": 82800
+            },
+            "quality": "complete",
+            "unit": "Wh",
+            "value": 10166
+          }
+        },
+        {
+          "channel": "grid_import",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T11:00:00Z"
+            },
+            {
+              "end": "2026-06-15T13:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T12:00:00Z"
+            },
+            {
+              "end": "2026-06-15T14:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T13:00:00Z"
+            },
+            {
+              "end": "2026-06-15T15:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T14:00:00Z"
+            },
+            {
+              "end": "2026-06-15T16:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T15:00:00Z"
+            },
+            {
+              "end": "2026-06-15T17:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T16:00:00Z"
+            },
+            {
+              "end": "2026-06-15T18:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T17:00:00Z"
+            },
+            {
+              "end": "2026-06-15T19:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T18:00:00Z"
+            },
+            {
+              "end": "2026-06-15T20:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T19:00:00Z"
+            },
+            {
+              "end": "2026-06-15T21:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 242
+              },
+              "start": "2026-06-15T20:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 1,
+              "requestedSeconds": 82800,
+              "validSeconds": 82800
+            },
+            "quality": "complete",
+            "unit": "Wh",
+            "value": 5566
+          }
+        },
+        {
+          "channel": "grid_export",
+          "method": "native",
+          "points": [
+            {
+              "end": "2026-06-14T23:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T22:00:00Z"
+            },
+            {
+              "end": "2026-06-15T00:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-14T23:00:00Z"
+            },
+            {
+              "end": "2026-06-15T01:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T00:00:00Z"
+            },
+            {
+              "end": "2026-06-15T02:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T01:00:00Z"
+            },
+            {
+              "end": "2026-06-15T03:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T02:00:00Z"
+            },
+            {
+              "end": "2026-06-15T04:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T03:00:00Z"
+            },
+            {
+              "end": "2026-06-15T05:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T04:00:00Z"
+            },
+            {
+              "end": "2026-06-15T06:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T05:00:00Z"
+            },
+            {
+              "end": "2026-06-15T07:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T06:00:00Z"
+            },
+            {
+              "end": "2026-06-15T08:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T07:00:00Z"
+            },
+            {
+              "end": "2026-06-15T09:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T08:00:00Z"
+            },
+            {
+              "end": "2026-06-15T10:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T09:00:00Z"
+            },
+            {
+              "end": "2026-06-15T11:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T10:00:00Z"
+            },
+            {
+              "end": "2026-06-15T12:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T11:00:00Z"
+            },
+            {
+              "end": "2026-06-15T13:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T12:00:00Z"
+            },
+            {
+              "end": "2026-06-15T14:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T13:00:00Z"
+            },
+            {
+              "end": "2026-06-15T15:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T14:00:00Z"
+            },
+            {
+              "end": "2026-06-15T16:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T15:00:00Z"
+            },
+            {
+              "end": "2026-06-15T17:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T16:00:00Z"
+            },
+            {
+              "end": "2026-06-15T18:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T17:00:00Z"
+            },
+            {
+              "end": "2026-06-15T19:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T18:00:00Z"
+            },
+            {
+              "end": "2026-06-15T20:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T19:00:00Z"
+            },
+            {
+              "end": "2026-06-15T21:00:00Z",
+              "measurement": {
+                "coverage": {
+                  "ratio": 1,
+                  "requestedSeconds": 3600,
+                  "validSeconds": 3600
+                },
+                "quality": "complete",
+                "unit": "Wh",
+                "value": 0
+              },
+              "start": "2026-06-15T20:00:00Z"
+            }
+          ],
+          "total": {
+            "coverage": {
+              "ratio": 1,
+              "requestedSeconds": 82800,
+              "validSeconds": 82800
+            },
+            "quality": "complete",
+            "unit": "Wh",
+            "value": 0
+          }
+        }
+      ]
+    }
+  }
+]

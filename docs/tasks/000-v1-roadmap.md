@@ -298,6 +298,8 @@ TRD: TRD-001 R05, R06; TRD-004 U02, U12, U16, U19–U21, U23 (Teil), U30, U44, U
 
 ### P4-T4: Beispiel-Anlage (S13) und Hilfe (S14), öffentlich und offline-fähig
 
+Implementierung und lokale Nachweise: [TASK-014](014-demo-hilfe-pwa.md), Entscheidung [ADR-022](../adr/022-oeffentliche-demo-offline.md); Orchestrator-Review ausstehend.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. TRD-004 U48, U59, S13, S14, F-Flows; TRD-001 R06 (PWA nur öffentliche statische Assets) lesen.
 
 ZIEL: Unentschlossene probieren ohne Schlüssel aus, Ratlose finden Antworten ohne Login.

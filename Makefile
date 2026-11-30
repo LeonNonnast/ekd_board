@@ -27,7 +27,7 @@ postgres-test:
 .PHONY: api-tools generate openapi-lint generate-check
 api-tools:
 	cd tools/openapi && npm ci --ignore-scripts
-generate:
+generate: demo-data
 	go run -mod=readonly -modfile=tools/sqlc/go.mod github.com/sqlc-dev/sqlc/cmd/sqlc generate
 	go run -mod=readonly -modfile=tools/codegen/go.mod github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen --config api/oapi-codegen.yaml api/openapi.yaml
 	tools/openapi/node_modules/.bin/openapi-typescript api/openapi.yaml --output web/src/api/gen/schema.ts
@@ -36,4 +36,8 @@ openapi-lint:
 	node tools/openapi/check-contract.mjs
 generate-check:
 	python3 scripts/check-generated.py
-	git diff --exit-code -- internal/api/gen web/src/api/gen internal/budget/gen internal/auth/gen
+	git diff --exit-code -- internal/api/gen web/src/api/gen internal/budget/gen internal/auth/gen web/src/demo
+
+.PHONY: demo-data
+demo-data:
+	go run ./cmd/demodata

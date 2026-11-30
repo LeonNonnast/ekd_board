@@ -39,6 +39,9 @@ defineExpose({ open });
       </button>
     </div>
     <div class="sheet-content">
+      <RouterLink class="text-link" to="/hilfe#schluessel" @click="close">{{
+        t("publicHelp.title")
+      }}</RouterLink>
       <h3>{{ t("auth.getKey") }}</h3>
       <button type="button" class="text-link plain-button" @click="ready">
         {{ t("auth.haveKey") }}
@@ -90,7 +93,8 @@ defineExpose({ open });
         <a
           class="text-link public-login-url"
           href="https://energy-dashboard.nonnast.dev/app/anmelden"
-        >https://energy-dashboard.nonnast.dev/app/anmelden</a>
+          >https://energy-dashboard.nonnast.dev/app/anmelden</a
+        >
         <p>{{ t("auth.bridge") }}</p>
       </section>
       <h3>{{ t("auth.insertKey") }}</h3>

@@ -12,13 +12,13 @@ import (
 )
 
 func TestRoutes(t *testing.T) {
-	files := fstest.MapFS{"index.html": {Data: []byte("<html>Energy Dashboard</html>")}, "assets/main-Abcdef12.js": {Data: []byte("export{}")}}
+	files := fstest.MapFS{"index.html": {Data: []byte("<html>Energy Dashboard</html>")}, "assets/main-Abcdef12.js": {Data: []byte("export{}")}, "sw.js": {Data: []byte("export{}")}, "manifest.webmanifest": {Data: []byte("{}")}}
 	for _, tc := range []struct {
 		path           string
 		status         int
 		cache, content string
 	}{
-		{"/", 200, "no-cache", "text/html"}, {"/app/login", 200, "no-cache", "text/html"}, {"/app/deep/route", 200, "no-cache", "text/html"}, {"/impressum", 200, "no-cache", "text/html"}, {"/datenschutz", 200, "no-cache", "text/html"}, {"/healthz", 200, "no-store", "application/json"}, {"/readyz", 200, "no-store", "application/json"}, {"/v1/unknown", 404, "no-store", "application/json"}, {"/v1", 404, "no-store", "application/json"}, {"/assets/main-Abcdef12.js", 200, "public, max-age=31536000, immutable", "javascript"}, {"/assets/missing.js", 404, "no-store", "text/plain"}, {"/missing", 404, "no-store", "text/plain"},
+		{"/", 200, "no-cache", "text/html"}, {"/beispiel", 200, "no-cache", "text/html"}, {"/hilfe", 200, "no-cache", "text/html"}, {"/sw.js", 200, "no-cache", "javascript"}, {"/manifest.webmanifest", 200, "no-cache", "application/manifest+json"}, {"/app/login", 200, "no-cache", "text/html"}, {"/app/deep/route", 200, "no-cache", "text/html"}, {"/impressum", 200, "no-cache", "text/html"}, {"/datenschutz", 200, "no-cache", "text/html"}, {"/healthz", 200, "no-store", "application/json"}, {"/readyz", 200, "no-store", "application/json"}, {"/v1/unknown", 404, "no-store", "application/json"}, {"/v1", 404, "no-store", "application/json"}, {"/assets/main-Abcdef12.js", 200, "public, max-age=31536000, immutable", "javascript"}, {"/assets/missing.js", 404, "no-store", "text/plain"}, {"/missing", 404, "no-store", "text/plain"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			h := New(files, func(context.Context) error { return nil }, slog.New(slog.NewJSONHandler(io.Discard, nil)), true)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
@@ -25,6 +25,7 @@ const props = defineProps<{
   name: string;
   authorized: boolean;
   multiple: boolean;
+  demo?: { snapshot: Snapshot; series: Series };
 }>();
 const { t, locale } = useI18n();
 const router = useRouter();
@@ -42,6 +43,10 @@ const visible = (card: string) =>
   preferences.value?.homeLayout.find((item) => item.cardId === card)
     ?.visible !== false;
 async function updatePreferences(value: Preferences) {
+  if (props.demo) {
+    preferences.value = value;
+    return;
+  }
   preferenceBusy.value = true;
   preferenceError.value = undefined;
   try {
@@ -103,16 +108,18 @@ const absolute = computed(() =>
     : t("ui.noReading"),
 );
 const active = computed<Status[]>(() =>
-  status.value === "provider_unavailable"
-    ? ["provider"]
-    : status.value === "throttled"
-      ? ["limited"]
-      : status.value === "stale" ||
-          (snapshot.value?.fetchedAt !== null &&
-            snapshot.value?.fetchedAt !== undefined &&
-            now.value - Date.parse(snapshot.value.fetchedAt) > 15 * 60 * 1000)
-        ? ["stale"]
-        : [],
+  props.demo
+    ? []
+    : status.value === "provider_unavailable"
+      ? ["provider"]
+      : status.value === "throttled"
+        ? ["limited"]
+        : status.value === "stale" ||
+            (snapshot.value?.fetchedAt !== null &&
+              snapshot.value?.fetchedAt !== undefined &&
+              now.value - Date.parse(snapshot.value.fetchedAt) > 15 * 60 * 1000)
+          ? ["stale"]
+          : [],
 );
 const battery = computed(() =>
   snapshot.value?.readings.find(
@@ -252,6 +259,16 @@ function visibility() {
   void today();
 }
 onMounted(() => {
+  if (props.demo) {
+    preferences.value = {
+      displayMode: "simple",
+      language: "de",
+      theme: "system",
+      homeLayout: [],
+      arrivalDismissed: true,
+    };
+    return;
+  }
   document.addEventListener("visibilitychange", visibility);
   window.addEventListener("offline", visibility);
   window.addEventListener("online", visibility);
@@ -274,6 +291,17 @@ onMounted(() => {
     now.value = Date.now();
   }, 1000);
 });
+watch(
+  () => props.demo,
+  (value) => {
+    if (value) {
+      snapshot.value = value.snapshot;
+      series.value = value.series;
+      todayLoading.value = false;
+    }
+  },
+  { immediate: true },
+);
 onUnmounted(() => {
   document.removeEventListener("visibilitychange", visibility);
   window.removeEventListener("offline", visibility);
@@ -291,11 +319,26 @@ onUnmounted(() => {
 </script>
 <template>
   <AppShell
+    :demo="!!demo"
     :active="active"
     :retry-at="retryAt"
     @reconnect="stream?.reconnect()"
   >
-    <template #primary-action><button type="button" class="plain-button mobile-refresh" :disabled="busy || paused || offline" @click="refresh">{{ t('live.refresh') }}</button></template>
+    <template #primary-action
+      ><RouterLink v-if="demo" class="plain-button" to="/app/anmelden">{{
+        t("connect")
+      }}</RouterLink
+      ><template v-else
+        ><button
+          type="button"
+          class="plain-button mobile-refresh"
+          :disabled="busy || paused || offline"
+          @click="refresh"
+        >
+          {{ t("live.refresh") }}
+        </button></template
+      ></template
+    >
     <div class="dashboard">
       <div class="dashboard-heading">
         <h1>{{ name }}</h1>
@@ -303,16 +346,16 @@ onUnmounted(() => {
           t("auth.changeSystem")
         }}</RouterLink>
       </div>
-      <div class="live-age">
+      <div v-if="!demo" class="live-age">
         <time
           :datetime="snapshot?.fetchedAt ?? undefined"
           :aria-label="t('live.retrieved') + ': ' + absolute"
           :title="absolute"
-        >{{
-          age === undefined
-            ? t("live.waiting")
-            : t("live.age", { minutes: age })
-        }}</time><button
+          >{{
+            age === undefined
+              ? t("live.waiting")
+              : t("live.age", { minutes: age })
+          }}</time><button
           type="button"
           class="plain-button desktop-refresh"
           :disabled="busy || paused || offline"
@@ -333,7 +376,8 @@ onUnmounted(() => {
         class="today-summary"
         :aria-label="t('live.today')"
       >
-        <strong>{{ t("live.today") }} · </strong><Value
+        <strong>{{ t("live.today") }} · </strong
+        ><Value
           v-if="todayPv"
           :value="todayPv.value"
           :status="todayPv.quality"
@@ -347,7 +391,7 @@ onUnmounted(() => {
             :status="todayGrid.quality"
             unit="Wh"
             :description="t('live.fromGrid')"
-          /></span>
+        /></span>
       </section>
       <p v-if="!hasToday && !todayLoading" class="small">
         {{ t(todayError ? "live.todayFailed" : "live.noToday") }}
@@ -361,8 +405,7 @@ onUnmounted(() => {
       <p v-if="!snapshot" role="status">{{ t("ui.loading") }}</p>
       <div class="flow-actions">
         <button class="plain-button" :aria-pressed="list" @click="list = !list">
-          {{ t(list ? "live.showFlow" : "live.showList") }}
-        </button><button
+          {{ t(list ? "live.showFlow" : "live.showList") }}</button><button
           ref="detailTrigger"
           class="plain-button"
           @click="detail?.showModal()"
@@ -447,7 +490,8 @@ onUnmounted(() => {
       <section v-if="battery && visible('battery')" class="dashboard-card">
         <h2>{{ t("live.battery") }}</h2>
         <p>
-          <span aria-hidden="true">▰ </span><Value
+          <span aria-hidden="true">▰ </span
+          ><Value
             :value="battery.value"
             :status="battery.quality"
             unit="%"
@@ -467,12 +511,12 @@ onUnmounted(() => {
               device.value === null
                 ? t("ui.noReading")
                 : t(
-                  device.value > 0
-                    ? device.channel === "wallbox"
-                      ? "live.charging"
-                      : "live.running"
-                    : "live.off",
-                )
+                    device.value > 0
+                      ? device.channel === "wallbox"
+                        ? "live.charging"
+                        : "live.running"
+                      : "live.off",
+                  )
             }}
             ·
             <Value
@@ -481,7 +525,8 @@ onUnmounted(() => {
               unit="W"
               description=""
             />
-            <span class="device-energy">{{ t("live.today") }}:
+            <span class="device-energy"
+              >{{ t("live.today") }}:
               <Value
                 :value="
                   deviceSeries?.series.find((s) => s.channel === device.channel)
@@ -493,7 +538,7 @@ onUnmounted(() => {
                 "
                 unit="Wh"
                 description=""
-              /></span>
+            /></span>
           </li>
         </ul>
       </section>
@@ -517,17 +562,18 @@ onUnmounted(() => {
         >
           <option value="simple">{{ t("live.simple") }}</option>
           <option value="detailed">{{ t("live.detailed") }}</option>
-          <option value="analysis">{{ t("live.analysis") }}</option>
-        </select><label
+          <option value="analysis">{{ t("live.analysis") }}</option></select
+        ><label
           v-for="card in ['today', 'battery', 'devices']"
           :key="card"
           class="card-choice"
-        ><input
-          type="checkbox"
-          :checked="visible(card)"
-          :disabled="preferenceBusy"
-          @change="toggleCard(card, $event)"
-        />{{ t(`live.${card}`) }}</label>
+          ><input
+            type="checkbox"
+            :checked="visible(card)"
+            :disabled="preferenceBusy"
+            @change="toggleCard(card, $event)"
+          />{{ t(`live.${card}`) }}</label
+        >
       </details>
     </div>
     <dialog

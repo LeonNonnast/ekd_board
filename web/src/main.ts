@@ -16,6 +16,12 @@ const router = createRouter({
           },
         ]
       : []),
+    {
+      path: "/beispiel",
+      component: () => import("./views/Demo.vue"),
+      meta: { appShell: true },
+    },
+    { path: "/hilfe", component: () => import("./views/Help.vue") },
     { path: "/", component: () => import("./views/Landing.vue") },
     { path: "/app/login", redirect: "/app/anmelden" },
     { path: "/app/anmelden", component: () => import("./views/Login.vue") },
@@ -43,7 +49,7 @@ const router = createRouter({
       component: () => import("./views/NotFound.vue"),
     },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) => (to.hash ? { el: to.hash } : { top: 0 }),
 });
 const app = createApp(App)
   .use(makeI18n())
@@ -60,3 +66,11 @@ const app = createApp(App)
     }),
   });
 void router.isReady().then(() => app.mount("#app"));
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => {
+      /* Online use remains available. */
+    });
+  });
+}

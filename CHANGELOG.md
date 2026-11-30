@@ -4,6 +4,12 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 30.11.2026 – P4-T4 Beispiel-Anlage und Hilfe
+
+- Öffentliche Jetzt-Demo mit Simulator-JSON, Tag mit Lücke/Nacht und gemeinsamem Dashboard; reproduzierbar per `make demo-data`.
+- Öffentliche Hilfe DE/EN mit druckbarer Anleitung, FAQ, Phishing-Hinweisen und Glossar; Links ab Landing und Anmeldung.
+- Manifest und eigener Service Worker mit statischer öffentlicher Positivliste; private API-/App-/Exportantworten ausgeschlossen.
+
 ## 30.11.2026 – P4-T3 Jetzt-Dashboard
 
 - feat: Jetzt mit backendbasiertem Live-Satz, Energiefluss und Liste, Detail-Sheet, Abrufalter und Aktualisieren; EventSource nur bei sichtbarem Online-Tab, Backoff und Sitzungsschutz.

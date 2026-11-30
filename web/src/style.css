@@ -1126,12 +1126,140 @@ summary:focus-visible {
   width: 100%;
   min-height: 48px;
 }
-.mobile-refresh { display: none; }
-@media (max-width: 767px) {
-  .mobile-refresh { display: block; min-width: 48px; min-height: 48px; padding: .5rem 1rem; margin: .25rem .5rem; flex: 1 0 auto; }
-  .desktop-refresh { display: none; }
+.mobile-refresh {
+  display: none;
 }
-.day-timeline .gap-pattern { stroke: var(--app-muted); stroke-width: 1; }
-.day-timeline rect.interval-background { fill: var(--app-background); }
-.flow-detail .sheet-header { flex-wrap: wrap; }
-.flow-detail .sheet-header h2 { flex: 1 1 100%; }
+@media (max-width: 767px) {
+  .mobile-refresh {
+    display: block;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0.5rem 1rem;
+    margin: 0.25rem 0.5rem;
+    flex: 1 0 auto;
+  }
+  .desktop-refresh {
+    display: none;
+  }
+}
+.day-timeline .gap-pattern {
+  stroke: var(--app-muted);
+  stroke-width: 1;
+}
+.day-timeline rect.interval-background {
+  fill: var(--app-background);
+}
+.flow-detail .sheet-header {
+  flex-wrap: wrap;
+}
+.flow-detail .sheet-header h2 {
+  flex: 1 1 100%;
+}
+
+.demo-band {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--panel);
+  border-bottom: 1px solid var(--fg);
+  padding: 0.5rem 1rem;
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+}
+.demo-scenario {
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.public-help {
+  max-width: 52rem;
+  margin: auto;
+  padding: 2rem 1.5rem max(3rem, env(safe-area-inset-bottom));
+}
+.public-help h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+}
+.public-help h2 {
+  font-size: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+.public-help section {
+  margin-block: 3rem;
+  scroll-margin-top: 2rem;
+}
+.public-help details {
+  margin-block: 1rem;
+}
+.public-help summary {
+  min-height: 48px;
+  padding-block: 0.75rem;
+  cursor: pointer;
+}
+.public-help details p {
+  padding: 1rem;
+}
+.public-help dt {
+  font-weight: 600;
+}
+.public-help dd {
+  margin: 0.5rem 0 1.5rem;
+}
+.help-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.header nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+@media print {
+  .header,
+  footer,
+  .skip,
+  .print-button,
+  .help-index,
+  .public-help > .button {
+    display: none !important;
+  }
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: white;
+    color: black;
+  }
+  .public-help {
+    max-width: none;
+    padding: 0;
+  }
+  .public-help details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .public-help section {
+    break-inside: avoid;
+    margin-block: 1.5rem;
+  }
+}
+/* Short help labels remain usable touch targets. */
+.text-link {
+  min-width: 48px;
+}
+
+@media (min-width: 768px) {
+  .demo-view .app-navigation {
+    top: var(--demo-banner-height, 0px);
+  }
+}
+.public-help h2 {
+  max-width: none;
+}

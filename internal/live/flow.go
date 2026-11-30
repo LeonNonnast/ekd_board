@@ -172,3 +172,6 @@ func Decompose(readings []Reading) Flow {
 	}
 	return out
 }
+
+// SnapshotFromData maps a synthetic or authorized provider observation without I/O.
+func SnapshotFromData(id string, data provider.Data) Snapshot { return snapshot(id, data) }

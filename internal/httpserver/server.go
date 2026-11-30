@@ -69,7 +69,7 @@ func New(files fs.FS, ready Ready, logger *slog.Logger, production bool, guards 
 	static := http.FileServer(http.FS(files))
 	r.Get("/*", func(w http.ResponseWriter, req *http.Request) {
 		path := strings.TrimPrefix(req.URL.Path, "/")
-		if strings.HasPrefix(path, "assets/") {
+		if strings.HasPrefix(path, "assets/") || path == "sw.js" || path == "manifest.webmanifest" {
 			if strings.Contains(path, "..") {
 				http.NotFound(w, req)
 				return
@@ -83,10 +83,13 @@ func New(files fs.FS, ready Ready, logger *slog.Logger, production bool, guards 
 			} else {
 				w.Header().Set("Cache-Control", "no-cache")
 			}
+			if path == "manifest.webmanifest" {
+				w.Header().Set("Content-Type", "application/manifest+json")
+			}
 			static.ServeHTTP(w, req)
 			return
 		}
-		if path != "" && path != "index.html" && path != "impressum" && path != "datenschutz" && path != "app" && !strings.HasPrefix(path, "app/") {
+		if path != "" && path != "index.html" && path != "beispiel" && path != "hilfe" && path != "impressum" && path != "datenschutz" && path != "app" && !strings.HasPrefix(path, "app/") {
 			http.NotFound(w, req)
 			return
 		}

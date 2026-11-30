@@ -20,15 +20,20 @@ watch(
         <option value="de">DE</option>
         <option value="en">EN</option>
       </select>
+      <RouterLink class="icon-button" to="/hilfe" :aria-label="t('auth.help')"
+        >?</RouterLink
+      >
     </nav>
   </header>
   <RouterView />
   <footer v-if="!$route.meta.appShell">
-    <RouterLink class="brand" to="/">Energy Dashboard</RouterLink><span>{{ t("independent") }}</span>
+    <RouterLink class="brand" to="/">Energy Dashboard</RouterLink
+    ><span>{{ t("independent") }}</span>
     <div>
-      <RouterLink to="/impressum">{{ t("imprint") }}</RouterLink><RouterLink
-        to="/datenschutz"
-      >{{ t("privacy") }}</RouterLink>
+      <RouterLink to="/hilfe">{{
+        t("publicHelp.title")
+      }}</RouterLink><RouterLink to="/impressum">{{ t("imprint") }}</RouterLink
+      ><RouterLink to="/datenschutz">{{ t("privacy") }}</RouterLink>
     </div>
   </footer>
 </template>

@@ -32,7 +32,7 @@ onBeforeUnmount(() => {
         <div class="hero-actions">
           <RouterLink class="button" to="/app/anmelden">{{
             t("connect")
-          }}</RouterLink>
+          }}</RouterLink><RouterLink class="text-link" to="/beispiel">{{ t("demo.try") }}</RouterLink>
         </div>
       </div>
     </section>
