@@ -19,7 +19,7 @@ for attempt in {1..60}; do
   if curl -fsS "$base/healthz" >/dev/null 2>&1; then break; fi
   sleep 1
 done
-for path in /healthz /readyz / /app/login /impressum /datenschutz; do
+for path in /healthz /readyz / /app/login /app/anmelden /app/anlagen /app/jetzt /impressum /datenschutz; do
   code=$(curl -sS -o /dev/null -w '%{http_code}' "$base$path")
   test "$code" = 200
   printf '%s %s\n' "$path" "$code"

@@ -28,13 +28,16 @@ describe("public landing", () => {
       expect(wrapper.find("h1").text()).toBe(
         messages[locale as "de" | "en"].headline,
       );
-      expect(wrapper.find('a[href="/app/login"]').exists()).toBe(false);
+      expect(wrapper.find('a[href="/app/anmelden"]').text()).toBe(
+        messages[locale as "de" | "en"].connect,
+      );
       const copy = messages[locale as "de" | "en"];
       expect(wrapper.find(".lede").text()).toBe(copy.intro);
       expect(wrapper.findAll("h2").map((heading) => heading.text())).toEqual([
         copy.simpleTitle,
         copy.togetherTitle,
         copy.flexibleTitle,
+        copy.faqTitle,
         copy.privateTitle,
       ]);
       expect(wrapper.text()).toContain(copy.flexibleDetails);

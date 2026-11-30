@@ -1,0 +1,73 @@
+import type { components, operations } from "./gen/schema";
+import { errorState, states, type ErrorCode } from "../ux/states";
+export type Me = components["schemas"]["Me"];
+export type Installation = components["schemas"]["Installation"];
+export class ApiError extends Error {
+  readonly state;
+  readonly code: ErrorCode;
+  readonly occurredAt = new Date().toISOString();
+  readonly requestId: string;
+  constructor(
+    code: unknown,
+    readonly retryAfterSeconds = 0,
+    requestId: unknown = "",
+  ) {
+    super("Request failed");
+    this.code =
+      typeof code === "string" && Object.hasOwn(states, code)
+        ? (code as ErrorCode)
+        : "internal_error";
+    this.state = errorState(this.code);
+    this.requestId =
+      typeof requestId === "string" && /^[a-f0-9]{32}$/.test(requestId)
+        ? requestId
+        : "";
+  }
+}
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...init,
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+    });
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
+    throw new ApiError("provider_unavailable");
+  }
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => undefined);
+    if (body && typeof body === "object" && "code" in body) {
+      const retry =
+        "retryAfterSeconds" in body &&
+        typeof body.retryAfterSeconds === "number"
+          ? Math.max(0, body.retryAfterSeconds)
+          : 0;
+      throw new ApiError(
+        body.code,
+        retry,
+        "requestId" in body ? body.requestId : "",
+      );
+    }
+    throw new ApiError("internal_error");
+  }
+  return response.json() as Promise<T>;
+}
+// Generated P2-T4 operation types are the single wire contract. The key is never
+// a query/mutation variable and never enters TanStack's cache or error objects.
+export function login(apiKey: string, signal: AbortSignal) {
+  const body: operations["Login"]["requestBody"]["content"]["application/json"] =
+    { apiKey, confirmKeyChange: false };
+  return request<Me>("/v1/auth/login", {
+    method: "POST",
+    signal,
+    headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+    body: JSON.stringify(body),
+  });
+}
+export const getMe = (signal?: AbortSignal) =>
+  request<Me>("/v1/me", { signal });
+export const getInstallations = (signal?: AbortSignal) =>
+  request<Installation[]>("/v1/installations", { signal });

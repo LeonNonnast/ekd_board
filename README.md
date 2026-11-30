@@ -2,7 +2,7 @@
 
 Rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster Provider: EKD AMPERE.IQ.
 
-Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; serverseitige Anmeldung/Sitzungen mit PostgreSQL und verschlüsseltem LIVE-Speicher implementiert; kein Loginformular, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTA und DE/EN-Anmeldeformular sind angeschlossen (P3-T4). Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; serverseitige Anmeldung/Sitzungen mit PostgreSQL und verschlüsseltem LIVE-Speicher implementiert; Anlagenwahl und Ankunft ohne Messwerte; kein Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
 
 ## Lokal starten
 
@@ -15,7 +15,7 @@ cd ..
 make run
 ```
 
-http://localhost:8080 liefert die Landingpage; `/app/login` dieselbe öffentliche Landingpage ohne Formular. Ohne DATABASE_URL ist `/healthz` 200 und `/readyz` absichtlich 503. Keine Env-Datei wird automatisch eingelesen. Für eine lokale DB DATABASE_URL in der aufrufenden Shell setzen; niemals die Produktivdatenbank für Tests verwenden. `.env.example` dokumentiert alle Variablen ohne Secrets. Secrets sind lokal nicht erforderlich.
+http://localhost:8080 liefert die Landingpage; `/app/anmelden` die Anmeldung, `/app/login` leitet dorthin weiter. Anmeldung benötigt HTTPS, Datenbank und SESSION_SECRET. Ohne DATABASE_URL ist `/healthz` 200 und `/readyz` absichtlich 503. Keine Env-Datei wird automatisch eingelesen. Für eine lokale DB DATABASE_URL in der aufrufenden Shell setzen; niemals die Produktivdatenbank für Tests verwenden. `.env.example` dokumentiert alle Variablen ohne Secrets. Secrets sind lokal nicht erforderlich.
 
 Der Vite-Build schreibt `internal/webembed/dist`; diese Dateien werden in das Go-Binary eingebettet und nicht versioniert. Deshalb vor Go-Build/Tests auf frischem Checkout zuerst `npm ci` und `npm run build` in `web` ausführen. Optional `npm run dev` in `web` für Frontend-HMR; öffentliche Seiten benötigen keine API.
 
@@ -24,7 +24,7 @@ Der Vite-Build schreibt `internal/webembed/dist`; diese Dateien werden in das Go
 ```sh
 make api-tools                 # gesperrte API-Entwicklungswerkzeuge
 make openapi-lint generate-check # Spec/Invarianten und bytegleiche Go-/TS-Generierung
-make web-check                 # npm ci, typecheck, lint, Vitest, Build
+make web-check                 # QR-Prüfung, npm ci, typecheck, lint, lint:i18n, Vitest, Build
 make format-check vet lint test vuln
 make postgres-test             # echte disposable PostgreSQL-18-DB, Race-Test
 python3 scripts/licenses.py    # Lizenzen/Notices aktualisieren
@@ -65,4 +65,7 @@ Auth-Voraussetzung: [ADR-007 Threat Model](docs/adr/007-threat-model-auth.md), [
 
 Budget-/Cache-Paket (P3-T2): [ADR-017](docs/adr/017-budget-und-ram-cache.md), [TASK-008](docs/tasks/008-budget-cache.md). `make generate` erzeugt zusätzlich SQL-Abfragen mit sqlc 1.31.1; `make postgres-test` prüft Zählerkonkurrenz, 429-Wiederanlauf und Migrations-Rollback. Migration 2 legt Budgetmetadaten an und aktiviert zunächst eine Stunde Abrufpause. Noch kein Auth-/SSE-/Provideranschluss an öffentliche Routen.
 
-Server-Auth P3-T3: [ADR-018](docs/adr/018-auth-sitzungen.md), [TASK-009](docs/tasks/009-auth-login.md). Migration 3, SESSION_SECRET als stabiler externer Verifier-Schlüssel, PUBLIC_BASE_URL mit HTTPS und verifizierte TRUSTED_PROXY_CIDRS bei TLS-Terminierung. LIVE-Prozessspeicher ist unabhängig vom SYNC-Master-Key; Neustart verlangt Neuanmeldung. Kein Loginformular durch diesen Server-Task freigeschaltet.
+Server-Auth P3-T3: [ADR-018](docs/adr/018-auth-sitzungen.md), [TASK-009](docs/tasks/009-auth-login.md). Migration 3, SESSION_SECRET als stabiler externer Verifier-Schlüssel, PUBLIC_BASE_URL mit HTTPS und verifizierte TRUSTED_PROXY_CIDRS bei TLS-Terminierung. LIVE-Prozessspeicher ist unabhängig vom SYNC-Master-Key; Neustart verlangt Neuanmeldung. Das Browserformular ist durch P3-T4 angeschlossen.
+
+
+P3-T4: [Browser-Anmeldung und lokale Nachweise](docs/tasks/010-auth-oberflaeche.md), [ADR-011 QR/Browserprüfung](docs/adr/011-qr-und-auth-browserpruefung.md). E2E startet einen separaten TLS-Testserver samt disposable Docker-PostgreSQL und vorhandenem Provider-Simulator: nach `make build` → `cd web && npm run test:e2e`. Kein Live-Key oder laufender Produktserver erforderlich. Standardanmeldung nur Feld und Knopf; Anleitung/QR/Verarbeitung hinter „?“. Beispiel-Link bleibt bis zur nutzbaren Beispielansicht gemäß ADR-015 ausgeblendet. `npm run lint:i18n` prüft vollständige DE/EN-Pfade und TRD-004 §7.2; eng begrenzte Ausnahmen gelten für den belegten App-Menütext und rechtlich benannte Cookies/Sitzungsdaten.

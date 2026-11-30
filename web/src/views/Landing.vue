@@ -30,7 +30,9 @@ onBeforeUnmount(() => {
         <h1>{{ t("headline") }}</h1>
         <p class="lede">{{ t("intro") }}</p>
         <div class="hero-actions">
-          <a class="button" href="#privacy">{{ t("privacy") }}</a>
+          <RouterLink class="button" to="/app/anmelden">{{
+            t("connect")
+          }}</RouterLink>
         </div>
       </div>
     </section>
@@ -100,6 +102,13 @@ onBeforeUnmount(() => {
     <section class="section reveal">
       <h2>{{ t("flexibleTitle") }}</h2>
       <p>{{ t("flexibleDetails") }}</p>
+    </section>
+    <section class="section reveal">
+      <h2>{{ t("faqTitle") }}</h2>
+      <details v-for="item in ['Key', 'Control', 'Storage']" :key="item">
+        <summary>{{ t(`faq${item}`) }}</summary>
+        <p>{{ t(`faq${item}Text`) }}</p>
+      </details>
     </section>
     <section id="privacy" class="privacy section reveal">
       <div>

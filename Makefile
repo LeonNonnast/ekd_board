@@ -12,7 +12,8 @@ vet:
 test:
 	go test -race ./...
 web-check:
-	cd web && npm ci && npm run typecheck && npm run lint && npm run test:unit && npm run build
+	cd tools/qr && go run . -check
+	cd web && npm ci && npm run typecheck && npm run lint && npm run lint:i18n && npm run test:unit && npm run build
 build:
 	cd web && npm run build
 	go build -trimpath -o bin/server ./cmd/server

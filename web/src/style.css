@@ -522,3 +522,268 @@ footer div {
   max-width: 40rem;
   margin: auto;
 }
+
+.login-page {
+  max-width: 38rem;
+  min-height: 65svh;
+  margin: auto;
+  padding: 3rem 1.5rem max(3rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.login-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.login-page h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  max-width: none;
+  margin-bottom: 0;
+}
+.login-page > p,
+.connected-page h1 {
+  margin-bottom: 2rem;
+}
+.login-form {
+  display: grid;
+  gap: 1rem;
+}
+.key-input {
+  display: flex;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  min-width: 0;
+}
+.key-input input {
+  min-width: 0;
+  width: 100%;
+  padding: 1rem;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  border-radius: 0.5rem;
+}
+.icon-button,
+.plain-button {
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+.icon-button {
+  flex-shrink: 0;
+  padding: 0.75rem;
+}
+.icon-button svg {
+  width: 24px;
+  height: 24px;
+}
+.paste-button {
+  justify-self: end;
+}
+.login-primary {
+  margin-top: 1rem;
+}
+.login-primary .button {
+  width: 100%;
+}
+.error-card,
+.login-progress {
+  padding: 1.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+.error-card p {
+  margin-bottom: 0.5rem;
+}
+.login-progress ol {
+  padding-left: 1.5rem;
+}
+.login-progress li[aria-current] {
+  font-weight: 700;
+}
+.help-sheet {
+  padding: 0;
+  border: 1px solid var(--line);
+  color: var(--fg);
+  background: var(--bg);
+  border-radius: 1rem 1rem 0 0;
+  width: min(100%, 42rem);
+  max-width: 100%;
+  max-height: 90svh;
+  margin: auto auto 0;
+  overscroll-behavior: contain;
+}
+.help-sheet::backdrop {
+  background: #0008;
+}
+.sheet-header {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-header h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.sheet-content {
+  padding: 1.5rem 1.5rem max(2rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.sheet-content h3 {
+  margin-top: 2rem;
+}
+.sheet-content h3:first-child {
+  margin-top: 0;
+}
+.sheet-content p {
+  margin: 1rem 0;
+}
+.device-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.device-choice [aria-pressed="true"] {
+  border-color: var(--fg);
+}
+.key-steps,
+.trust-lines {
+  padding-left: 1.5rem;
+}
+.key-steps li,
+.trust-lines li {
+  margin: 1rem 0;
+}
+.instruction-image {
+  padding: 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+summary {
+  min-height: 48px;
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+summary:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+.qr-bridge {
+  margin: 1.5rem 0;
+}
+.qr-bridge img {
+  display: block;
+  width: 196px;
+  height: 196px;
+  max-width: 100%;
+}
+.public-login-url {
+  word-break: break-word;
+}
+.installation-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.installation-card {
+  width: 100%;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+}
+.app-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.app-bottom-nav a {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 2rem;
+}
+@media (max-width: 760px) {
+  .login-page {
+    min-height: 72svh;
+  }
+  .login-form {
+    min-height: 52svh;
+    align-content: start;
+  }
+  .login-primary {
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    padding: 1rem 0 max(1rem, env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+  .qr-bridge:not(.show-bridge) {
+    display: none;
+  }
+}
+
+.key-steps,
+.login-progress ol {
+  list-style: decimal;
+}
+.support-details dl {
+  overflow-wrap: anywhere;
+}
+.support-details dt {
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+.support-details dd {
+  margin: 0;
+}
+
+.header {
+  flex-wrap: wrap;
+}
+.help-sheet {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .login-form {
+    display: flex;
+    flex-direction: column;
+  }
+  .paste-button {
+    align-self: flex-end;
+  }
+}
+.brand {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}

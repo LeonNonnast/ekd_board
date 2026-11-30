@@ -85,3 +85,7 @@ Auth verlangt HTTPS an der kanonischen PUBLIC_BASE_URL. Railway terminiert TLS: 
 Body-/Cookie-/Header-/IP-/Provider-Fehlerdaten nicht in Requestlogs aufnehmen. Login-Limits nur HMAC-IP-Buckets im Prozess. 429 liefert Retry-After und retryAfterSeconds; neue DB bleibt entsprechend Migration 2 zunächst eine Stunde für Providerabrufe gesperrt. Keine Nachfrage durch Hintergrundpolling erzeugen. P4 schließt Streams an Widerrufshooks an; Serverrouten für Energiedaten bleiben bis dahin 501 hinter Auth/Scope-Prüfung.
 
 Lokale Nachweise, Grenzen und ausstehendes Review: [TASK-009](tasks/009-auth-login.md), [ADR-018](adr/018-auth-sitzungen.md). Keine Produktionskonfiguration in dieser Änderung geändert.
+
+## Browser-Anmeldung P3-T4
+
+Kanonischer Pfad `/app/anmelden`; `/app/login` ist ein SPA-Alias. Deep Links `/app/anlagen` und `/app/jetzt` prüfen Sitzungen erneut. Ohne gültigen Zugang zur Neuanmeldung mit neutralem Hinweis; keine private Offlineablage. QR statisch für `https://energy-dashboard.nonnast.dev/app/anmelden`, Domainänderungen erfordern Regeneration gemäß ADR-011. `make web-check` prüft seine Bytegleichheit. Der separate E2E-Server darf ausschließlich disposable Testdatenbanken verwenden und ist kein Deployment-Artefakt. Vor Browser-E2E `make build` ausführen; das Script baut den Testserver gegen die aktuellen eingebetteten Assets. Produktionsbetrieb benötigt weiterhin den HTTPS-/Proxy-Nachweis aus ADR-018.

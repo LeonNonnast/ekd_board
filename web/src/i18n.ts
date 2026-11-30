@@ -1,6 +1,118 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    connect: "Anlage verbinden",
+    example: "Erst mal ein Beispiel ansehen",
+    faqTitle: "Häufige Fragen",
+    faqKey: "Was ist der Schlüssel?",
+    faqKeyText:
+      "Der Schlüssel erlaubt uns, Ihre Anlagendaten bei EKD zu lesen.",
+    faqControl: "Kann das Angebot meine Anlage verstellen?",
+    faqControlText: "Nein. Der Zugriff liest ausschließlich Daten.",
+    faqStorage: "Was wird gespeichert?",
+    faqStorageText:
+      "Konto, Einstellungen und Sitzungen liegen auf unseren Servern. Messwerte bewahren wir nur mit Ihrer Einwilligung auf.",
+    auth: {
+      support: "Details für den Support",
+      supportCode: "Kennung",
+      supportRequest: "Anfragenummer",
+      supportTime: "Zeitpunkt",
+      copySupport: "Details kopieren",
+      copiedSupport: "Details kopiert.",
+      copyFallback: "Markieren und kopieren Sie die Details.",
+      title: "Anmelden",
+      key: "Ihr Schlüssel",
+      signIn: "Anmelden",
+      help: "Hilfe zur Anmeldung",
+      close: "Schließen",
+      show: "Schlüssel anzeigen",
+      hide: "Schlüssel verbergen",
+      paste: "Einfügen",
+      pasteFallback:
+        "Tippen Sie lange ins Feld und wählen Sie „Einfügen“. Am Computer: Strg+V oder ⌘V.",
+      helpTitle: "So verbinden Sie Ihre Anlage",
+      getKey: "Schlüssel holen · 1 von 2",
+      insertKey: "Schlüssel einfügen · 2 von 2",
+      onDevice: "Ist die Ampere.IQ-App auf diesem Gerät?",
+      yes: "Ja, auf diesem Gerät",
+      otherDevice: "Nein, auf einem anderen Gerät",
+      step1: "Öffnen Sie die Ampere.IQ-App (ab Version 1.21.1).",
+      step2: "Öffnen Sie „Mehr → Konfiguration API-Zugang“.",
+      step3: "Erstellen Sie dort Ihren Schlüssel und kopieren Sie ihn.",
+      imageAlt:
+        "Textanleitung: In der Ampere.IQ-App unter Mehr die Konfiguration API-Zugang öffnen.",
+      cannotFind: "Ich finde den Menüpunkt nicht",
+      cannotFindText:
+        "Prüfen Sie die App-Version. Die Anleitung gilt ab 1.21.1. Bei fehlendem Zugang hilft der EKD-Kundenservice.",
+      haveKey: "Ich habe meinen Schlüssel schon",
+      copied: "Ich habe den Schlüssel kopiert",
+      qrTitle: "Am Handy öffnen",
+      qrAlt: "QR-Code zur öffentlichen Anmeldeseite, ohne persönliche Daten.",
+      qrText:
+        "Scannen Sie den Code mit Ihrem Handy. Die Anmeldung öffnet sich dort.",
+      bridge:
+        "Für die Anmeldung am Computer übertragen Sie den Schlüssel selbst, etwa mit Ihrem Passwort-Manager. Löschen Sie danach ungeschützte Kopien.",
+      trustRead: "Wir lesen Ihre Anlagendaten. Wir steuern Ihre Anlage nicht.",
+      trustKey:
+        "Beim Anschauen bleibt Ihr Schlüssel nur vorübergehend verschlüsselt im Serverspeicher.",
+      trustData:
+        "Konto, Einstellungen und Sitzungen speichern wir auf unseren Servern. Messwerte nur mit Ihrer Einwilligung.",
+      phishing: "Wir fragen nie per E-Mail oder Telefon nach Ihrem Schlüssel.",
+      welcome:
+        "Bitte melden Sie sich erneut an. Ihr Schlüssel wird nur vorübergehend im Serverspeicher gehalten.",
+      passwordManager:
+        "Ihr Passwort-Manager kann den Schlüssel für Sie einfügen.",
+      format:
+        "Das sieht noch nicht wie ein Schlüssel aus. Kopieren Sie den vollständigen Schlüssel aus der App.",
+      invalid:
+        "Dieser Schlüssel funktioniert leider nicht. Vielleicht wurde er nicht vollständig kopiert oder in der App ersetzt.",
+      expiredKey:
+        "Ihr Schlüssel ist abgelaufen. Erstellen Sie in der App einen neuen.",
+      forbidden:
+        "Ihr Schlüssel darf diese Daten nicht lesen. Erstellen Sie einen neuen Schlüssel. Bei Bedarf hilft der EKD-Kundenservice.",
+      noInstallation:
+        "Mit diesem Schlüssel ist keine Anlage verknüpft. Ist es der Schlüssel aus Ihrem eigenen App-Konto?",
+      revoked: "Diese Anlage ist mit Ihrem Schlüssel nicht mehr sichtbar.",
+      providerLimit:
+        "EKD begrenzt die Abfragen. Nächster Versuch in etwa {minutes} Minuten.",
+      loginLimit:
+        "Zum Schutz vor Missbrauch ist die Anmeldung kurz pausiert. Versuchen Sie es in {minutes} Minuten wieder.",
+      unavailable:
+        "Die Server von EKD antworten gerade nicht. Bitte versuchen Sie es später erneut.",
+      conflict:
+        "Wir können diesen Schlüssel keinem einzelnen Konto zuordnen. Gespeicherte Daten und Einstellungen bleiben gesperrt.",
+      continuity:
+        "Für gespeicherte Daten bestätigen Sie den Schlüsselwechsel in Ihrer bisherigen Anmeldung.",
+      mismatch: "Dieser Schlüssel gehört zu einem anderen Konto.",
+      origin:
+        "Die Anmeldung konnte nicht bestätigt werden. Laden Sie die Seite neu.",
+      notFound: "Diese Anlage ist nicht verfügbar.",
+      unknown:
+        "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+      otherKey: "Anderen Schlüssel einfügen",
+      openHelp: "Anleitung öffnen",
+      wait: "Bitte warten",
+      retry: "Erneut versuchen",
+      reload: "Seite neu laden",
+      viewCurrent: "Aktuelle Werte ansehen",
+      progress: "Anmeldung läuft",
+      sending: "Schlüssel senden",
+      checking: "Berechtigte Anlagen prüfen",
+      opening: "Anlage öffnen",
+      slow: "Die Prüfung bei EKD dauert noch. Sie können warten oder abbrechen.",
+      verySlow:
+        "EKD antwortet weiterhin nicht. Sie können abbrechen und es später erneut versuchen.",
+      cancel: "Abbrechen",
+      cancelled: "Anmeldung abgebrochen.",
+      offline: "Sie sind offline. Prüfen Sie Ihre Internetverbindung.",
+      choose: "Welche Anlage möchten Sie ansehen?",
+      system: "Anlage {number}",
+      noReadings: "Gerade keine Werte",
+      connected: "Anlage verbunden",
+      now: "Jetzt",
+      changeSystem: "Anlage wechseln",
+      backToLogin: "Zur Anmeldung",
+    },
     skip: "Zum Inhalt",
     language: "Sprache",
     privacy: "Datenschutz",
@@ -80,6 +192,111 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    connect: "Connect your system",
+    example: "View an example first",
+    faqTitle: "Common questions",
+    faqKey: "What is the key?",
+    faqKeyText: "The key lets us read your system data from EKD.",
+    faqControl: "Can this service change my system?",
+    faqControlText: "No. Access is read-only.",
+    faqStorage: "What is stored?",
+    faqStorageText:
+      "Your account, settings and sign-ins are stored on our servers. We retain measurements only with your consent.",
+    auth: {
+      support: "Support details",
+      supportCode: "Reference",
+      supportRequest: "Request reference",
+      supportTime: "Time",
+      copySupport: "Copy details",
+      copiedSupport: "Details copied.",
+      copyFallback: "Select and copy the details.",
+      title: "Sign in",
+      key: "Your key",
+      signIn: "Sign in",
+      help: "Sign-in help",
+      close: "Close",
+      show: "Show key",
+      hide: "Hide key",
+      paste: "Paste",
+      pasteFallback:
+        "Touch and hold the field, then choose “Paste”. On a computer: Ctrl+V or ⌘V.",
+      helpTitle: "Connect your system",
+      getKey: "Get your key · 1 of 2",
+      insertKey: "Paste your key · 2 of 2",
+      onDevice: "Is the Ampere.IQ app on this device?",
+      yes: "Yes, on this device",
+      otherDevice: "No, on another device",
+      step1: "Open the Ampere.IQ app (version 1.21.1 or later).",
+      step2: "Open “Mehr → Konfiguration API-Zugang”.",
+      step3: "Create your key there and copy it.",
+      imageAlt:
+        "Text instructions: In the Ampere.IQ app, open Konfiguration API-Zugang under Mehr.",
+      cannotFind: "I cannot find the menu item",
+      cannotFindText:
+        "Check your app version. These instructions apply from 1.21.1. Contact EKD customer service if access is missing.",
+      haveKey: "I already have my key",
+      copied: "I have copied the key",
+      qrTitle: "Open on your phone",
+      qrAlt: "QR code for the public sign-in page, without personal data.",
+      qrText: "Scan the code with your phone. The sign-in page opens there.",
+      bridge:
+        "To sign in on your computer, transfer the key yourself, for example with your password manager. Then delete unprotected copies.",
+      trustRead: "We read your system data. We do not control your system.",
+      trustKey:
+        "While viewing, your key is held temporarily in encrypted server memory.",
+      trustData:
+        "Your account, settings and sign-ins are stored on our servers. Measurements are retained only with your consent.",
+      phishing: "We never ask for your key by email or phone.",
+      welcome:
+        "Please sign in again. Your key is held only temporarily in server memory.",
+      passwordManager: "Your password manager can fill in the key for you.",
+      format:
+        "This does not look like a key yet. Copy the full key from the app.",
+      invalid:
+        "This key does not work. It may not have been copied in full, or was replaced in the app.",
+      expiredKey: "Your key has expired. Create a new one in the app.",
+      forbidden:
+        "Your key cannot read this data. Create a new key. Contact EKD customer service if needed.",
+      noInstallation:
+        "No system is linked to this key. Is it the key from your own app account?",
+      revoked: "This system is no longer visible with your key.",
+      providerLimit:
+        "EKD limits requests. Next attempt in about {minutes} minutes.",
+      loginLimit:
+        "Sign-in is briefly paused to prevent misuse. Try again in {minutes} minutes.",
+      unavailable: "EKD servers are not responding. Please try again later.",
+      conflict:
+        "We cannot link this key to a single account. Stored data and settings remain locked.",
+      continuity:
+        "To access stored data, confirm the key change from your previous sign-in.",
+      mismatch: "This key belongs to another account.",
+      origin: "Sign-in could not be verified. Reload the page.",
+      notFound: "This system is unavailable.",
+      unknown: "The request could not be completed. Please try again.",
+      otherKey: "Paste another key",
+      openHelp: "Open instructions",
+      wait: "Please wait",
+      retry: "Try again",
+      reload: "Reload page",
+      viewCurrent: "View current readings",
+      progress: "Signing in",
+      sending: "Send key",
+      checking: "Check authorised systems",
+      opening: "Open system",
+      slow: "EKD is still checking. You can wait or cancel.",
+      verySlow:
+        "EKD is still not responding. You can cancel and try again later.",
+      cancel: "Cancel",
+      cancelled: "Sign-in cancelled.",
+      offline: "You are offline. Check your internet connection.",
+      choose: "Which system would you like to view?",
+      system: "System {number}",
+      noReadings: "No readings available",
+      connected: "System connected",
+      now: "Now",
+      changeSystem: "Switch system",
+      backToLogin: "Back to sign-in",
+    },
     skip: "Skip to content",
     language: "Language",
     privacy: "Privacy",
@@ -105,7 +322,7 @@ export const messages = {
     livePrivacy:
       "When you visit this page, the server processes technical connection data. No installation data is requested from EKD.",
     syncPrivacy:
-      "When you sign in, your account, settings and sessions are stored on our servers. Measurements and keys are retained persistently only with separate consent.",
+      "When you sign in, your account, settings and sign-in records are stored on our servers. Measurements and keys are retained persistently only with separate consent.",
     privacyDetails: "Data processing details",
     independent: "Independent service, not operated by EKD.",
     back: "Back to home",
@@ -144,7 +361,7 @@ export const messages = {
       },
       {
         title: "Optional data retention",
-        text: "Only with your separate consent under Article 6(1)(a) GDPR do we retain measurements and an encrypted key persistently in PostgreSQL. Purpose, data scope, retrieval frequency and retention period are shown before you consent. You may withdraw consent at any time for the future. Withdrawal stops retrieval and deletes the stored key. Signing out alone does not withdraw consent.",
+        text: "Only with your separate consent under Article 6(1)(a) GDPR do we retain measurements and an encrypted key persistently in PostgreSQL. Purpose, included data, retrieval frequency and retention period are shown before you consent. You may withdraw consent at any time for the future. Withdrawal stops retrieval and deletes the stored key. Signing out alone does not withdraw consent.",
       },
       {
         title: "Retention, export and deletion",

@@ -205,6 +205,8 @@ TRD: TRD-001 R04, R06, R07; TRD-004 U06, U08, U14, U41.
 
 ### P3-T4: Geführter Einstieg S01–S04: Landing-CTA, Schlüssel-Assistent, QR, Einfügen, Anlagenwahl
 
+Implementierung/Nachweise: [TASK-010](010-auth-oberflaeche.md), [ADR-011](../adr/011-qr-und-auth-browserpruefung.md). Verbindliche Nutzerkorrektur: Standardformular mit Hilfesheet, CTA „Anlage verbinden“; Beispiel-Link erst bei nutzbarer Beispielansicht (ADR-015).
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. AGENTS.md, docs/trd/004-ux.md (vollständig, vor allem §3.1, 3.2, 3.13, §4 S01–S04, §5 F1/F1b/F2/F3, §6–8), ADR-006, ADR-007 und web/src lesen.
 
 ZIEL: Ein Laie kommt in unter 2 Minuten von der Startseite zu seiner Anlage, ohne Einwilligung, ohne Tutorial und ohne Pflichtangaben.

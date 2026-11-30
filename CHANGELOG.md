@@ -44,3 +44,11 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 - Initiale Projektregeln und verknüpfte Architektur-, Anforderungs-, Infrastruktur-, Feature- und Task-Dokumentation aus der freigegebenen V1-Planung vom 30.11.2026.
 - Provider-Discovery und Release-Nachweise bleiben offen; lokale P1-Implementierungsnachweise siehe docs/tasks/002-p1-foundation-landing.md.
+
+## 30.11.2026 – P3-T4 Anmeldung im Browser
+
+- Landing-CTA „Anlage verbinden“, Kurz-FAQ und DE/EN-Anmeldung mit Passwort-Manager, Einfügen, Sichtbarkeitsschalter und Hilfesheet.
+- Belegter App-Menüpfad, statischer öffentlicher Anmelde-QR ohne Laufzeitbibliothek, Verarbeitung/Phishing-Hinweis auf Wunsch.
+- Direkte Ankunft bei einer Anlage, Auswahl bei mehreren; zentrale Fehlerübersetzung, Supportdetails, serverseitige Wartezeiten, Fortschritt und Abbruch.
+- Schlüssel vor dem Request aus dem Feld entfernt; Login außerhalb der Query-/Mutation-Caches. Serverantworten in TanStack Query, keine Browserpersistenz.
+- CI/`make web-check` mit Verbotswort-/Übersetzungs- und QR-Prüfung; HTTPS-E2E gegen Simulator mit echter Auth/PostgreSQL sowie axe und Geräte-Screenshots. ADR-011 und TASK-010 dokumentieren Grenzen/Nachweise.

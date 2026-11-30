@@ -31,7 +31,7 @@ for package_root in (ROOT / 'web', ROOT / 'tools/openapi'):
         texts = [p for p in directory.iterdir() if p.is_file() and p.name.lower().startswith(('license', 'licence', 'notice', 'copying'))]
         notices.append(title + '\n' + '\n'.join(p.read_text(errors='replace') for p in sorted(texts)))
 seen = set()
-for directory, target in ((ROOT, './...'), (ROOT / 'tools/codegen', 'github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen'), (ROOT / 'tools/sqlc', 'github.com/sqlc-dev/sqlc/cmd/sqlc')):
+for directory, target in ((ROOT, './...'), (ROOT / 'tools/codegen', 'github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen'), (ROOT / 'tools/sqlc', 'github.com/sqlc-dev/sqlc/cmd/sqlc'), (ROOT / 'tools/qr', '.')):
     raw = subprocess.check_output(['go', 'list', '-deps', '-json', target], cwd=directory, text=True)
     decoder = json.JSONDecoder()
     while raw.strip():

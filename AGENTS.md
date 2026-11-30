@@ -61,3 +61,5 @@ DoD: stabile User-ID bei zwei Keys und parallelen Logins; fremde/reduzierte Scop
 README, ADRs, Changelog, Contracts, Betrieb und DE/EN-Handbuch im selben PR aktuell halten. Annahmen und Blocker offen dokumentieren. Keine Commits, Pushes oder Deployments als erfolgt melden, wenn nur Dateien vorbereitet wurden.
 
 P3-T3-Implementierungsnachweis: [TASK-009](docs/tasks/009-auth-login.md), [ADR-018](docs/adr/018-auth-sitzungen.md). Server-Auth/Session/Scope implementiert; Kontoanker gemäß angenommenem ADR-008 unverändert. Kein Frontendformular oder Sync/SSE-Anschluss durch diesen Task.
+
+P3-T4-Implementierungsnachweis: [TASK-010](docs/tasks/010-auth-oberflaeche.md), [ADR-011](docs/adr/011-qr-und-auth-browserpruefung.md). Browser-Anmeldung unter `/app/anmelden`, Anleitung im Hilfesheet; `/app/jetzt` bestätigt bis P4 ausschließlich die Verbindung. `make web-check` prüft auch QR und i18n-Verbotswörter; E2E nutzt eigenes HTTPS, echte Auth und disposable PostgreSQL mit Provider-Simulator.

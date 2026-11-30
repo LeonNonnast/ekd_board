@@ -34,3 +34,7 @@ P3-T2: `internal/budget` und `internal/provider/cached` implementieren den atoma
 ## P3-T3 Anmeldung (30.11.2026)
 
 Serverseitige Anmeldung/Logout, /me und Anlagenliste sind bei konfiguriertem HTTPS/Auth-Secret angeschlossen. Migration 3, stabile Kontoanker unter Advisory-Locks, getrennte Kontinuitätsfreigabe, Scope-/CSRF-Guards, Sessionrotation und verschlüsselter flüchtiger LIVE-Key. Kein Frontendformular, Sync oder SSE-Koordinator durch diesen Task. Proxy-Netze vor Betrieb verifizieren; eine Replik. [ADR-018](adr/018-auth-sitzungen.md), [TASK-009](tasks/009-auth-login.md). Kein Commit/Push/Deployment in dieser Änderung.
+
+## P3-T4 Browser-Anmeldung (30.11.2026)
+
+Landing-CTA, Anmeldung mit Hilfesheet/öffentlichem QR, Anlagenwahl und Ankunft ohne Messwerte. Keine DB-Migration oder Produktionskonfiguration geändert. Browser nutzt den generierten TS-Vertrag mit TanStack Query ausschließlich für Antwortdaten. `cmd/authe2e` ist nur mit Build-Tag `e2e` baubar; lokale Tests starten eigenes TLS und eine disposable PostgreSQL-Instanz mit Provider-Simulator. [ADR-011](adr/011-qr-und-auth-browserpruefung.md), [TASK-010](tasks/010-auth-oberflaeche.md). Kein Commit/Push/Deployment.
