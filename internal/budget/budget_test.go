@@ -256,3 +256,29 @@ func TestPauseWriteFailureIsFailClosed(t *testing.T) {
 		t.Fatal("failed pause persistence permitted further I/O")
 	}
 }
+
+func TestPrelogin429Pause(t *testing.T) {
+	p, err := NewPrelogin()
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	p.now = func() time.Time { return now }
+	r, err := p.Reserve(t.Context(), "synthetic-pause")
+	if err != nil || !r.OK {
+		t.Fatal(err)
+	}
+	until, err := p.Block429("synthetic-pause", now.Add(time.Hour/2))
+	if err != nil || until.Before(now.Add(time.Hour/2)) {
+		t.Fatal(until, err)
+	}
+	r, err = p.Reserve(t.Context(), "synthetic-pause")
+	if err != nil || r.OK || !r.WaitUntil.Equal(until) {
+		t.Fatal(r, err)
+	}
+	now = until
+	r, err = p.Reserve(t.Context(), "synthetic-pause")
+	if err != nil || !r.OK {
+		t.Fatal("pause did not expire", r, err)
+	}
+}

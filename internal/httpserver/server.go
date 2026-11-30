@@ -17,7 +17,7 @@ import (
 
 type Ready func(context.Context) error
 
-func New(files fs.FS, ready Ready, logger *slog.Logger, production bool) http.Handler {
+func New(files fs.FS, ready Ready, logger *slog.Logger, production bool, guards ...func(http.Handler) http.Handler) http.Handler {
 	r := chi.NewRouter()
 	hashed := regexp.MustCompile(`-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$`)
 	r.Use(func(next http.Handler) http.Handler {
@@ -44,6 +44,9 @@ func New(files fs.FS, ready Ready, logger *slog.Logger, production bool) http.Ha
 			logger.Info("request", "request_id", requestID, "method", req.Method, "duration_ms", time.Since(start).Milliseconds())
 		})
 	})
+	for _, guard := range guards {
+		r.Use(guard)
+	}
 	jsonResponse := func(w http.ResponseWriter, status int, value string) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)

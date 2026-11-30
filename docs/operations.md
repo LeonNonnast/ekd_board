@@ -9,12 +9,13 @@ Stand 30.11.2026. Grundlage ADR-003/005 und TRD-003 D01–D10. Lokale Nachweise 
 | APP_ENV | development, alternativ test | production explizit in Dockerfile |
 | PORT | 8080 | Railway-Port, 1–65535 |
 | DATABASE_URL | optional; ohne DB Readiness 503 | erforderlich, postgres(ql)://, sslmode=require oder verify-full |
-| SESSION_SECRET | optional, noch unbenutzt | erforderlich, Base64 von 32 Zufallsbytes |
+| SESSION_SECRET | aktiviert Auth bei DB + HTTPS-Origin | erforderlich, Base64 von 32 Zufallsbytes; Credential-Verifier v1 |
 | CREDENTIAL_MASTER_KEY | optional, noch unbenutzt | erforderlich, unabhängige Base64-32-Byte-Zufallsbytes |
 | PUBLIC_BASE_URL | http://localhost:PORT | erforderlich, HTTPS-Origin ohne Userinfo, Pfad, Query oder Fragment |
+| TRUSTED_PROXY_CIDRS | optional, leeres Feld vertraut keinem Forwarded-Header | verifizierte Netze des HTTPS-Ingress; keine pauschalen Netze |
 | TEST_DATABASE_URL | ausschließlich disposable Test-DB | niemals am Produktivservice setzen |
 
-Kein `.env`-Autoload, keine Secret-Defaults. Produktionssecrets außerhalb von Git durch Orchestrator in Railway erzeugen; nicht in Tickets, Logs oder CLI-Ausgaben kopieren. Keys noch nicht für Kundendaten nutzbar, da Auth/Sync erst später implementiert werden. Der Start bricht bei ungültiger Konfiguration bzw. nicht erreichbarer konfigurierter DB ab. DB-Details werden nicht geloggt. DB-Verbindungsbudget: 5 pro Prozess; bei mehreren Instanzen Gesamtbudget beachten.
+Kein `.env`-Autoload, keine Secret-Defaults. Produktionssecrets außerhalb von Git durch Orchestrator in Railway erzeugen; nicht in Tickets, Logs oder CLI-Ausgaben kopieren. LIVE-Anmeldung ist serverseitig verfügbar; Sync ist noch nicht angeschlossen. Der Start bricht bei ungültiger Konfiguration bzw. nicht erreichbarer konfigurierter DB ab. DB-Details werden nicht geloggt. DB-Verbindungsbudget: 5 pro Prozess; bei mehreren Instanzen Gesamtbudget beachten.
 
 ## Start und Migrationen
 
@@ -22,7 +23,7 @@ Go startet vor HTTP innerhalb von 60 Sekunden `goose.Up` mit eingebetteten SQL-M
 
 `/healthz` prüft ausschließlich den Prozess; `/readyz` pingt die DB und verlangt exakt die erwartete Migrationsversion (Timeout 2 s). Readiness ist 503 bei fehlender/ausgefallener DB oder Versionskonflikt, ohne Fehlerdetails im HTTP-Body. Railway verwendet wie beauftragt Liveness `/healthz`. Monitoring muss zusätzlich `/readyz` auswerten. Kein Provider-Polling in P1.
 
-SIGTERM/SIGINT beendet den Listener kontrolliert, wartet maximal 10 s auf Requests und schließt anschließend den DB-Pool. Noch keine SSE-Verbindungen oder River-Worker vorhanden; deren Shutdown wird mit P3/P4 ergänzt. Server: Headerlimit 1 MiB, Header-Timeout 5 s, Read/Write 15/30 s, Idle 60 s. Für SSE muss die Write-Deadline in P3 gezielt angepasst werden.
+SIGTERM/SIGINT beendet den Listener kontrolliert, wartet maximal 10 s auf Requests und schließt anschließend den DB-Pool. Noch keine SSE-Verbindungen oder River-Worker vorhanden; deren Shutdown wird mit P3/P4 ergänzt. Server: Headerlimit 1 MiB, Header-Timeout 5 s, Read/Write 15/30 s, Idle 60 s. Endliche `/v1/`-Anfragen haben eine gemeinsame 25-s-Frist für alle Provider-/DB-Schritte, damit Fehlerantworten vor dem Schreibtimeout übertragen werden können. Für SSE muss die Write-Deadline in P3 gezielt angepasst werden.
 
 ## Docker und Railway
 
@@ -59,7 +60,7 @@ Build-Voraussetzung für API-Gates: `make api-tools` installiert den separaten g
 
 ## Abrufbudget ab Migration 2
 
-`provider_budget` und `provider_budget_state` gemeinsam mit `provider_budget_guard` sichern; sie enthalten nur Konto-UUIDs, Zähler und Pausenzeiten. Readiness erwartet Version 2. Bei erstmaliger Migration gilt eine Stunde Abrufpause. Normale Neustarts behalten Budgets und 429-Pausen. Nach Verlust, veraltetem Restore oder manueller Bereinigung der Budgetdaten vor Start aller Server/Worker in der eigenen Datenbank setzen:
+`provider_budget` und `provider_budget_state` gemeinsam mit `provider_budget_guard` sichern; sie enthalten nur Konto-UUIDs, Zähler und Pausenzeiten. Readiness erwartet Version 3. Bei erstmaliger Migration gilt eine Stunde Abrufpause. Normale Neustarts behalten Budgets und 429-Pausen. Nach Verlust, veraltetem Restore oder manueller Bereinigung der Budgetdaten vor Start aller Server/Worker in der eigenen Datenbank setzen:
 
 ```sql
 UPDATE provider_budget_guard
@@ -72,3 +73,15 @@ Fehlt die Guard-Zeile, Abrufe gesperrt lassen und diese kontrolliert mit mindest
 Ein gemeinsamer `budget.Store`, `budget.Prelogin` und `cached.Cache` pro Serverprozess; `Store` nutzt den vorhandenen Pool. Vorauflösungs-Limiter und private Caches sind prozesslokal: weiterhin genau eine Serverreplik. Fingerprints und Cacheinhalte nicht loggen oder sichern. Konto-UUIDs ausschließlich aus dem autorisierten Resolver übernehmen. Vor jedem Vorauflösungsversuch `Prelogin.Reserve`, nach erfolgreicher Kontoauflösung `Reconcile` **vor weiteren Providerabrufen**; der Reserve-Aufruf muss tatsächlich vor dem Versuch erfolgen. Bei fehlgeschlagener Nachbuchung keinen Providerzugriff freigeben. Konto-Löschung muss `provider_budget_state` mitlöschen (Zähler per FK-Cascade).
 
 Cache-Clients an Session/isolierten Kontext und Scope-Generation binden. `Authorize` bei jedem Zugriff prüft die aktuelle eigene Berechtigung; derselbe Kontext darf niemals unterschiedliche Credentials/Sitzungen ohne gemeinsame bestätigte Berechtigung vertreten. Bei Logout/Entzug/Keywechsel Autorisierung sperren und sämtliche betroffenen Clients widerrufen. Der spätere Live-Koordinator darf nur bei sichtbarer Nachfrage abrufen; dieses Paket erzeugt selbst keine Nachfrage/Poller. `Store.Status`/Reservierung liefern die verbleibende Wartezeit für den API-Countdown. Anschluss an Auth/SSE/Worker ist noch nicht Bestandteil des laufenden Servers.
+
+## Auth ab Migration 3
+
+Migration 3 ergänzt Konten/Anlagenanker, Credential-Verifier, Sitzungen, leere Präferenzen/Anlageneinstellungen und Audit-Ereignisse. Keine LIVE-Keys oder Messwerte in PostgreSQL. Erwartete Schema-Version 3. Rollback entfernt diese Metadaten unwiederbringlich und verlangt Wiederanmeldung; nur nach geprüftem Backup/Restore und passendem Binary durchführen. Budgettabellen bleiben beim einzelnen Down von 3 erhalten. Kontolöschung (P8) muss zusätzlich die zugehörigen Budgetzustände entfernen.
+
+Genau eine Replik. `SESSION_SECRET` stabil außerhalb der DB halten und weder loggen noch ausgeben; Verlust/Wechsel sperrt Kontinuität bisheriger Verifier. Nicht mit dem SYNC-Master-Key gleichsetzen. LIVE verwendet einen bei jedem Start frisch erzeugten AES-GCM-Prozessschlüssel. Neustart beendet damit alle LIVE-Zugänge; DB-Sitzungen allein reichen nicht. Memory-Store und Hooks beim Shutdown schließen. Keine Heap-/Core-Dumps mit Kundendaten veröffentlichen.
+
+Auth verlangt HTTPS an der kanonischen PUBLIC_BASE_URL. Railway terminiert TLS: vor Aktivierung die tatsächlichen Ingress-Peer-Netze prüfen und in TRUSTED_PROXY_CIDRS eng konfigurieren; sonst werden Forwarded-Header ignoriert und Anmeldeversuche ohne direktes TLS abgewiesen. Keine Annahme dokumentierter/überprüfter Railway-Netze in diesem Task. Origin muss exakt stimmen, unsafe Methoden brauchen zusätzlich X-CSRF-Protection: 1. Browser senden X-User-Activity: 1 nur bei bewussten Aktionen für die Idle-Verlängerung; reine Abfragen verlängern nicht. Cookie ist immer Secure, auch lokal; lokale Auth daher über explizites HTTPS testen. Öffentliche Landingpage bleibt ohne Secret/DB startbar.
+
+Body-/Cookie-/Header-/IP-/Provider-Fehlerdaten nicht in Requestlogs aufnehmen. Login-Limits nur HMAC-IP-Buckets im Prozess. 429 liefert Retry-After und retryAfterSeconds; neue DB bleibt entsprechend Migration 2 zunächst eine Stunde für Providerabrufe gesperrt. Keine Nachfrage durch Hintergrundpolling erzeugen. P4 schließt Streams an Widerrufshooks an; Serverrouten für Energiedaten bleiben bis dahin 501 hinter Auth/Scope-Prüfung.
+
+Lokale Nachweise, Grenzen und ausstehendes Review: [TASK-009](tasks/009-auth-login.md), [ADR-018](adr/018-auth-sitzungen.md). Keine Produktionskonfiguration in dieser Änderung geändert.

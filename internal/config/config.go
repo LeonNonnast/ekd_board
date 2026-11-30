@@ -3,17 +3,29 @@ package config
 import (
 	"encoding/base64"
 	"errors"
+	"net/netip"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 type Config struct {
+	TrustedProxyCIDRs                                                                 []netip.Prefix
 	Environment, Port, DatabaseURL, SessionSecret, CredentialMasterKey, PublicBaseURL string
 }
 
 // Load never includes configuration values in errors: these may contain secrets.
 func Load(get func(string) string) (Config, error) {
 	c := Config{Environment: get("APP_ENV"), Port: get("PORT"), DatabaseURL: get("DATABASE_URL"), SessionSecret: get("SESSION_SECRET"), CredentialMasterKey: get("CREDENTIAL_MASTER_KEY"), PublicBaseURL: get("PUBLIC_BASE_URL")}
+	if raw := get("TRUSTED_PROXY_CIDRS"); raw != "" {
+		for _, part := range strings.Split(raw, ",") {
+			prefix, e := netip.ParsePrefix(strings.TrimSpace(part))
+			if e != nil || prefix.Bits() == 0 {
+				return c, errors.New("TRUSTED_PROXY_CIDRS requires explicit non-global networks")
+			}
+			c.TrustedProxyCIDRs = append(c.TrustedProxyCIDRs, prefix)
+		}
+	}
 	if c.Environment == "" {
 		c.Environment = "development"
 	}

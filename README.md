@@ -2,7 +2,7 @@
 
 Rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster Provider: EKD AMPERE.IQ.
 
-Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; noch kein Anschluss an Serverrouten, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTAs sind ausgeblendet. Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; serverseitige Anmeldung/Sitzungen mit PostgreSQL und verschlüsseltem LIVE-Speicher implementiert; kein Loginformular, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
 
 ## Lokal starten
 
@@ -57,10 +57,12 @@ Auth-Voraussetzung: [ADR-007 Threat Model](docs/adr/007-threat-model-auth.md), [
 
 ## Produkt-API
 
-[OpenAPI-Vertrag](api/openapi.yaml), [ADR-010](docs/adr/010-api-contract-codegen.md), [P2-T4-Nachweis](docs/tasks/006-api-contract.md). `make generate` erzeugt Go strict/chi-Servertypen und TypeScript-Typen. `make generate-check` generiert erneut, vergleicht byteweise und prüft Git-Diffs der Generatverzeichnisse. Vorher einmal `make api-tools` ausführen; Node gemäß ADR-005 verwenden. Der Go-Toolgraph ist separat gesperrt. Private Routen liefern derzeit ausschließlich 501 mit `{code, requestId}`; fehlerhafte Transportparameter/JSON 400. Kein EKD-Zugriff und keine Konto-/Energiedatenpersistenz durch Stubs. Die Auth-/CSRF-Deklarationen sind Vertrag, noch keine implementierten Guards.
+[OpenAPI-Vertrag](api/openapi.yaml), [ADR-010](docs/adr/010-api-contract-codegen.md), [P2-T4-Nachweis](docs/tasks/006-api-contract.md). `make generate` erzeugt Go strict/chi-Servertypen und TypeScript-Typen. `make generate-check` generiert erneut, vergleicht byteweise und prüft Git-Diffs der Generatverzeichnisse. Vorher einmal `make api-tools` ausführen; Node gemäß ADR-005 verwenden. Der Go-Toolgraph ist separat gesperrt. Mit konfigurierter Auth sind Login, Logout, /me und die Anlagenliste angebunden. Weitere private Funktionen bleiben 501 hinter Sitzungs-/CSRF-/Scope-Prüfung; unbekannte/fremde Anlagen liefern 404. Ohne Auth-Konfiguration bleiben die inerten Contract-Stubs für lokale Foundation-Prüfungen verfügbar. Details und Nachweise: [TASK-009](docs/tasks/009-auth-login.md).
 
 ## Providerpakete
 
 `internal/provider` enthält den Lesevertrag; `ekd.New(key)` und `sim.New(Config{...})` implementieren ihn. Kein automatischer Abruf und kein Serveranschluss. Aufrufende Dienste müssen Auth/Scope und das gemeinsame Abrufbudget vor jedem Versuch durchsetzen. Verhalten, sichere Live-Testausführung und lokale Nachweise: [ADR-016](docs/adr/016-provider-adapter-simulator.md), [TASK-007](docs/tasks/007-provider-adapter-simulator.md). Keine öffentliche Demoansicht durch diesen Schritt.
 
 Budget-/Cache-Paket (P3-T2): [ADR-017](docs/adr/017-budget-und-ram-cache.md), [TASK-008](docs/tasks/008-budget-cache.md). `make generate` erzeugt zusätzlich SQL-Abfragen mit sqlc 1.31.1; `make postgres-test` prüft Zählerkonkurrenz, 429-Wiederanlauf und Migrations-Rollback. Migration 2 legt Budgetmetadaten an und aktiviert zunächst eine Stunde Abrufpause. Noch kein Auth-/SSE-/Provideranschluss an öffentliche Routen.
+
+Server-Auth P3-T3: [ADR-018](docs/adr/018-auth-sitzungen.md), [TASK-009](docs/tasks/009-auth-login.md). Migration 3, SESSION_SECRET als stabiler externer Verifier-Schlüssel, PUBLIC_BASE_URL mit HTTPS und verifizierte TRUSTED_PROXY_CIDRS bei TLS-Terminierung. LIVE-Prozessspeicher ist unabhängig vom SYNC-Master-Key; Neustart verlangt Neuanmeldung. Kein Loginformular durch diesen Server-Task freigeschaltet.

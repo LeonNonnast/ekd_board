@@ -6,6 +6,14 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- fix: Auth-Anfragefrist 25 s bei 30 s Server-Schreibtimeout; Login-Timeout beim bestätigten Keywechsel liefert 503 und erhält die bisherige Sitzung. Logout löscht Cookie und DB-Sitzung auch ohne LIVE-Prozessschlüssel; Regressionstests ergänzt.
+
+- fix: Scope-Prüfung erhält LIVE-Sitzungen bei EKD-Ausfall und Budgetpause; Provider-I/O und Handler blockieren keine fremden Sitzungen mehr. Erneute Sitzungs-/Scope-Prüfung verhindert veraltete Updates, Keyfreigaben und private Ausgaben nach Logout/Rotation.
+
+- Serverseitige EKD-Anmeldung ohne Registrierung, Kontoanker unter PostgreSQL-Advisory-Locks, Kontinuitätsschutz und isoliertes LIVE ohne Kontenzusammenführung.
+- Migration 3/sqlc für Konten, Anlagen, Sitzungen, Verifier und leere Einstellungen; opaque sichere Cookies, CSRF-/Scope-/Login-Limits und Widerrufshooks.
+- LIVE-Key mit AES-GCM nur im Prozessspeicher, TTL/Logout/Neustart; Simulator- und echte PostgreSQL-Sicherheitstests, Betriebsdokumentation. Keine UI-Freischaltung oder Deployment.
+
 - feat: ADR-009-Abrufbudget mit atomaren PostgreSQL-Viertelstundenzählern, priorisierten Reserven, HMAC-Vorauflösung/Nachbuchung und persistenter 429-Pause; scopegebundener LRU-RAM-Cache mit Singleflight/ETag, Widerruf und Deep-Copy. Migration 2, sqlc 1.31.1 samt Drift-/Lizenzprüfung und Race-/PostgreSQL-Tests. ADR-017/TASK-008; noch kein Auth-/SSE-/Routenanschluss.
 
 - feat: providerunabhängige Leseschnittstelle mit EKD-Adapter und deterministischem Simulator (sechs Profile), UTC-/DST-Intervallen, Null-/Qualitätszuständen, ETag und redigierten Fehlern; Fixture-/Fuzz-/Race-Tests und separat geschützter Live-Vertragstest. ADR-016 und TASK-007. Noch kein Anschluss an Serverrouten, Budget oder Auth.

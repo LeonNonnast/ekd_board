@@ -13,7 +13,7 @@ import (
 )
 
 // A private schema keeps rollback tests isolated from concurrent package tests.
-func TestBudgetMigrationRoundTrip(t *testing.T) {
+func TestAuthAndBudgetMigrationRoundTrip(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("run make postgres-test")
@@ -57,6 +57,12 @@ func TestBudgetMigrationRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	var exists bool
+	if err = database.QueryRowContext(ctx, "SELECT to_regclass('session') IS NOT NULL").Scan(&exists); err != nil || exists {
+		t.Fatal("auth rollback", exists, err)
+	}
+	if _, err = p.Down(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if err = database.QueryRowContext(ctx, "SELECT to_regclass('provider_budget') IS NOT NULL").Scan(&exists); err != nil || exists {
 		t.Fatal("budget rollback", exists, err)
 	}

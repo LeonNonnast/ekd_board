@@ -59,3 +59,5 @@ Kleine prüfbare Feature-Branches/PRs, nachvollziehbare Commits. G01 Architektur
 DoD: stabile User-ID bei zwei Keys und parallelen Logins; fremde/reduzierte Scopes sicher; Live ohne Persistenz, Sync nur mit Consent und fenced Widerruf; deduplizierte Imports; korrekte Einheiten, gemeinsame Coverage, Version/Datenstand und Nullzustände; dynamische Definition ohne Go-Build samt Ablehnung ungültiger Ausdrücke und Rollback; sichere SSE-Reconnects/Tabs/Scope-Entzüge und River-Jobs; Export/Löschung; DE/EN, mobile/Desktop/Tastatur, WCAG 2.2 AA als Ziel; PWA nur mit öffentlichen statischen Offline-Assets; Single Binary und Railway nachgewiesen; relevante Gates grün.
 
 README, ADRs, Changelog, Contracts, Betrieb und DE/EN-Handbuch im selben PR aktuell halten. Annahmen und Blocker offen dokumentieren. Keine Commits, Pushes oder Deployments als erfolgt melden, wenn nur Dateien vorbereitet wurden.
+
+P3-T3-Implementierungsnachweis: [TASK-009](docs/tasks/009-auth-login.md), [ADR-018](docs/adr/018-auth-sitzungen.md). Server-Auth/Session/Scope implementiert; Kontoanker gemäß angenommenem ADR-008 unverändert. Kein Frontendformular oder Sync/SSE-Anschluss durch diesen Task.

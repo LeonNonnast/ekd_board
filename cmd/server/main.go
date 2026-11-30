@@ -2,11 +2,15 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
+	"github.com/LeonNonnast/ekd_board/internal/auth"
 	"github.com/LeonNonnast/ekd_board/internal/config"
 	"github.com/LeonNonnast/ekd_board/internal/db"
 	"github.com/LeonNonnast/ekd_board/internal/httpserver"
 	"github.com/LeonNonnast/ekd_board/internal/migrations"
+	"github.com/LeonNonnast/ekd_board/internal/provider"
+	"github.com/LeonNonnast/ekd_board/internal/provider/ekd"
 	"github.com/LeonNonnast/ekd_board/internal/webembed"
 	"log/slog"
 	"net/http"
@@ -24,6 +28,7 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	var ready httpserver.Ready
+	var guards []func(http.Handler) http.Handler
 	if c.DatabaseURL != "" {
 		startup, cancel := context.WithTimeout(ctx, 60*time.Second)
 		database, e := db.Open(startup, c.DatabaseURL)
@@ -33,8 +38,22 @@ func run(logger *slog.Logger) error {
 		}
 		defer func() { _ = database.Close() }()
 		ready = func(ctx context.Context) error { return migrations.Current(ctx, database) }
+		if c.SessionSecret != "" {
+			secret, e := base64.StdEncoding.DecodeString(c.SessionSecret)
+			if e != nil {
+				return errors.New("invalid auth secret")
+			}
+			sessions, e := auth.New(database, c.PublicBaseURL, secret, func(key string) provider.Provider { return ekd.New(key) }, c.TrustedProxyCIDRs...)
+			clear(secret)
+			if e != nil {
+				return e
+			}
+			defer sessions.Close()
+			guards = append(guards, sessions.Middleware)
+		}
 	}
-	server := &http.Server{Addr: ":" + c.Port, Handler: httpserver.New(webembed.Files(), ready, logger, c.Environment == "production"), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20}
+	server := newHTTPServer(":"+c.Port, httpserver.New(webembed.Files(), ready, logger, c.Environment == "production", guards...))
+
 	result := make(chan error, 1)
 	go func() { result <- server.ListenAndServe() }()
 	logger.Info("server started", "port", c.Port, "environment", c.Environment)
@@ -54,6 +73,10 @@ func run(logger *slog.Logger) error {
 		return nil
 	}
 }
+func newHTTPServer(addr string, handler http.Handler) *http.Server {
+	return &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 1 << 20}
+}
+
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := run(logger); err != nil {

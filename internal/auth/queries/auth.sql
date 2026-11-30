@@ -1,0 +1,57 @@
+-- name: LockInstallation :exec
+SELECT pg_advisory_xact_lock(hashtextextended(sqlc.arg(anchor)::text, 0));
+
+-- name: FindAccounts :many
+SELECT DISTINCT account_id FROM provider_installation WHERE provider = 'ekd' AND external_uuid = ANY(string_to_array(sqlc.arg(scope)::text, ',')::uuid[]) ORDER BY account_id;
+
+-- name: CreateAccount :exec
+INSERT INTO account(id) VALUES ($1);
+
+-- name: BindInstallation :exec
+INSERT INTO provider_installation(provider, external_uuid, account_id) VALUES ('ekd', $1, $2) ON CONFLICT DO NOTHING;
+
+-- name: CreateInstallation :exec
+INSERT INTO installation(id, account_id, external_uuid) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING;
+
+-- name: CreatePreferences :exec
+INSERT INTO preferences(account_id) VALUES ($1) ON CONFLICT DO NOTHING;
+
+-- name: CreateSettings :exec
+INSERT INTO installation_settings(account_id, installation_id) SELECT i.account_id, i.id FROM installation i WHERE i.account_id = $1 AND i.external_uuid = ANY(string_to_array(sqlc.arg(scope)::text, ',')::uuid[]) ON CONFLICT DO NOTHING;
+
+-- name: VerifierKnown :one
+SELECT EXISTS(SELECT 1 FROM credential_verifier WHERE account_id = $1 AND version = $2 AND verifier = $3);
+
+-- name: BindVerifier :exec
+INSERT INTO credential_verifier(account_id, version, verifier) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING;
+
+-- name: Audit :exec
+INSERT INTO audit_event(account_id, event_type) VALUES ($1, $2);
+
+-- name: CreateSession :exec
+INSERT INTO session(id_hash, account_id, authorized, scope_installations, created_at, rotated_at, last_seen, expires_abs, expires_idle, scope_checked_at, valid_until)
+VALUES ($1, $2, $3, $4, $5, $5, $5, $6, $7, $5, $8);
+
+-- name: LoadSession :one
+SELECT * FROM session WHERE id_hash = $1 FOR UPDATE;
+
+-- name: DeleteSession :exec
+DELETE FROM session WHERE id_hash = $1;
+
+-- name: TouchSession :exec
+UPDATE session SET last_seen = $2, expires_idle = $3 WHERE id_hash = $1;
+
+-- name: RotateSession :exec
+UPDATE session SET id_hash = $2, rotated_at = $3 WHERE id_hash = $1;
+
+-- name: RefreshScope :exec
+UPDATE session SET scope_installations = $2, scope_checked_at = $3 WHERE id_hash = $1;
+
+-- name: ListScopedInstallations :many
+SELECT id, external_uuid FROM installation WHERE account_id = $1 AND external_uuid = ANY(string_to_array(sqlc.arg(scope)::text, ',')::uuid[]) ORDER BY id;
+
+-- name: BudgetAccountsForVerifier :many
+SELECT account_id FROM credential_verifier WHERE version = $1 AND verifier = $2 ORDER BY account_id;
+
+-- name: RecoveryUntil :one
+SELECT recovery_until FROM provider_budget_guard WHERE singleton = true;

@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 def snapshot():
     return {str(p.relative_to(ROOT)): p.read_bytes()
-            for folder in ('internal/api/gen', 'web/src/api/gen', 'internal/budget/gen')
+            for folder in ('internal/api/gen', 'web/src/api/gen', 'internal/budget/gen', 'internal/auth/gen')
             for p in (ROOT / folder).rglob('*') if p.is_file()}
 
 before = snapshot()

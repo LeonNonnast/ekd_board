@@ -1,11 +1,22 @@
 version: '2'
 sql:
   - engine: postgresql
-    schema: internal/migrations
+    schema:
+      - internal/migrations/00001_foundation.sql
+      - internal/migrations/00002_provider_budget.sql
     queries: internal/budget/queries
     gen:
       go:
         package: budgetsql
         out: internal/budget/gen
+        sql_package: database/sql
+        emit_empty_slices: true
+  - engine: postgresql
+    schema: internal/migrations
+    queries: internal/auth/queries
+    gen:
+      go:
+        package: authsql
+        out: internal/auth/gen
         sql_package: database/sql
         emit_empty_slices: true

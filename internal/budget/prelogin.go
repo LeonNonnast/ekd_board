@@ -6,14 +6,16 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"errors"
+	"math/big"
 	"sync"
 	"time"
 )
 
 type preEntry struct {
-	last    time.Time
-	used    map[time.Time]int64
-	pending map[time.Time]int64
+	blockedUntil time.Time
+	last         time.Time
+	used         map[time.Time]int64
+	pending      map[time.Time]int64
 }
 
 // Prelogin holds only process-secret HMACs, never keys or account identities.
@@ -66,6 +68,9 @@ func (p *Prelogin) Reserve(ctx context.Context, key string) (Reservation, error)
 		p.entries[fp] = e
 	}
 	e.last = now
+	if now.Before(e.blockedUntil) {
+		return Reservation{WaitUntil: e.blockedUntil}, nil
+	}
 	var total int64
 	for b, n := range e.used {
 		if b.Before(start.Add(-3 * Bucket)) {
@@ -107,3 +112,26 @@ func (p *Prelogin) Reconcile(ctx context.Context, key string, accounts []string,
 }
 func (*Prelogin) String() string   { return "budget.Prelogin{redacted}" }
 func (*Prelogin) GoString() string { return "budget.Prelogin{redacted}" }
+
+// Block429 pauses an unresolved credential without persisting its fingerprint.
+func (p *Prelogin) Block429(key string, retryAt time.Time) (time.Time, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(15))
+	if err != nil {
+		return time.Time{}, errors.New("budget: jitter unavailable")
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e := p.entries[p.fingerprint(key)]
+	if e == nil {
+		return time.Time{}, errors.New("budget: missing prelogin reservation")
+	}
+	until := bucket(p.now()).Add(Bucket + time.Duration(n.Int64()+1)*time.Second)
+	if retryAt.After(until) {
+		until = retryAt
+	}
+	if e.blockedUntil.After(until) {
+		until = e.blockedUntil
+	}
+	e.blockedUntil = until
+	return until, nil
+}

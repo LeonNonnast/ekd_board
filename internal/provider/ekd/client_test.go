@@ -369,3 +369,12 @@ func FuzzParseHistory(f *testing.F) {
 		}
 	})
 }
+
+func TestEmptyInstallationScopeIsValidResponse(t *testing.T) {
+	c := New("synthetic")
+	c.http.Transport = roundTrip(func(*http.Request) (*http.Response, error) { return response(200, []byte(`[]`)), nil })
+	out, err := c.ListInstallations(t.Context(), provider.Conditional{})
+	if err != nil || len(out.Items) != 0 {
+		t.Fatal("empty scope must reach auth as no_installation", err)
+	}
+}

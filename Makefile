@@ -35,4 +35,4 @@ openapi-lint:
 	node tools/openapi/check-contract.mjs
 generate-check:
 	python3 scripts/check-generated.py
-	git diff --exit-code -- internal/api/gen web/src/api/gen internal/budget/gen
+	git diff --exit-code -- internal/api/gen web/src/api/gen internal/budget/gen internal/auth/gen

@@ -131,7 +131,7 @@ func (c *Client) ListInstallations(ctx context.Context, cond provider.Conditiona
 	var items []struct {
 		UUID string `json:"uuid"`
 	}
-	if json.Unmarshal(b, &items) != nil || len(items) == 0 {
+	if json.Unmarshal(b, &items) != nil || items == nil {
 		return out, parseError()
 	}
 	seen := map[string]bool{}

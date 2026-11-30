@@ -30,3 +30,7 @@ P1: öffentliche DE/EN-Landingpage, Login-Platzhalter, Rechtstextentwürfe; Heal
 Provider-Lesepakete: `internal/provider`, EKD-Adapter und deterministischer Simulator gemäß [ADR-016](adr/016-provider-adapter-simulator.md), [TASK-007](tasks/007-provider-adapter-simulator.md). Noch kein HTTP-Routenanschluss, keine Credentials-/Messdatenpersistenz und keine Budget-/Auth-Implementierung durch diese Pakete.
 
 P3-T2: `internal/budget` und `internal/provider/cached` implementieren den atomaren Kontozähler, Fingerprint-Vorauflösung, persistente 429-Pause und berechtigungsgebundenen RAM-Cache. Migration 2 und sqlc 1.31.1 aktiv; keine Routen-/Deploymentänderung. Integration und Grenzen: [ADR-017](adr/017-budget-und-ram-cache.md), [TASK-008](tasks/008-budget-cache.md).
+
+## P3-T3 Anmeldung (30.11.2026)
+
+Serverseitige Anmeldung/Logout, /me und Anlagenliste sind bei konfiguriertem HTTPS/Auth-Secret angeschlossen. Migration 3, stabile Kontoanker unter Advisory-Locks, getrennte Kontinuitätsfreigabe, Scope-/CSRF-Guards, Sessionrotation und verschlüsselter flüchtiger LIVE-Key. Kein Frontendformular, Sync oder SSE-Koordinator durch diesen Task. Proxy-Netze vor Betrieb verifizieren; eine Replik. [ADR-018](adr/018-auth-sitzungen.md), [TASK-009](tasks/009-auth-login.md). Kein Commit/Push/Deployment in dieser Änderung.
