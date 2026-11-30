@@ -1,0 +1,53 @@
+---
+live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzulegen"
+---
+
+# Arbeitsregeln – Energy Analytics V1
+
+## Verbindliche Grundlage
+
+Die vom Nutzer freigegebene V1-Planung vom 30.11.2026 gilt. Einstieg: [README](README.md), [Anforderungen](docs/trd/001-v1.md), [Entscheidungen](docs/adr/001-v1-baseline.md), [Systemstand](docs/system-infra.md). Vor Änderungen relevante ADRs und Contracts lesen. Diese Initialisierung enthält Planung, noch keine lauffähige Anwendung.
+
+## Produktgrenzen
+
+Öffentliche mandantenfähige, rein lesende Energieanalyse für private Anlagenbesitzer; erster Provider EKD AMPERE.IQ. V1 vollständig kostenlos und werbefrei. Keine Zahlungen, Abos, KI, MCP, Anlagensteuerung oder Simulationen; keine vorsorglichen Billing-/Ad-Module. Proprietär, keine Open-Source-Lizenz hinzufügen. Drittanbieter-Lizenzen prüfen.
+
+## Architektur
+
+Go, modularer Monolith; Vue 3 Composition API/script setup, TypeScript strict, Vite, SPA ohne SSR. REST/OpenAPI Contract First mit generierten Clients; PostgreSQL, pgx/sqlc, River. shadcn-vue/Tailwind; SSE für Browser-Livedaten. Dynamische versionierte deklarative KPI-Engine, keine KPI-spezifischen Switches oder Formeln im Frontend. DE und EN vollständig ab V1.
+
+Vue-Build per go:embed im Go Single Binary; Multi-stage Docker ohne Node zur Laufzeit; Railway und separates PostgreSQL. Worker zuerst im Serverprozess mit kontrolliertem Shutdown, später separat startbar. Kein Redis/Kubernetes. Hilfsbibliotheken und sämtliche Versionen per ADR begründet wählen und pinnen; Empfehlungen sind keine beschlossenen Abhängigkeiten.
+
+## Provider und Sicherheit
+
+Keine EKD-Endpunkte, Einheiten, Vorzeichen, Frequenzen oder Identitäten erfinden. Kandidaten und 60 Requests/h sind unbestätigt. Phase 0 dokumentiert Vertrag, anonymisierte Fixtures, stabile authentifizierte Kunden-ID, Key-Scopes, Historie, Limits und Nutzungsrechte. Fehlende stabile Kunden-ID ist ein Release-Blocker.
+
+Identität ausschließlich über (provider, externalCustomerId), interne UUID bei Keyrotation stabil. Jede Query, jeder Cache und Job an Mandant und nachgewiesene Anlagenberechtigung binden; bei unklarer Berechtigung Zugriff verweigern. Kein Merge über E-Mail, Namen oder Keyhash. Admin separat autorisieren. Negative Cross-Tenant-Tests verpflichtend.
+
+Vor Auth-Implementierung Threat Model: Keydiebstahl, IDOR, Session-Fixation, CSRF, XSS, Leaks, Widerrufsraces. Keys nur per HTTPS POST; niemals URL, Logs, Telemetrie, Browser-Storage oder Bundle. Opaque Sessions mit gehashten IDs, Ablauf/Rotation und Secure/HttpOnly/SameSite-Cookies; CSRF-Schutz und Login-Limits. Private Antworten no-store. Verschlüsselte persistierte Credentials mit authentifizierter Verschlüsselung, Nonce und Keyversion; Master-Key außerhalb der DB. Keine Kundendaten in Prompts/Fixtures.
+
+LIVE ist Standard: nur bedarfsgerechte Abrufe, keine persistenten Keys oder Energiedaten, temporäre serverseitige Credentials mit TTL. SYNC ausschließlich nach separatem versioniertem Opt-in mit Zweck, Umfang, Frequenz, Retention und Widerruf. Logout beendet Session, nicht Sync. Widerruf stoppt Jobs, löscht Credentials und verhindert laufende Commits durch Consent-Generation/Fencing. Ungültige Keys pausieren Sync; Ersatz nur nach Identitäts-/Scope-Prüfung. Berechtigungen revalidieren.
+
+## Daten und KPI
+
+UTC speichern, IANA-Zeitzone für lokale Grenzen, halb offene Intervalle [start,end). Unbekannt ist niemals null Watt; fehlende Werte bleiben null mit Status. Native Energieintervalle bevorzugen; Integration nur mit expliziter Methode und maximaler Lücke. Keine Zählerdifferenz über Resets. Keine Doppelzählung von Geräten. Geld als Decimal oder skalierten Integer.
+
+Coverage aus gültiger gemeinsamer Dauer; Status complete/partial/unavailable/invalid. Quoten aus aggregierten Zählern/Nennern statt Mittelwert von Tagesquoten. Reproduzierbare Auswertung mit explizitem Zeitraum, Zeitzone, Datenstand und Definitionsversion/hash. DSL mit AST-, Typ-, Einheitenprüfung, DAG, Testvektoren und Ressourcenlimits; keine beliebige Codeausführung, I/O oder implizite Uhrzeit. Semantikänderung erhöht Version; atomare Aktivierung und Rollback.
+
+Idempotente Imports; ein aktiver Job pro Mandant/Anlage/Datenstrom, DB-Leases, Watermark atomar mit Daten. Kontoübergreifend für dessen Keys koordiniertes Rate-Limit, Retry-After/Jitter/begrenztes Backoff, 401/403 pausieren. River-Payloads nur Referenzen. SSE snapshot/update/status/heartbeat, monotone Stream-IDs, Reconnect-Snapshot, begrenzte Puffer, Scope-Prüfung während Verbindung. Keine Hintergrundabfragen ohne aktive Live-Nachfrage.
+
+## Code und Verifikation
+
+Fachlogik unabhängig von HTTP/DB/Vue/EKD; kleine Interfaces an I/O-Grenzen. Go: gofmt, Fehler wrapping/klassifizieren, context und Timeouts an I/O, keine globalen veränderlichen Zustände; kontrollierte Goroutines. SQL explizit/parametrisiert, Constraints und Transaktionen, versionierte Migrationen. Vue ohne unbegründetes any, Server-State nicht in Pinia duplizieren. Konfiguration validieren; .env.example ohne Secrets. Neue Dependencies begründen und Lizenz prüfen.
+
+Tests passend zum geänderten Bereich: KPI/Mapping/Identität/Tarifwechsel; Parser/Intervalle/Resets fuzztesten; echte PostgreSQL-Integration, simuliertes EKD, autorisierte Live-Contracts separat. E2E für Login, Live, Sync, Widerruf, Export/Löschung. DST 23/25h, Nullnenner, Datenlücken, Richtungswechsel, fehlende Geräte prüfen. 1000 W über 30 min = 0,5 kWh; 2/10 = 20 %. Keine Gates umgehen oder fehlgeschlagene Tests deaktivieren.
+
+Geplante CI-Pflichtbefehle (erst nach Toolchain-Einrichtung ausführbar): gofmt-Prüfung, go vet ./..., golangci-lint run, go test -race ./..., govulncheck ./...; web: npm ci, npm run typecheck, npm run lint, npm run test:unit, npm run build. Zusätzlich OpenAPI/Schema-Lint, Codegenerierung ohne Diff, Migrationstest, Secret-/Dependency-/Lizenzprüfung und betroffene Contract-/E2E-Prüfungen. Aktuell existieren keine Build-/Testbefehle oder CI-Jobs; nichts als bestanden ausweisen.
+
+## Definition of Done und Arbeitsweise
+
+Kleine prüfbare Feature-Branches/PRs, nachvollziehbare Commits. G01 Architektur/Scope/ADR; G02 Verträge/Codegen/Fixtures/DSL; G03 Format/Lint/Typen/Build; G04 Sicherheit/Tenant/Auth/Lizenzen; G05 betroffene Tests; G06 aktuelle Dokumentation sind verpflichtend soweit betroffen. G07 blockiert Veröffentlichung: Staging-Smoke, Migration/Restore, Datenschutz, Freigabe und Rollback. Auth/SQL/KPI benötigen Review; Main schützen und CI-Gates einrichten. Keine eigenmächtigen Deployments oder Secrets. Versionen 0.x bis zum öffentlichen 1.0.0.
+
+DoD: stabile User-ID bei zwei Keys und parallelen Logins; fremde/reduzierte Scopes sicher; Live ohne Persistenz, Sync nur mit Consent und fenced Widerruf; deduplizierte Imports; korrekte Einheiten, gemeinsame Coverage, Version/Datenstand und Nullzustände; dynamische Definition ohne Go-Build samt Ablehnung ungültiger Ausdrücke und Rollback; sichere SSE-Reconnects/Tabs/Scope-Entzüge und River-Jobs; Export/Löschung; DE/EN, mobile/Desktop/Tastatur, WCAG 2.2 AA als Ziel; PWA nur mit öffentlichen statischen Offline-Assets; Single Binary und Railway nachgewiesen; relevante Gates grün.
+
+README, ADRs, Changelog, Contracts, Betrieb und DE/EN-Handbuch im selben PR aktuell halten. Annahmen und Blocker offen dokumentieren. Keine Commits, Pushes oder Deployments als erfolgt melden, wenn nur Dateien vorbereitet wurden.
