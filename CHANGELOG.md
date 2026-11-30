@@ -6,6 +6,8 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- feat: ADR-009-Abrufbudget mit atomaren PostgreSQL-Viertelstundenzählern, priorisierten Reserven, HMAC-Vorauflösung/Nachbuchung und persistenter 429-Pause; scopegebundener LRU-RAM-Cache mit Singleflight/ETag, Widerruf und Deep-Copy. Migration 2, sqlc 1.31.1 samt Drift-/Lizenzprüfung und Race-/PostgreSQL-Tests. ADR-017/TASK-008; noch kein Auth-/SSE-/Routenanschluss.
+
 - feat: providerunabhängige Leseschnittstelle mit EKD-Adapter und deterministischem Simulator (sechs Profile), UTC-/DST-Intervallen, Null-/Qualitätszuständen, ETag und redigierten Fehlern; Fixture-/Fuzz-/Race-Tests und separat geschützter Live-Vertragstest. ADR-016 und TASK-007. Noch kein Anschluss an Serverrouten, Budget oder Auth.
 
 - feat: vollständiger V1-OpenAPI-3.0.3-Vertrag mit 20 Operationen, typisierten SSE-Ereignissen, Qualitäts-/Coveragewerten, Konto-/Consent-/Export-Schemas und zentralen Fehlercodes; gepinnte Go-/TS-Codegenerierung, strikte 501-Stubs und API-Gates in CI. ADR-010 und CSRF-Header-Ergänzung, Lizenzinventur der Toolgraphs. Keine Auth-/Provider-Fachlogik.

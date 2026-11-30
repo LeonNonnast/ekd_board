@@ -5,7 +5,7 @@ import pathlib
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-allowed = {'MIT', 'Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'BlueOak-1.0.0', 'MPL-2.0', 'Python-2.0', '(MIT OR CC0-1.0)', "Standard 'no charge' license: https://gsap.com/standard-license."}
+allowed = {'MIT', 'Apache-2.0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'BlueOak-1.0.0', 'MPL-2.0', 'Python-2.0', '(MIT OR CC0-1.0)', '(MIT OR Apache-2.0)', "Standard 'no charge' license: https://gsap.com/standard-license."}
 records, notices = [], []
 goroot = subprocess.check_output(['go', 'env', 'GOROOT'], text=True).strip()
 notices.append('Go standard library\n' + (pathlib.Path(goroot) / 'LICENSE').read_text())
@@ -16,8 +16,10 @@ for package_root in (ROOT / 'web', ROOT / 'tools/openapi'):
             continue
         directory = package_root / relative
         manifest = directory / 'package.json'
-        if not manifest.exists():  # Other-platform optional binaries.
-            continue
+        if not manifest.exists():
+            if not lock['packages'][relative].get('optional', False):
+                raise SystemExit(f'Missing installed package: {relative}; run npm ci first')
+            continue  # Other-platform optional binaries.
         package = json.loads(manifest.read_text())
         license_id = package.get('license', '')
         if isinstance(license_id, dict):
@@ -29,7 +31,7 @@ for package_root in (ROOT / 'web', ROOT / 'tools/openapi'):
         texts = [p for p in directory.iterdir() if p.is_file() and p.name.lower().startswith(('license', 'licence', 'notice', 'copying'))]
         notices.append(title + '\n' + '\n'.join(p.read_text(errors='replace') for p in sorted(texts)))
 seen = set()
-for directory, target in ((ROOT, './cmd/server'), (ROOT / 'tools/codegen', 'github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen')):
+for directory, target in ((ROOT, './...'), (ROOT / 'tools/codegen', 'github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen'), (ROOT / 'tools/sqlc', 'github.com/sqlc-dev/sqlc/cmd/sqlc')):
     raw = subprocess.check_output(['go', 'list', '-deps', '-json', target], cwd=directory, text=True)
     decoder = json.JSONDecoder()
     while raw.strip():

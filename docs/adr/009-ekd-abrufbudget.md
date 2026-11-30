@@ -80,3 +80,7 @@ Das sind Planrechnungen bei konstant verfügbarem Restbudget, keine Abschlussgar
 Mehrere Anlagen und zusätzliche Keys verlangsamen Aktualisierung/Backfill. Fehlende Kontinuität entsperrt durch gemeinsame Budgetkoordination keine Altdaten. Cacheverlust erhöht Bedarf, aber nie das zulässige Budget. Keine neue Bibliothek, keine Migration, keine Änderung an Provider-Spec oder Laufzeitcode.
 
 P3-T2 muss Vier-Bucket-Grenzen, atomare Konkurrenz, Neustart/Worker, Vorauflösung/Nachbuchung, Prioritäten/Retry-Kosten, mehrere Tabs/Keys/Anlagen, Cache-/Scope-Isolation, Sichtbarkeitsverlust und 429 ohne/mit Retry-After simulieren. P7 ergänzt Importfortschritt/Consent/Fencing. Hier nur Dokumentprüfung und Budgetrechnung gemäß [TASK-005](../tasks/005-kontoanker-abrufbudget.md); kein Provideraufruf. Externe 1.0.0-Blocker bleiben Nutzungsbedingungen und UUID-Verhalten bei Eigentümerwechsel.
+
+## Implementierungsvermerk 30.11.2026
+
+P3-T2 setzt Reservierung, Vorauflösungszähler, Nachbuchung, persistente 429-Sperre und RAM-Cache gemäß [ADR-017](017-budget-und-ram-cache.md) um. Dort sind Row-Lock/Upsert statt Advisory-Lock, Prioritätsreserven und Pool-/Cache-Grenzen konkretisiert. Lokale Nachweise: [TASK-008](../tasks/008-budget-cache.md). Auth-, Nachfrage-, SSE- und Worker-Anschluss bleiben Folgetasks; die obigen Aussagen zu fehlender Implementierung beziehen sich auf den ursprünglichen P2-Dokumentationsstand.

@@ -164,6 +164,8 @@ TRD: TRD-001 R01, R02, R05; TRD-004 U16, U44, U48.
 
 ### P3-T2: Kontoweites Abrufbudget, Coalescing und tenantgebundener Kurzzeit-Cache
 
+Status: lokal umgesetzt und mit Race-/PostgreSQL-Tests geprüft; SQL-/Sicherheitsreview offen. [TASK-008](008-budget-cache.md), [ADR-017](../adr/017-budget-und-ram-cache.md). Kein Auth-/SSE-/Worker-Anschluss.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. AGENTS.md, ADR-008, ADR-009, internal/provider lesen.
 
 ZIEL: ADR-009 umsetzen, damit kein Nutzer jemals ein 429 durch eigene Tabs oder Ansichten auslöst.

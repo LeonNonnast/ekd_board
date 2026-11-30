@@ -50,3 +50,5 @@ Keine Ignore-Datei, keine Regelabsenkung, keine Änderung der Fremdspec. Der Val
 ## Adapter
 
 Implementierung unter `internal/provider/ekd`, interner Vertrag und synthetischer Simulator unter `internal/provider` bzw. `internal/provider/sim`. [ADR-016](../../../docs/adr/016-provider-adapter-simulator.md) dokumentiert Zeit-/Qualitätssemantik, feste Origin, Timeout und Bilanzprüfung. [TASK-007](../../../docs/tasks/007-provider-adapter-simulator.md) enthält lokale Nachweise. Der Adapter bestätigt keine bislang offenen Providerannahmen und ersetzt weder Scope- noch Budgetkoordination.
+
+Anwendungsseitige Abrufkoordination: internal/budget und internal/provider/cached setzen Reservierung, 429-Pause und RAM-ETag-Cache gemäß [ADR-017](../../../docs/adr/017-budget-und-ram-cache.md) um. Keine neuen Providerannahmen oder Live-Aufrufe; Auth-/Routenanschluss separat. Nachweise: [TASK-008](../../../docs/tasks/008-budget-cache.md).

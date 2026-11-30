@@ -9,4 +9,4 @@ for attempt in {1..60}; do
   sleep 1
 done
 port=$(docker port "$container" 5432/tcp | cut -d: -f2)
-TEST_DATABASE_URL="postgres://energy_test:local_test_only@127.0.0.1:$port/energy_test?sslmode=disable" go test -race -v ./internal/db
+TEST_DATABASE_URL="postgres://energy_test:local_test_only@127.0.0.1:$port/energy_test?sslmode=disable" go test -race -v ./internal/db ./internal/budget ./internal/migrations

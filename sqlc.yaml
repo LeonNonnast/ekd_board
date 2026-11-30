@@ -1,0 +1,11 @@
+version: '2'
+sql:
+  - engine: postgresql
+    schema: internal/migrations
+    queries: internal/budget/queries
+    gen:
+      go:
+        package: budgetsql
+        out: internal/budget/gen
+        sql_package: database/sql
+        emit_empty_slices: true

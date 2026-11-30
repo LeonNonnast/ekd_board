@@ -62,3 +62,5 @@ Auth-Voraussetzung: [ADR-007 Threat Model](docs/adr/007-threat-model-auth.md), [
 ## Providerpakete
 
 `internal/provider` enthält den Lesevertrag; `ekd.New(key)` und `sim.New(Config{...})` implementieren ihn. Kein automatischer Abruf und kein Serveranschluss. Aufrufende Dienste müssen Auth/Scope und das gemeinsame Abrufbudget vor jedem Versuch durchsetzen. Verhalten, sichere Live-Testausführung und lokale Nachweise: [ADR-016](docs/adr/016-provider-adapter-simulator.md), [TASK-007](docs/tasks/007-provider-adapter-simulator.md). Keine öffentliche Demoansicht durch diesen Schritt.
+
+Budget-/Cache-Paket (P3-T2): [ADR-017](docs/adr/017-budget-und-ram-cache.md), [TASK-008](docs/tasks/008-budget-cache.md). `make generate` erzeugt zusätzlich SQL-Abfragen mit sqlc 1.31.1; `make postgres-test` prüft Zählerkonkurrenz, 429-Wiederanlauf und Migrations-Rollback. Migration 2 legt Budgetmetadaten an und aktiviert zunächst eine Stunde Abrufpause. Noch kein Auth-/SSE-/Provideranschluss an öffentliche Routen.

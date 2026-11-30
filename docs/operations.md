@@ -18,7 +18,7 @@ Kein `.env`-Autoload, keine Secret-Defaults. Produktionssecrets außerhalb von G
 
 ## Start und Migrationen
 
-Go startet vor HTTP innerhalb von 60 Sekunden `goose.Up` mit eingebetteten SQL-Migrationen und PostgreSQL-Session-Advisory-Lock. Parallele Prozesse serialisieren die Migration. Version 1 erzeugt nur `application_meta`; dazu goose-Versionstabelle. Keine privaten Tabellen. Bei gescheiterter Migration kein Listener; Railway startet gemäß ON_FAILURE erneut. Keine fremden/neueren Migrationen automatisch herunterstufen. Schreibrechte der Rolle nur für eigene Datenbank `ekd_board`, keine Rechte auf andere Projektdatenbanken. Schema-/SQL-Review vor Merge erforderlich.
+Go startet vor HTTP innerhalb von 60 Sekunden `goose.Up` mit eingebetteten SQL-Migrationen und PostgreSQL-Session-Advisory-Lock. Parallele Prozesse serialisieren die Migration. Version 1 erzeugt nur `application_meta`; dazu goose-Versionstabelle. Migration 2 ergänzt Budgetzähler, Kontosperren und Wiederanlauf-Schutz gemäß ADR-017; keine Keys oder Energiedaten. Bei gescheiterter Migration kein Listener; Railway startet gemäß ON_FAILURE erneut. Keine fremden/neueren Migrationen automatisch herunterstufen. Schreibrechte der Rolle nur für eigene Datenbank `ekd_board`, keine Rechte auf andere Projektdatenbanken. Schema-/SQL-Review vor Merge erforderlich.
 
 `/healthz` prüft ausschließlich den Prozess; `/readyz` pingt die DB und verlangt exakt die erwartete Migrationsversion (Timeout 2 s). Readiness ist 503 bei fehlender/ausgefallener DB oder Versionskonflikt, ohne Fehlerdetails im HTTP-Body. Railway verwendet wie beauftragt Liveness `/healthz`. Monitoring muss zusätzlich `/readyz` auswerten. Kein Provider-Polling in P1.
 
@@ -55,3 +55,20 @@ JSON-slog enthält Request-ID, HTTP-Methode und Dauer, keine Pfade, Querystrings
 ## V1-API-Vertrag
 
 Build-Voraussetzung für API-Gates: `make api-tools` installiert den separaten gesperrten npm-Toolgraph. `make openapi-lint generate-check` prüft eigene Spec und Generatreproduktion; die EKD-Fremdspec ist davon getrennt. `make generate` ist bei Vertragsänderungen auszuführen. P2-T4-Endpunkte liefern 501 (Transportfehler 400), no-store und Request-ID ohne interne Fehlertexte. Noch keine Sitzungs-/Provider-/Sync-Funktionen; kein zusätzlicher Betriebsdienst, keine Migration. Siehe ADR-010 und TASK-006. Vor Freigabe müssen P3-Guards samt Tenant-/CSRF-Negativtests die dokumentierten Security-Regeln tatsächlich durchsetzen.
+
+
+## Abrufbudget ab Migration 2
+
+`provider_budget` und `provider_budget_state` gemeinsam mit `provider_budget_guard` sichern; sie enthalten nur Konto-UUIDs, Zähler und Pausenzeiten. Readiness erwartet Version 2. Bei erstmaliger Migration gilt eine Stunde Abrufpause. Normale Neustarts behalten Budgets und 429-Pausen. Nach Verlust, veraltetem Restore oder manueller Bereinigung der Budgetdaten vor Start aller Server/Worker in der eigenen Datenbank setzen:
+
+```sql
+UPDATE provider_budget_guard
+SET recovery_until = greatest(recovery_until, CURRENT_TIMESTAMP + interval '1 hour')
+WHERE singleton = true;
+```
+
+Fehlt die Guard-Zeile, Abrufe gesperrt lassen und diese kontrolliert mit mindestens einer Stunde Pause wiederherstellen. Nach einem fehlgeschlagenen Schreiben einer 429-Sperre bleibt die Store-Instanz gesperrt. Vor ihrem Neustart die obige Wiederanlaufpause setzen. Counters/Sperren niemals bei laufendem Versand zurücksetzen. Rollback von Migration 2 entfernt Budgetmetadaten; vor Wiederinbetriebnahme erneut Migration und Wiederanlaufpause durchlaufen. Rollback auf P1-Binary benötigt Schemaabgleich, da dessen Readiness Version 1 erwartet. Der lokale Integrationstest prüft Down/Up in einem isolierten Testschema, kein Produktionsrestore.
+
+Ein gemeinsamer `budget.Store`, `budget.Prelogin` und `cached.Cache` pro Serverprozess; `Store` nutzt den vorhandenen Pool. Vorauflösungs-Limiter und private Caches sind prozesslokal: weiterhin genau eine Serverreplik. Fingerprints und Cacheinhalte nicht loggen oder sichern. Konto-UUIDs ausschließlich aus dem autorisierten Resolver übernehmen. Vor jedem Vorauflösungsversuch `Prelogin.Reserve`, nach erfolgreicher Kontoauflösung `Reconcile` **vor weiteren Providerabrufen**; der Reserve-Aufruf muss tatsächlich vor dem Versuch erfolgen. Bei fehlgeschlagener Nachbuchung keinen Providerzugriff freigeben. Konto-Löschung muss `provider_budget_state` mitlöschen (Zähler per FK-Cascade).
+
+Cache-Clients an Session/isolierten Kontext und Scope-Generation binden. `Authorize` bei jedem Zugriff prüft die aktuelle eigene Berechtigung; derselbe Kontext darf niemals unterschiedliche Credentials/Sitzungen ohne gemeinsame bestätigte Berechtigung vertreten. Bei Logout/Entzug/Keywechsel Autorisierung sperren und sämtliche betroffenen Clients widerrufen. Der spätere Live-Koordinator darf nur bei sichtbarer Nachfrage abrufen; dieses Paket erzeugt selbst keine Nachfrage/Poller. `Store.Status`/Reservierung liefern die verbleibende Wartezeit für den API-Countdown. Anschluss an Auth/SSE/Worker ist noch nicht Bestandteil des laufenden Servers.

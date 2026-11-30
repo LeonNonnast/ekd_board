@@ -28,3 +28,5 @@ P1: öffentliche DE/EN-Landingpage, Login-Platzhalter, Rechtstextentwürfe; Heal
 20 V1-Operationen in `api/openapi.yaml`, OpenAPI 3.0.3, Go strict/chi und TS generiert. HTTP-Routen als 501-Stubs angebunden; keine Auth-/Provider-/Datenfunktionen. CI um Spec-Lint, Vertragsinvarianten und diff-freie Generierung ergänzt. Toolchain und ergänzender CSRF-Header: [ADR-010](adr/010-api-contract-codegen.md). Lokale Nachweise und Reviewgrenzen: [TASK-006](tasks/006-api-contract.md).
 
 Provider-Lesepakete: `internal/provider`, EKD-Adapter und deterministischer Simulator gemäß [ADR-016](adr/016-provider-adapter-simulator.md), [TASK-007](tasks/007-provider-adapter-simulator.md). Noch kein HTTP-Routenanschluss, keine Credentials-/Messdatenpersistenz und keine Budget-/Auth-Implementierung durch diese Pakete.
+
+P3-T2: `internal/budget` und `internal/provider/cached` implementieren den atomaren Kontozähler, Fingerprint-Vorauflösung, persistente 429-Pause und berechtigungsgebundenen RAM-Cache. Migration 2 und sqlc 1.31.1 aktiv; keine Routen-/Deploymentänderung. Integration und Grenzen: [ADR-017](adr/017-budget-und-ram-cache.md), [TASK-008](tasks/008-budget-cache.md).

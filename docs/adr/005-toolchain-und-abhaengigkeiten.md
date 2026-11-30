@@ -63,3 +63,5 @@ Stdlib-Router statt chi möglich; chi vereinfacht Middleware und zukünftige Mod
 ## Konsequenzen
 
 Versionsupdates erfordern Lockfile-/ADR-/Lizenzreview. P1 baut und testet die Auslieferungsbasis; weder Main-Branchschutz noch Railway-CI-Verknüpfung können durch Workflow-YAML allein erzwungen werden. Branchschutz und ein Merge erst nach grüner CI bleiben Orchestratoraufgaben. Rechtstextfreigabe und G07 bleiben vor öffentlichem Release offen.
+
+Aktivierungsvermerk P3-T2, 30.11.2026: sqlc 1.31.1 wird mit dem separaten tools/sqlc-Modul samt Prüfsummen tatsächlich verwendet; make generate/generate-check erfassen die Budgetabfragen. Ausgabe für den bestehenden pgx-stdlib-Pool über database/sql, keine zusätzliche DB-Verbindungsschicht. Begründung und ergänzende Lizenzprüfung: [ADR-017](017-budget-und-ram-cache.md).
