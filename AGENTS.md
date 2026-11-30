@@ -6,7 +6,7 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Verbindliche Grundlage
 
-Die vom Nutzer freigegebene V1-Planung vom 30.11.2026 gilt. Einstieg: [README](README.md), [Anforderungen](docs/trd/001-v1.md), [Entscheidungen](docs/adr/001-v1-baseline.md), [Systemstand](docs/system-infra.md). Vor Änderungen relevante ADRs und Contracts lesen. Diese Initialisierung enthält Planung, noch keine lauffähige Anwendung.
+Die vom Nutzer freigegebene V1-Planung vom 30.11.2026 gilt. Einstieg: [README](README.md), [Anforderungen](docs/trd/001-v1.md), [Entscheidungen](docs/adr/001-v1-baseline.md), [Systemstand](docs/system-infra.md). Vor Änderungen relevante ADRs und Contracts lesen. Fahrplan: [V1-Roadmap](docs/tasks/000-v1-roadmap.md).
 
 ## Produktgrenzen
 
@@ -16,7 +16,7 @@ Die vom Nutzer freigegebene V1-Planung vom 30.11.2026 gilt. Einstieg: [README](R
 
 Go, modularer Monolith; Vue 3 Composition API/script setup, TypeScript strict, Vite, SPA ohne SSR. REST/OpenAPI Contract First mit generierten Clients; PostgreSQL, pgx/sqlc, River. shadcn-vue/Tailwind; SSE für Browser-Livedaten. Dynamische versionierte deklarative KPI-Engine, keine KPI-spezifischen Switches oder Formeln im Frontend. DE und EN vollständig ab V1.
 
-Vue-Build per go:embed im Go Single Binary; Multi-stage Docker ohne Node zur Laufzeit; Railway und separates PostgreSQL. Worker zuerst im Serverprozess mit kontrolliertem Shutdown, später separat startbar. Kein Redis/Kubernetes. Hilfsbibliotheken und sämtliche Versionen per ADR begründet wählen und pinnen; Empfehlungen sind keine beschlossenen Abhängigkeiten.
+Vue-Build per go:embed im Go Single Binary; Multi-stage Docker ohne Node zur Laufzeit; Railway mit eigener Datenbank im gemeinsamen PostgreSQL (siehe [ADR-003](docs/adr/003-railway-shared-postgres.md)). Worker zuerst im Serverprozess mit kontrolliertem Shutdown, später separat startbar. Kein Redis/Kubernetes. Hilfsbibliotheken und sämtliche Versionen per ADR begründet wählen und pinnen; Empfehlungen sind keine beschlossenen Abhängigkeiten.
 
 ## Provider und Sicherheit
 
@@ -44,9 +44,17 @@ Tests passend zum geänderten Bereich: KPI/Mapping/Identität/Tarifwechsel; Pars
 
 Geplante CI-Pflichtbefehle (erst nach Toolchain-Einrichtung ausführbar): gofmt-Prüfung, go vet ./..., golangci-lint run, go test -race ./..., govulncheck ./...; web: npm ci, npm run typecheck, npm run lint, npm run test:unit, npm run build. Zusätzlich OpenAPI/Schema-Lint, Codegenerierung ohne Diff, Migrationstest, Secret-/Dependency-/Lizenzprüfung und betroffene Contract-/E2E-Prüfungen. Aktuell existieren keine Build-/Testbefehle oder CI-Jobs; nichts als bestanden ausweisen.
 
+## Orchestrierung (ADR-002)
+
+Claude orchestriert, Codex implementiert. Claude zerlegt Arbeit in Tasks unter docs/tasks/, schreibt ADR/TRD, startet Codex (`codex exec`) je Task mit klarem Umfang, prüft Ergebnis (Diff, Gates, Deploy) und gibt frei. Codex setzt Code, Tests, Migrationen, Contracts und betroffene Doku um, trifft keine stillen Architekturentscheidungen und legt neue Entscheidungen als ADR an. Rückfragen an den Nutzer nur bei echten Blockern (z. B. Zugangsdaten); sonst begründet entscheiden und im ADR festhalten.
+
+Dokumentation: ADRs unter docs/adr/NNN-titel.md (Kontext, Entscheidung, Alternativen, Konsequenzen, Status), TRDs unter docs/trd/NNN-titel.md (Anforderungen mit IDs, Akzeptanz, Nachweise), Tasks unter docs/tasks/ mit Status. Jede wesentliche Technologie-, Versions-, DSL-, Sicherheits- oder Betriebsentscheidung bekommt ein ADR.
+
+Commits: Conventional Commits, Identität `Leon Nonnast <leonnonnast@outlook.de>` (globale Git-Konfiguration, keine Overrides), CHANGELOG je Änderung.
+
 ## Definition of Done und Arbeitsweise
 
-Kleine prüfbare Feature-Branches/PRs, nachvollziehbare Commits. G01 Architektur/Scope/ADR; G02 Verträge/Codegen/Fixtures/DSL; G03 Format/Lint/Typen/Build; G04 Sicherheit/Tenant/Auth/Lizenzen; G05 betroffene Tests; G06 aktuelle Dokumentation sind verpflichtend soweit betroffen. G07 blockiert Veröffentlichung: Staging-Smoke, Migration/Restore, Datenschutz, Freigabe und Rollback. Auth/SQL/KPI benötigen Review; Main schützen und CI-Gates einrichten. Keine eigenmächtigen Deployments oder Secrets. Versionen 0.x bis zum öffentlichen 1.0.0.
+Kleine prüfbare Feature-Branches/PRs, nachvollziehbare Commits. G01 Architektur/Scope/ADR; G02 Verträge/Codegen/Fixtures/DSL; G03 Format/Lint/Typen/Build; G04 Sicherheit/Tenant/Auth/Lizenzen; G05 betroffene Tests; G06 aktuelle Dokumentation sind verpflichtend soweit betroffen. G07 blockiert Veröffentlichung: Staging-Smoke, Migration/Restore, Datenschutz, Freigabe und Rollback. Auth/SQL/KPI benötigen Review; Main schützen und CI-Gates einrichten. Main wird automatisch nach Railway deployt (ADR-003); daher nur grüne, geprüfte Stände auf main. Keine Secrets im Repo. Versionen 0.x bis zum öffentlichen 1.0.0.
 
 DoD: stabile User-ID bei zwei Keys und parallelen Logins; fremde/reduzierte Scopes sicher; Live ohne Persistenz, Sync nur mit Consent und fenced Widerruf; deduplizierte Imports; korrekte Einheiten, gemeinsame Coverage, Version/Datenstand und Nullzustände; dynamische Definition ohne Go-Build samt Ablehnung ungültiger Ausdrücke und Rollback; sichere SSE-Reconnects/Tabs/Scope-Entzüge und River-Jobs; Export/Löschung; DE/EN, mobile/Desktop/Tastatur, WCAG 2.2 AA als Ziel; PWA nur mit öffentlichen statischen Offline-Assets; Single Binary und Railway nachgewiesen; relevante Gates grün.
 
