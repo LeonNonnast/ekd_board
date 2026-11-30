@@ -21,7 +21,7 @@ Stand: 30.11.2026. Verbindliche Phasenliste gemäß Orchestrator-Auftrag. Grundl
 | 006 | UX-Leitlinien „Laien zuerst“ | P2-T1 | angenommen, übernommen in P2-T1 |
 | 007 | Threat Model und Auth/Sitzungen | P2-T2 | angenommen nach Orchestrator-Review |
 | 008 | Kontoanker über Anlagen-UUIDs (Ersatz für fehlende Kunden-ID) | P2-T3 | **angenommen, Option (b)+(c); EKD-Rückfrage offen** |
-| 009 | EKD-Abrufbudget | P2-T3 | angenommen |
+| 009 | [EKD-Abrufbudget](../adr/009-ekd-abrufbudget.md) | P2-T3 | angenommen, [Doku-/Gate-Nachweis](005-kontoanker-abrufbudget.md); Implementierung P3 |
 | 010 | TS-Codegen und OpenAPI-Lint-Werkzeuge | P2-T4 | angenommen |
 | 011 | QR-Code (bevorzugt serverseitiges SVG ohne neue Frontend-Abhängigkeit) | P3-T4 | angenommen |
 | 012 | KPI-DSL (Vergleich CEL / expr / eigener Parser, mit Spike) | P5-T1 | angenommen |

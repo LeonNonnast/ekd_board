@@ -6,6 +6,8 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- docs: angenommenen Anlagen-Kontoanker ADR-008 transaktional und mit Kontinuitätsschutz präzisiert; ADR-009 für Abrufbudget, Prioritäten, Scope-Prüfungen, Caches und Backfill-Rechnung ergänzt; AGENTS/TRD/Providervertrag abgeglichen, P2-T3-Nachweis dokumentiert. Keine Laufzeitänderung.
+
 - fix: Energiefluss-Beschriftungen der Landingpage an die Überschrift angeglichen: „Sonne“ und „Batterie“ (DE), „Sun“ (EN).
 
 - fix: Landing-Szenen und Positionierung DE/EN gemäß ADR-015, Titel/Meta und zugehörige TRDs angeglichen; Trackingfreiheitszusage aus Datenschutz entfernt und Textregressionstests ergänzt.

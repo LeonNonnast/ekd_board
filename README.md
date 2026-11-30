@@ -46,6 +46,7 @@ Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier 
 - [EKD-Vertrag und unveränderte Spec 0.64.6](contracts/providers/ekd/README.md), [synthetische Fixtures](tests/fixtures/ekd/README.md), [abgeschlossene Discovery mit offenen Blockern](docs/tasks/001-provider-discovery.md). Dokumentiert: 60 Requests/h pro Account; live nicht ausgereizt. Live-Befunde vom Orchestrator übernommen, hier kein neuer Providerzugriff.
 - Verbindlich angenommen: [TRD-004 Nutzererlebnis](docs/trd/004-ux.md), [ADR-006 Laien zuerst](docs/adr/006-ux-laien-zuerst.md), [ADR-008 Anlagen-UUID-Kontoanker](docs/adr/008-kontoanker-anlagen-uuid.md) mit Option (b)+(c). Keine stabile Kunden-ID belegt; gespeicherte Daten benötigen Kontinuitätsnachweis.
 - Vor öffentlichem 1.0.0 extern blockierend: EKD-Nutzungsbedingungen/Drittanbieter-Erlaubnis und EKD-Auskunft zur UUID bei Eigentümerwechsel. Technische Nachweise und G07 bleiben gemäß Roadmap zu erbringen.
+- [ADR-009 Abrufbudget](docs/adr/009-ekd-abrufbudget.md): 50 eigene Abrufe/h je Kontoanker, gemeinsames Budget für Live/Verlauf/Sync und berechnete Backfill-Dauer. [P2-T3 Doku-/Gate-Nachweis](docs/tasks/005-kontoanker-abrufbudget.md); noch keine Implementierung.
 - [Kurzanleitung DE/EN](docs/manual.md)
 
 Hippocampus-Live-Verweise bleiben unresolved, solange der Dienst nicht verbunden ist. Drittanbieterhinweise unter `docs/licenses/`; keine Open-Source-Lizenz für den Anwendungscode.
