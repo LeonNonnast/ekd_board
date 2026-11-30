@@ -35,6 +35,11 @@ const router = createRouter({
       component: () => import("./views/Installations.vue"),
     },
     {
+      path: "/app/verlauf",
+      meta: { appShell: true },
+      component: () => import("./views/Installations.vue"),
+    },
+    {
       path: "/impressum",
       component: () => import("./views/Legal.vue"),
       props: { kind: "imprint" },

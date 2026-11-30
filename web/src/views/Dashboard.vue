@@ -324,6 +324,8 @@ onUnmounted(() => {
 <template>
   <AppShell
     :demo="!!demo"
+    :selected-id="installation.id"
+    :enabled="demo ? ['jetzt'] : ['jetzt', 'verlauf']"
     :active="active"
     :retry-at="retryAt"
     @reconnect="stream?.reconnect()"

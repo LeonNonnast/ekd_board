@@ -58,3 +58,6 @@ Railway terminiert TLS an der Edge und verbindet aus `100.64.0.0/10` zum Contain
 KPI-Berechnung P5-T2: `internal/kpi` ist isoliert und I/O-frei; `internal/kpiregistry` hält globale öffentliche Definitionen und vollständige Aktivierungsmanifeste. Migration 4 und Shell-CLI im Server-Binary, ohne neue Variable oder HTTP-Route. [ADR-023](adr/023-kpi-engine-registry.md), [TASK-016](tasks/016-kpi-engine-registry.md). Noch kein Austausch der vorläufigen P4-Tagesauswertung.
 
 P5-T3 lokal: eingebetteter Startkatalog und LIVE-Analytics über bestehende Auth/Budget/RAM-Cache-Pfade. Registry-Snapshots wählen Berechnungen; private Energiedaten bleiben im LIVE-Prozessspeicher. Keine Migration, neue Pflichtvariable oder Railway-Änderung. [ADR-024](adr/024-kpi-katalog-live-api.md), [TASK-017](tasks/017-kpi-katalog-api.md).
+
+
+P6-T1 lokal: `/app/verlauf` nutzt die vorhandene LIVE-KPI-/Series-API, ohne neuen Serverhandler, Migration oder Pflichtvariable. ECharts im separaten, vom PWA-Precache ausgeschlossenen History-Chunk. [ADR-025](adr/025-verlauf-native-intervalle.md), [TASK-018](tasks/018-verlauf.md).

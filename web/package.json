@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test:unit": "vitest run",
     "build": "vite build",
+    "check:bundle": "node scripts/check-history-bundle.mjs",
     "format": "prettier --write src",
     "test:e2e": "playwright test",
     "lint:i18n": "node --experimental-strip-types scripts/check-forbidden-words.ts",

@@ -68,3 +68,17 @@ EN: A missing reading is not a measured zero. Totals include only available whol
 DE: Der Tagessatz verwendet dieselben Berechnungen wie die Zahlen. Bei unvollständigen Messungen sagt er „mindestens“ und nennt fehlende Messwerte. Für Herkunftsanteile reichen bloße Stromsummen nicht aus; ohne bestätigte Messgrenzen wird keine solche Aussage angezeigt. Die Schnittstelle liefert Zeitraum, Zeitzone, Abrufstand und Berechnungsreferenz für die Erklärung. Eurobeträge benötigen eigene, zeitlich passende Preise; die Berechnung enthält keine Grundgebühr.
 
 EN: The daily sentence uses the same calculations as the figures. Incomplete readings are marked “at least” with a missing-readings note. Energy totals alone do not prove where electricity came from; such statements require confirmed measurement boundaries. The interface supplies the period, time zone, retrieval reference and calculation reference for explanations. Euro amounts require your applicable prices and exclude standing charges.
+
+## Verlauf / History
+
+DE: „Verlauf“ in der unteren Navigation öffnet vergangene Messwerte. Wählen Sie Tag, Woche, Monat oder Jahr. Pfeile wechseln den Zeitraum; ein Tipp auf den Titel öffnet den Kalender. Wischen ist zusätzlich möglich. Künftige Zeiträume sind gesperrt. Ein Link enthält nur die Zeitraumauswahl und keine Messwerte.
+
+Solarstrom und Verbraucht erscheinen zuerst. Weitere vorhandene Reihen lassen sich zuschalten. Kurven und Balken zeigen gemeldete Strommengen je Zeitabschnitt. Der Regler wählt einen Abschnitt; „Als Tabelle anzeigen“ bietet alle Werte mit ihren Zeitgrenzen und Seitenwechseln. Schraffuren bedeuten fehlende Messwerte, „mindestens“ kennzeichnet unvollständige Summen. Das „?“ an einer Karte erklärt Berechnung, Datenstand und Vollständigkeit.
+
+„Vergleichen“ lädt den Vorzeitraum oder das Vorjahr nach dem Hauptzeitraum. Gestrichelte Linien gehören zum Vergleich; dessen Satz und Tabelle nennen die Vergleichswerte. Ein Lückenhinweis schränkt den Vergleich ein. „Genauer ansehen“ lädt verfügbare Detailzahlen. Bei leeren Zeiträumen sucht „Zum letzten Tag mit Daten“ rückwärts ab heute; nach sieben erfolglos geprüften Tagen können Sie mit „Weitere Tage prüfen“ fortsetzen. Das Abruflimit kann die Suche unterbrechen.
+
+EN: “History” in the bottom navigation opens past readings. Choose day, week, month or year. Use the arrows, swipe, or tap the period title to open the calendar. Future periods are disabled. Links contain only the selected period, never readings.
+
+Solar energy and Used appear first. Enable additional available series as needed. Lines and bars show reported energy per interval. The slider selects an interval; “Show as a table” provides the readings and their boundaries on numbered pages. Hatching indicates missing readings; “at least” identifies incomplete totals. The “?” beside a figure explains the calculation, retrieval reference and completeness.
+
+“Compare” loads the previous period or year after the main period. Dashed lines, a separate sentence and table rows show comparison readings. Missing readings limit the comparison. “Take a closer look” loads available details. For an empty period, “Go to the latest day with readings” searches backwards from today. After seven checked days without readings, use “Check earlier days” to continue. The request allowance can interrupt this search.

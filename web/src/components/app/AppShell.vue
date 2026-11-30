@@ -84,7 +84,14 @@ const paths = {
       <template v-for="(path, destination) in paths" :key="destination">
         <RouterLink
           v-if="enabled.includes(destination)"
-          :to="demo ? '/beispiel' : `/app/${destination}`"
+          :to="
+            demo
+              ? '/beispiel'
+              : {
+                  path: `/app/${destination}`,
+                  state: { installationId: selectedId },
+                }
+          "
           ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg
           ><span>{{ t(`ui.nav.${destination}`) }}</span></RouterLink
         >

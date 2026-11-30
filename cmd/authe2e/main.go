@@ -85,11 +85,20 @@ func (s simulated) Now(ctx context.Context, id string, c provider.Conditional) (
 	return data, err
 }
 func (s simulated) History(ctx context.Context, id string, q provider.Query, c provider.Conditional) (provider.Data, error) {
-	return s.Provider.History(ctx, s.original(id), q, c)
+	data, err := s.Provider.History(ctx, s.original(id), q, c)
+	// Synthetic empty history only; inventory and current readings stay usable.
+	if strings.Contains(s.key, "historyblank") && q.LocalDate == "2026-01-02" {
+		for i := range data.Series {
+			data.Series[i].Samples = nil
+		}
+	}
+	return data, err
 }
 func factory(key string) provider.Provider {
 	c := sim.Config{Profile: sim.PVBattery, Now: time.Now().UTC()}
 	switch {
+	case strings.Contains(key, "luecke"):
+		c.Profile = sim.Gap
 	case strings.Contains(key, "nur_pv"):
 		c.Profile = sim.PVOnly
 	case strings.Contains(key, "wallbox"):

@@ -18,6 +18,10 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 ## Unreleased
 
+- fix(verlauf): Wischgesten aus Diagramm, Zoom und Zeitabschnitt-Regler wechseln den Zeitraum nicht mehr. Native Touch-Regressionen auf iPhone 13 und Pixel 7 prüfen Reglerauswahl, unveränderte URL und weiterhin möglichen Seitenwechsel außerhalb des Diagramms.
+- feat(verlauf): Zeitnavigation und Kalender, API-Fazit, native ECharts-Kurven/Balken mit Mustern und Lücken, Tastatur-/Touch-Auswahl und paginierte Tabellen; vorhandene Energie-/Batterie-/Gerätekarten mit Backend-Erklärungen und Detailzahlen.
+- feat(verlauf): Vorzeitraum-/Vorjahresvergleich mit seriellen Abrufen und Lückenvorbehalt, begrenzte Suche nach verfügbarem Tag; ECharts ausschließlich im lazy History-Chunk und aus der Service-Worker-Vorablade-Liste ausgeschlossen. DE/EN, Simulator-E2E und Abbruch-/Scope-Fencing. ADR-025/TASK-018; keine Migration, neue Abhängigkeit oder Pflichtvariable.
+
 - feat(kpi): eingebetteter DE/EN-Startkatalog mit 28 vektor-geprüften Definitionen, Nacht-/Durchschnitts-/Gerätebeobachtungen und rationaler zeitgültiger Tarifrechnung. E10/Ersparnis/„gelohnt“ gesperrt; ungeklärte Messgrenzen bleiben unverfügbar.
 - feat(api): lokalisierte KPI-Definitionen, autorisierte LIVE-KPI-Auswertung und native Tages-/Wochen-/Monats-/Jahresreihen mit Version/Hash und backendbasiertem Fazit. Gemeinsames Budget/Cache, atomare Registry-Snapshots, Cross-Tenant-/Fixture-/DST-Tests; Dashboard formatiert API-Sätze ohne Formeln. ADR-024/TASK-017.
 - test(i18n): bestehende DE/EN-Verbotsprüfung auf öffentliche YAML-Erklärtexte erweitert. Keine neue Migration, Pflichtvariable oder Railway-Änderung.

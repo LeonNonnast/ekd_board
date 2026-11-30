@@ -6,7 +6,20 @@ export function publicOffline() {
     name: "public-offline",
     async generateBundle(_, bundle) {
       const files = Object.keys(bundle)
-        .filter((name) => name.startsWith("assets/"))
+        .filter((name) => {
+          if (!name.startsWith("assets/")) return false;
+          const item = bundle[name];
+          // The history chart is route-only, including service-worker traffic.
+          return (
+            item.type !== "chunk" ||
+            !Object.keys(item.modules).some(
+              (id) =>
+                /node_modules\/(echarts|zrender)\//.test(id) ||
+                id.includes("/src/history/") ||
+                id.endsWith("/src/views/History.vue"),
+            )
+          );
+        })
         .map((name) => "/" + name);
       const pages = ["/", "/hilfe", "/beispiel"];
       const urls = [

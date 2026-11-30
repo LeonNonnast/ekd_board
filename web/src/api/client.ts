@@ -107,3 +107,38 @@ export const refreshLive = (id: string, signal?: AbortSignal) =>
       headers: { "X-CSRF-Protection": "1", "X-User-Activity": "1" },
     },
   );
+
+export type Kpis = components["schemas"]["Kpis"];
+export type KpiDefinition = components["schemas"]["KpiDefinition"];
+export const getDefinitions = (signal?: AbortSignal) =>
+  request<KpiDefinition[]>("/v1/kpis/definitions", { signal });
+export function getHistory(
+  id: string,
+  period: components["schemas"]["Period"],
+  date: string,
+  channels: components["schemas"]["Channel"][],
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams({
+    period,
+    date,
+    channels: channels.join(","),
+  });
+  return request<Series>(
+    `/v1/installations/${encodeURIComponent(id)}/series?${query}`,
+    { signal },
+  );
+}
+export function getHistoryKpis(
+  id: string,
+  period: components["schemas"]["Period"],
+  date: string,
+  ids: string[],
+  signal?: AbortSignal,
+) {
+  const query = new URLSearchParams({ period, date, ids: ids.join(",") });
+  return request<Kpis>(
+    `/v1/installations/${encodeURIComponent(id)}/kpis?${query}`,
+    { signal },
+  );
+}

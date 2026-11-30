@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, watch, ref, nextTick } from "vue";
+import { computed, watch, ref, nextTick, defineAsyncComponent } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import Dashboard from "./Dashboard.vue";
+const History = defineAsyncComponent(() => import("./History.vue"));
 import SupportDetails from "../components/SupportDetails.vue";
 import { ApiError, getInstallations, getMe } from "../api/client";
 const router = useRouter();
@@ -57,7 +58,8 @@ function choose(id: string) {
 }
 </script>
 <template>
-  <Dashboard
+  <component
+    :is="route.path === '/app/verlauf' ? History : Dashboard"
     v-if="route.path !== '/app/anlagen' && selected && !error"
     :key="selected.id"
     :installation="selected"
@@ -65,12 +67,12 @@ function choose(id: string) {
     :multiple="(installations.data.value?.length ?? 0) > 1"
     :name="
       selected.name ||
-        t('auth.system', {
-          number:
-            (installations.data.value?.findIndex(
-              (item) => item.id === selected?.id,
-            ) ?? 0) + 1,
-        })
+      t('auth.system', {
+        number:
+          (installations.data.value?.findIndex(
+            (item) => item.id === selected?.id,
+          ) ?? 0) + 1,
+      })
     "
   />
   <main v-else id="main" class="login-page connected-page">

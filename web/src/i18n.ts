@@ -1,6 +1,44 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    past: {
+      period: "Zeitraum",
+      day: "Tag",
+      week: "Woche",
+      month: "Monat",
+      year: "Jahr",
+      previous: "Zurück",
+      next: "Weiter",
+      choose: "Tag auswählen",
+      empty: "Für diesen Zeitraum liegen keine Daten vor.",
+      lastDay: "Zum letzten Tag mit Daten",
+      searchMore: "Weitere Tage prüfen",
+      compare: "Vergleichen",
+      without: "Ohne Vergleich",
+      prior: "Mit Vorzeitraum",
+      priorYear: "Mit Vorjahr",
+      comparison: "Vergleichszeitraum",
+      loadingComparison:
+        "Ältere Zeiträume laden wir nacheinander, damit EKD die Abfragen nicht bremst.",
+      compareGaps:
+        "Im Vergleichszeitraum fehlen Messwerte. Der Vergleich ist deshalb nur eingeschränkt aussagekräftig.",
+      energy: "Strom im Zeitraum",
+      battery: "Batterie",
+      devices: "Geräte",
+      consumed: "Verbraucht",
+      details: "Genauer ansehen",
+      complete: "Vollständig.",
+      incomplete: "Es fehlen Messwerte.",
+      series: "Angezeigte Reihen",
+      gap: "Schraffiert: keine Messwerte",
+      chartDescription:
+        "Solarstrom und Verbrauch im gewählten Zeitraum. Lücken sind schraffiert. Weitere Reihen sind zuschaltbar. Alle Messwerte stehen auch als Tabelle bereit.",
+      hideTable: "Tabelle ausblenden",
+      asTable: "Als Tabelle anzeigen",
+      nativeIntervals: "Gemeldete Strommengen je Zeitabschnitt",
+      interval: "Zeitabschnitt",
+      reading: "Messwert",
+    },
     history: {
       energy:
         "Ihre Anlage hat {solar} kWh Solarstrom erzeugt. Aus dem Netz kamen {imported} kWh.",
@@ -363,6 +401,44 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    past: {
+      period: "Period",
+      day: "Day",
+      week: "Week",
+      month: "Month",
+      year: "Year",
+      previous: "Previous",
+      next: "Next",
+      choose: "Choose a day",
+      empty: "There are no readings for this period.",
+      lastDay: "Go to the latest day with readings",
+      searchMore: "Check earlier days",
+      compare: "Compare",
+      without: "No comparison",
+      prior: "With previous period",
+      priorYear: "With previous year",
+      comparison: "Comparison period",
+      loadingComparison:
+        "We load older periods one at a time to stay within the EKD request allowance.",
+      compareGaps:
+        "Readings are missing in the comparison period. This limits the comparison.",
+      energy: "Energy in this period",
+      battery: "Battery",
+      devices: "Devices",
+      consumed: "Used",
+      details: "Take a closer look",
+      complete: "Complete.",
+      incomplete: "Some readings are missing.",
+      series: "Visible series",
+      gap: "Hatched: no readings",
+      chartDescription:
+        "Solar energy and use in the selected period. Gaps are hatched. Additional series can be enabled. All readings are also available in a table.",
+      hideTable: "Hide table",
+      asTable: "Show as a table",
+      nativeIntervals: "Reported energy for each interval",
+      interval: "Interval",
+      reading: "Reading",
+    },
     history: {
       energy:
         "Your system generated {solar} kWh of solar energy. {imported} kWh came from the grid.",
