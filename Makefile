@@ -1,0 +1,24 @@
+.PHONY: format format-check lint vet test web-check build run vuln postgres-test
+format:
+	gofmt -w cmd internal
+	cd web && npm run format
+format-check:
+	@test -z "$$(gofmt -l cmd internal)"
+lint:
+	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run
+	cd web && npm run lint
+vet:
+	go vet ./...
+test:
+	go test -race ./...
+web-check:
+	cd web && npm ci && npm run typecheck && npm run lint && npm run test:unit && npm run build
+build:
+	cd web && npm run build
+	go build -trimpath -o bin/server ./cmd/server
+run: build
+	./bin/server
+vuln:
+	go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+postgres-test:
+	bash scripts/postgres-test.sh

@@ -15,8 +15,10 @@ Stand: 30.11.2026. Repository https://github.com/LeonNonnast/ekd_board.
 
 Zielarchitektur: Vue SPA → Go REST/Auth/Analytics → generische KPI-Engine und EKD-Provider; PostgreSQL für tenantgebundene Persistenz und River; Worker im Go-Prozess. Versionierte YAML-Definitionen, verschlüsselte Sync-Credentials. Maßgebliche Entscheidung: [ADR-001](adr/001-v1-baseline.md); Anforderungen: [TRD-001](trd/001-v1.md).
 
-Geplante Auslieferung: eingebettete Vue-Assets im Go Single Binary, Multi-stage Docker ohne Runtime-Node, Railway mit separatem PostgreSQL. Umgebungen/Region/Versionen/Kosten/Retention/Backup/Restore/Secrets-Rotation/Proxyparameter offen. LIVE persistiert keine Energie-/Keydaten; SYNC erst nach Consent.
+In P1 lokal nachgewiesene Auslieferung: eingebettete Vue-Assets im Go Single Binary, Multi-stage Docker ohne Runtime-Node, non-root mit CA/tzdata; Railway-Konfiguration für die eigene Datenbank vorbereitet. Go 1.27.4, Node 24.22.3 LTS; konkrete Versionen/Lizenzen in ADR-005. Umgebungen/Region/Versionen/Kosten/Retention/Backup/Restore/Secrets-Rotation/Proxyparameter offen. LIVE persistiert keine Energie-/Keydaten; SYNC erst nach Consent.
 
-Deployment-Nachweise je Phase: versioniertes Artefakt in Nichtproduktion, Health/Logs/Persistenz, Migration, Wiederherstellung, Rollback und Übergabe nachweisen. Noch kein Deployment-Goal angelegt; Produktivsetzung benötigt separate Freigabe. Es sind weder Betriebsnachweise noch Release-Gates bestanden.
+Deployment-Nachweise je Phase: versioniertes Artefakt in Nichtproduktion, Health/Logs/Persistenz, Migration, Wiederherstellung, Rollback und Übergabe nachweisen. Noch kein Deployment-Goal angelegt; Produktivsetzung benötigt separate Freigabe. Lokale P1-Build-/Test-/Container-Nachweise liegen vor; Railway-Deploy, GitHub-CI, Branchschutz, Staging/Restore und G07 sind weiterhin offen.
 
 Änderungsprotokoll: 30.11.2026 – initialer dokumentierter Ist-Stand; Querverweise manuell zu prüfen. Nächste Evidenz: [TASK-001](tasks/001-provider-discovery.md).
+
+P1: öffentliche DE/EN-Landingpage, Login-Platzhalter, Rechtstextentwürfe; Health/Ready, Env-Validierung, goose-Migrationen mit Advisory-Lock, strukturierte Logs und Securityheader implementiert. Keine Auth-/Tenant-/Provider-/Syncdaten. Lokale Verifikation und Grenzen: [P1-Task](tasks/002-p1-foundation-landing.md). Betriebsabläufe: [operations.md](operations.md). In dieser Session keine Railway-Änderungen, keine Secrets gesetzt und kein Push/Deploy. Commit-Erstellung durch schreibgeschütztes `.git` blockiert.

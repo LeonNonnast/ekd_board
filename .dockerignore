@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+!.env.example
+web/node_modules
+web/dist
+internal/webembed/dist
+bin
+coverage
+web/test-results
+web/playwright-report

@@ -4,7 +4,7 @@ Stand 30.11.2026. Orchestrierung nach [ADR-002](../adr/002-orchestration-claude-
 
 | Phase | Inhalt | Status |
 |---|---|---|
-| P1 Foundation + Landing | Toolchain-ADR mit gepinnten Versionen, Go-Server, Vue-SPA, Landingpage (TRD-002), Dockerfile/railway.json (TRD-003), Health/Ready, Migrationen, CI, Betriebsdoku | offen |
+| P1 Foundation + Landing | Toolchain-ADR mit gepinnten Versionen, Go-Server, Vue-SPA, Landingpage (TRD-002), Dockerfile/railway.json (TRD-003), Health/Ready, Migrationen, CI, Betriebsdoku | lokal implementiert und geprüft; Review/Commit/CI/Railway-Nachweis offen ([P1](002-p1-foundation-landing.md)) |
 | P2 Contract, Identität, Auth | OpenAPI-Contract + Codegen, Threat-Model-ADR, Datenmodell, Login per EKD-Key, opaque Sessions, CSRF, Rate-Limits, Mandantenbindung, Provider-Interface mit EKD-Adapter (aus Doku) und simuliertem Provider | offen |
 | P3 Live | Anlagenwahl, Live-Energiefluss, SSE (snapshot/update/status/heartbeat), Historie auf Anfrage, kurzlebige tenantgebundene Caches, kontoweites Rate-Limit | offen |
 | P4 Sync | Consent (versioniert), verschlüsselte Credentials, River-Jobs, Backfill/Inkrement, Leases, Watermark, Widerruf mit Fencing | offen |

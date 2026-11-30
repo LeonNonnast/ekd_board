@@ -42,7 +42,7 @@ Fachlogik unabhängig von HTTP/DB/Vue/EKD; kleine Interfaces an I/O-Grenzen. Go:
 
 Tests passend zum geänderten Bereich: KPI/Mapping/Identität/Tarifwechsel; Parser/Intervalle/Resets fuzztesten; echte PostgreSQL-Integration, simuliertes EKD, autorisierte Live-Contracts separat. E2E für Login, Live, Sync, Widerruf, Export/Löschung. DST 23/25h, Nullnenner, Datenlücken, Richtungswechsel, fehlende Geräte prüfen. 1000 W über 30 min = 0,5 kWh; 2/10 = 20 %. Keine Gates umgehen oder fehlgeschlagene Tests deaktivieren.
 
-Geplante CI-Pflichtbefehle (erst nach Toolchain-Einrichtung ausführbar): gofmt-Prüfung, go vet ./..., golangci-lint run, go test -race ./..., govulncheck ./...; web: npm ci, npm run typecheck, npm run lint, npm run test:unit, npm run build. Zusätzlich OpenAPI/Schema-Lint, Codegenerierung ohne Diff, Migrationstest, Secret-/Dependency-/Lizenzprüfung und betroffene Contract-/E2E-Prüfungen. Aktuell existieren keine Build-/Testbefehle oder CI-Jobs; nichts als bestanden ausweisen.
+CI-Pflichtbefehle (Toolchain in P1 eingerichtet, siehe README und ADR-005): gofmt-Prüfung, go vet ./..., golangci-lint run, go test -race ./..., govulncheck ./...; web: npm ci, npm run typecheck, npm run lint, npm run test:unit, npm run build. Zusätzlich OpenAPI/Schema-Lint, Codegenerierung ohne Diff, Migrationstest, Secret-/Dependency-/Lizenzprüfung und betroffene Contract-/E2E-Prüfungen. Build-/Testbefehle und CI-Workflow sind in P1 eingerichtet; lokale Nachweise siehe docs/tasks/002-p1-foundation-landing.md. Einen GitHub-CI-Lauf oder Deployment nur mit tatsächlichem Nachweis als bestanden ausweisen.
 
 ## Orchestrierung (ADR-002)
 

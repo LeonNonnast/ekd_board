@@ -1,0 +1,55 @@
+{
+  "name": "energy-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "test:unit": "vitest run",
+    "build": "vite build",
+    "format": "prettier --write src",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "vue": "3.5.46",
+    "vue-router": "5.6.0",
+    "vue-i18n": "11.4.24",
+    "@tanstack/vue-query": "5.108.4",
+    "echarts": "6.1.0",
+    "gsap": "3.15.1",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.1"
+  },
+  "devDependencies": {
+    "vite": "8.4.0",
+    "@vitejs/plugin-vue": "6.0.11",
+    "typescript": "5.9.3",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/vite": "4.3.5",
+    "vitest": "5.1.2",
+    "@vue/test-utils": "2.4.11",
+    "jsdom": "31.0.1",
+    "vue-tsc": "3.3.14",
+    "eslint": "10.16.0",
+    "@eslint/js": "10.0.1",
+    "eslint-plugin-vue": "10.13.0",
+    "typescript-eslint": "8.74.0",
+    "globals": "17.14.0",
+    "@playwright/test": "1.65.1",
+    "prettier": "3.10.1"
+  },
+  "config": {
+    "shadcnVueVersion": "2.9.0"
+  },
+  "overrides": {
+    "glob": "14.0.2",
+    "minimatch": "11.0.1",
+    "decode-uri-component": "0.5.1"
+  }
+}

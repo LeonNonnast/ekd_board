@@ -1,21 +1,49 @@
----
-live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzulegen"
----
+# Energy Dashboard
 
-# Energy Analytics
+Kostenlose, werbefreie und rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster geplanter Provider: EKD AMPERE.IQ.
 
-Öffentliche, kostenlose und werbefreie Energieanalyse für private Anlagenbesitzer. Erster geplanter Provider: EKD AMPERE.IQ. Proprietär / Closed Source.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Login und Rechtstexte sind ausdrücklich Platzhalter/Entwürfe. Noch kein Providerzugriff, Login, Sync oder Analytics. Nicht gepusht/deployt; unabhängiges Review und Railway-Nachweis stehen aus.
 
-Stand 30.11.2026: Dokumentationsinitialisierung auf Basis der freigegebenen V1-Planung. Es gibt noch keinen Anwendungscode, lokale Laufzeit, Build, Tests, CI oder Deployment. Externe API-Voraussetzungen sind nicht verifiziert.
+## Lokal starten
 
-## Einstieg
+Voraussetzungen: Go **1.27.4** (automatischer Toolchain-Download bei aktiviertem GOTOOLCHAIN), Node **24.22.3 LTS**, npm, optional Docker für PostgreSQL/Containerprüfung. Exakte Versionen/Lizenzen: [ADR-005](docs/adr/005-toolchain-und-abhaengigkeiten.md).
 
-- [Agentenregeln und Definition of Done](AGENTS.md)
-- [V1-Anforderungen](docs/trd/001-v1.md)
-- [Freigegebene Architekturentscheidungen](docs/adr/001-v1-baseline.md)
-- [Aktueller System- und Infrastrukturstand](docs/system-infra.md)
-- [Erstes Feature: autorisierter Live-Zugriff](docs/features/001-live.md)
-- [Nächste Aufgabe: Provider-Discovery](docs/tasks/001-provider-discovery.md)
-- [Änderungen](CHANGELOG.md)
+```sh
+cd web
+npm ci
+cd ..
+make run
+```
 
-Lokalen Start, Umgebungsvariablen und verifizierte Testbefehle mit dem ersten implementierten Slice ergänzen. Keine erfundenen Setup-Kommandos. Lokale Dokumente sind vorläufig; Hippocampus-Live-Verweise bleiben ausdrücklich unresolved, solange der Dienst nicht verbunden ist.
+http://localhost:8080 liefert die Landingpage; `/app/login` den nicht funktionsfähigen Login-Entwurf. Ohne DATABASE_URL ist `/healthz` 200 und `/readyz` absichtlich 503. Keine Env-Datei wird automatisch eingelesen. Für eine lokale DB DATABASE_URL in der aufrufenden Shell setzen; niemals die Produktivdatenbank für Tests verwenden. `.env.example` dokumentiert alle Variablen ohne Secrets. Secrets sind lokal nicht erforderlich.
+
+Der Vite-Build schreibt `internal/webembed/dist`; diese Dateien werden in das Go-Binary eingebettet und nicht versioniert. Deshalb vor Go-Build/Tests auf frischem Checkout zuerst `npm ci` und `npm run build` in `web` ausführen. Optional `npm run dev` in `web` für Frontend-HMR; öffentliche Seiten benötigen keine API.
+
+## Verifizierte Prüfungen
+
+```sh
+make web-check                 # npm ci, typecheck, lint, Vitest, Build
+make format-check vet lint test vuln
+make postgres-test             # echte disposable PostgreSQL-18-DB, Race-Test
+python3 scripts/licenses.py    # Lizenzen/Notices aktualisieren
+make build
+cd web
+npx playwright install chromium
+npm run test:e2e
+cd ..
+docker build -t energy-dashboard:p1 .
+bash scripts/container-smoke.sh
+```
+
+Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier `DOCKER_CONFIG=/tmp/energy-docker-config docker build -t energy-dashboard:p1 .`. Details, Ergebnisse und verbleibende Freigaben: [P1-Nachweis](docs/tasks/002-p1-foundation-landing.md). `go test -race ./...` überspringt den echten DB-Test ausdrücklich, wenn TEST_DATABASE_URL fehlt. `make postgres-test` führt ihn aus. `make format` formatiert Go und Vue-Quellen. Go- und Web-Gates sind in GitHub Actions vorbereitet; kein erfolgreicher CI-Lauf wird vorgetäuscht.
+
+## Betrieb und Projektgrundlagen
+
+- [Betrieb, Variablen, Railway, Rollback und Restore](docs/operations.md)
+- [Systemstand](docs/system-infra.md), [Roadmap](docs/tasks/000-v1-roadmap.md), [Changelog](CHANGELOG.md)
+- [AGENTS.md](AGENTS.md), [V1-Anforderungen](docs/trd/001-v1.md), [Architektur](docs/adr/001-v1-baseline.md)
+- [Landingpage](docs/trd/002-landing-page.md), [Betriebsanforderungen](docs/trd/003-deployment-operations.md)
+- [Provider-Discovery](docs/tasks/001-provider-discovery.md) bleibt Release-Blocker; keine bestätigte stabile Kunden-ID und keine autorisierten Live-Contracts.
+- [Kurzanleitung DE/EN](docs/manual.md)
+
+Hippocampus-Live-Verweise bleiben unresolved, solange der Dienst nicht verbunden ist. Drittanbieterhinweise unter `docs/licenses/`; keine Open-Source-Lizenz für den Anwendungscode.

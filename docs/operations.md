@@ -1,0 +1,49 @@
+# Betrieb – P1
+
+Stand 30.11.2026. Grundlage ADR-003/005 und TRD-003 D01–D10. Lokale Nachweise stehen im [P1-Task](tasks/002-p1-foundation-landing.md). Kein Produktionsdeploy in diesem Auftrag.
+
+## Konfiguration
+
+| Variable | Lokal | Produktion |
+|---|---|---|
+| APP_ENV | development, alternativ test | production explizit in Dockerfile |
+| PORT | 8080 | Railway-Port, 1–65535 |
+| DATABASE_URL | optional; ohne DB Readiness 503 | erforderlich, postgres(ql)://, sslmode=require oder verify-full |
+| SESSION_SECRET | optional, noch unbenutzt | erforderlich, Base64 von 32 Zufallsbytes |
+| CREDENTIAL_MASTER_KEY | optional, noch unbenutzt | erforderlich, unabhängige Base64-32-Byte-Zufallsbytes |
+| PUBLIC_BASE_URL | http://localhost:PORT | erforderlich, HTTPS-Origin ohne Userinfo, Pfad, Query oder Fragment |
+| TEST_DATABASE_URL | ausschließlich disposable Test-DB | niemals am Produktivservice setzen |
+
+Kein `.env`-Autoload, keine Secret-Defaults. Produktionssecrets außerhalb von Git durch Orchestrator in Railway erzeugen; nicht in Tickets, Logs oder CLI-Ausgaben kopieren. Keys noch nicht für Kundendaten nutzbar, da Auth/Sync erst später implementiert werden. Der Start bricht bei ungültiger Konfiguration bzw. nicht erreichbarer konfigurierter DB ab. DB-Details werden nicht geloggt. DB-Verbindungsbudget: 5 pro Prozess; bei mehreren Instanzen Gesamtbudget beachten.
+
+## Start und Migrationen
+
+Go startet vor HTTP innerhalb von 60 Sekunden `goose.Up` mit eingebetteten SQL-Migrationen und PostgreSQL-Session-Advisory-Lock. Parallele Prozesse serialisieren die Migration. Version 1 erzeugt nur `application_meta`; dazu goose-Versionstabelle. Keine privaten Tabellen. Bei gescheiterter Migration kein Listener; Railway startet gemäß ON_FAILURE erneut. Keine fremden/neueren Migrationen automatisch herunterstufen. Schreibrechte der Rolle nur für eigene Datenbank `ekd_board`, keine Rechte auf andere Projektdatenbanken. Schema-/SQL-Review vor Merge erforderlich.
+
+`/healthz` prüft ausschließlich den Prozess; `/readyz` pingt die DB und verlangt exakt die erwartete Migrationsversion (Timeout 2 s). Readiness ist 503 bei fehlender/ausgefallener DB oder Versionskonflikt, ohne Fehlerdetails im HTTP-Body. Railway verwendet wie beauftragt Liveness `/healthz`. Monitoring muss zusätzlich `/readyz` auswerten. Kein Provider-Polling in P1.
+
+SIGTERM/SIGINT beendet den Listener kontrolliert, wartet maximal 10 s auf Requests und schließt anschließend den DB-Pool. Noch keine SSE-Verbindungen oder River-Worker vorhanden; deren Shutdown wird mit P3/P4 ergänzt. Server: Headerlimit 1 MiB, Header-Timeout 5 s, Read/Write 15/30 s, Idle 60 s. Für SSE muss die Write-Deadline in P3 gezielt angepasst werden.
+
+## Docker und Railway
+
+`docker build -t energy-dashboard:p1 .` baut Node → Vue-dist → Go Single Binary → Alpine non-root UID 10001. Node liegt ausschließlich im Builder, Runtime enthält CA-Zertifikate und IANA-tzdata sowie Drittanbieterhinweise. Keine Secrets als Buildargs. Build ignoriert `.env` und `.git`.
+
+Bereits provisionierte Ziele laut ADR-003: Projekt `ekd-board`, production/web, Branch main, Port 8080, eigene DB/Rolle `ekd_board` im gemeinsamen PostgreSQL mit TLS über TCP-Proxy. Öffentliches Ziel: `energy-dashboard.nonnast.dev`. `railway.json` konfiguriert Dockerfile-Builder, `/healthz`, 90 s Health-Budget und fünf ON_FAILURE-Retries.
+
+Vor einem vom Orchestrator ausgeführten Push: Diff/SQL/ADR reviewen, grüne CI verlangen, Produktionsvariablen vollständig setzen, Rechtstextentwürfe prüfen. GitHub-Branchschutz/Required Checks müssen im Repository eingerichtet sein. YAML allein verhindert keinen Direktpush; Railway-Autodeploy wartet nicht automatisch auf GitHub Actions. Ohne Branchschutz wäre ein ungeprüfter Main-Push sofort öffentlich. Nach Deploy `/healthz`, `/readyz`, Landing und `/app/login`, lokale Assets, TLS/Securityheader und JSON-Logs prüfen. D09/echter Railway-Deploy bleibt hier ungetestet.
+
+## Rollback
+
+Orchestrator redeployt die vorherige bekannte grüne Railway-Version (Artefakt/Commit festhalten). Vorher DB-Schema-Kompatibilität prüfen: P1 erwartet genau Version 1, ein altes Binary kann bei neuerer DB Readiness verweigern. Migrationen nicht automatisch down ausführen. Bei inkompatiblen Änderungen Maintenance/Restore planen; kein automatisches Löschen von Daten. Anschließend Health/Ready und Smoke erneut prüfen. Railway-Rollback in diesem Auftrag nicht ausgeführt.
+
+## Backup und Restore
+
+Eigene DB `ekd_board` im gemeinsamen Service sichern, keine Vollcluster-Rücksicherung über fremde Projekte. Mit kompatiblem PostgreSQL-18-Client verschlüsselte `pg_dump --format=custom --no-owner --no-acl`-Backups in getrenntem Zugriffskontext; Verbindung und Zugangsdaten über Secret-Mechanismus, niemals im Repo. Backup vor jeder schemaändernden Veröffentlichung. Verantwortlicher, Zeitplan, Verschlüsselung, Aufbewahrung, EU-Region und Löschfristen sind vor G07 durch den Betreiber festzulegen; P1 erfindet keine Betriebszusagen.
+
+Restore zuerst in eine **separate leere Testdatenbank** mit eigener Rolle: `pg_restore --no-owner --no-acl --single-transaction`; Herkunft, Integrität, Migrationstabelle, `application_meta` und Readiness mit Testservice prüfen. Niemals `--clean` gegen gemeinsamen Cluster oder fremde Datenbank. Erst nach dokumentierter Freigabe Datenbankumschaltung und kontrollierter Service-Neustart. RPO/RTO aus einem echten Restoreversuch messen; noch kein Produktions-Backup/Restore nachgewiesen.
+
+## Schlüsselrotation und Logging
+
+P1-Secrets können unabhängig ersetzt und der Service neu gestartet werden; es existieren noch keine Sessions oder verschlüsselten Credentials. Ab P2 erzwingt SESSION_SECRET-Rotation ggf. erneuten Login; ab P4 Master-Key nur über versionierte Schlüssel, Übergangsentschlüsselung und kontrollierte Neuverschlüsselung rotieren. Master-Key außerhalb der DB sichern, nie ohne Wiederherstellungsplan überschreiben. Diese späteren Abläufe sind noch keine implementierte Funktion.
+
+JSON-slog enthält Request-ID, HTTP-Methode und Dauer, keine Pfade, Querystrings, IP-Adressen, Bodies oder Cookies. Eingehende Request-IDs werden ersetzt. Reverse-Proxy-/Railway-Logs haben eigene Datenschutz-/Retentionseinstellungen, die vor Veröffentlichung zu prüfen sind. Keine Analytics-/Trackingdienste.

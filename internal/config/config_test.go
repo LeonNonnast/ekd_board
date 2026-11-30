@@ -1,0 +1,56 @@
+package config
+
+import (
+	"encoding/base64"
+	"strings"
+	"testing"
+)
+
+func TestLoad(t *testing.T) {
+	secret := base64.StdEncoding.EncodeToString(make([]byte, 32))
+	production := map[string]string{"APP_ENV": "production", "DATABASE_URL": "postgres://example/db?sslmode=require", "SESSION_SECRET": secret, "CREDENTIAL_MASTER_KEY": secret, "PUBLIC_BASE_URL": "https://example.com"}
+	for _, tc := range []struct {
+		name  string
+		env   map[string]string
+		valid bool
+	}{
+		{"local", nil, true}, {"production", production, true}, {"missing", map[string]string{"APP_ENV": "production"}, false}, {"port", map[string]string{"PORT": "65536"}, false}, {"environment", map[string]string{"APP_ENV": "prod"}, false}, {"scheme", map[string]string{"DATABASE_URL": "https://example.com"}, false}, {"secret", map[string]string{"SESSION_SECRET": "sensitive-value"}, false}, {"url", map[string]string{"PUBLIC_BASE_URL": "https://example.com/path"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, e := Load(func(k string) string { return tc.env[k] })
+			if (e == nil) != tc.valid {
+				t.Fatalf("unexpected validation: %v", e)
+			}
+			if e != nil && strings.Contains(e.Error(), "sensitive-value") {
+				t.Fatal("secret leaked")
+			}
+			if tc.name == "local" && c.Port != "8080" {
+				t.Fatal("default port")
+			}
+		})
+	}
+	for _, key := range []string{"DATABASE_URL", "SESSION_SECRET", "CREDENTIAL_MASTER_KEY", "PUBLIC_BASE_URL"} {
+		t.Run("missing_"+key, func(t *testing.T) {
+			env := map[string]string{}
+			for k, v := range production {
+				env[k] = v
+			}
+			delete(env, key)
+			if _, err := Load(func(k string) string { return env[k] }); err == nil {
+				t.Fatal("missing production field accepted")
+			}
+		})
+	}
+	for _, patch := range []map[string]string{{"DATABASE_URL": "postgres://example/db?sslmode=disable"}, {"PUBLIC_BASE_URL": "http://example.com"}, {"CREDENTIAL_MASTER_KEY": "invalid"}} {
+		env := map[string]string{}
+		for k, v := range production {
+			env[k] = v
+		}
+		for k, v := range patch {
+			env[k] = v
+		}
+		if _, err := Load(func(k string) string { return env[k] }); err == nil {
+			t.Fatal("unsafe production config accepted")
+		}
+	}
+}
