@@ -3,6 +3,7 @@ package live
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/LeonNonnast/ekd_board/internal/provider"
@@ -26,6 +27,7 @@ type Category string
 
 const (
 	Unavailable         Category = "unavailable"
+	NoSolar             Category = "no_solar"
 	Idle                Category = "idle"
 	Supplying           Category = "supplying"
 	CoversAll           Category = "covers_all"
@@ -55,29 +57,35 @@ func snapshot(id string, d provider.Data) Snapshot {
 		out.FetchedAt = &t
 	}
 	// Always include the primary power channels: omission never becomes a zero.
-	for _, ch := range []provider.Channel{provider.PV, provider.House, provider.GridImport, provider.GridExport, provider.BatteryCharge, provider.BatteryDischarge, provider.Wallbox, provider.HeatPump, provider.HeatingRod} {
-		r := Reading{Channel: ch, Unit: provider.Watt, Quality: provider.UnavailableQuality}
+	for _, ch := range []provider.Channel{provider.PV, provider.House, provider.GridImport, provider.GridExport, provider.BatteryCharge, provider.BatteryDischarge, provider.Wallbox, provider.HeatPump, provider.HeatingRod, provider.BatterySOC} {
+		unit := provider.Watt
+		if ch == provider.BatterySOC {
+			unit = provider.Percent
+		}
+		r := Reading{Channel: ch, Unit: unit, Quality: provider.UnavailableQuality}
 		for _, s := range d.Series {
-			if s.Channel != ch || s.Unit != provider.Watt {
+			if s.Channel != ch || s.Unit != unit {
 				continue
 			}
-			out.AvailableChannels = append(out.AvailableChannels, ch)
 			if len(s.Samples) != 1 {
 				break
 			}
 			v := s.Samples[0]
 			r.Derived = v.Derived
 			r.Quality = v.Quality
-			if provider.ValueQuality(v.Value, provider.Watt) == provider.Invalid {
+			if provider.ValueQuality(v.Value, unit) == provider.Invalid {
 				r.Quality = provider.Invalid
 			}
-			if v.Quality != provider.Invalid && v.Quality != provider.UnavailableQuality && provider.ValueQuality(v.Value, provider.Watt) == provider.Complete {
+			if v.Quality != provider.Invalid && v.Quality != provider.UnavailableQuality && provider.ValueQuality(v.Value, unit) == provider.Complete {
 				n := *v.Value
 				r.Value = &n
 			} else if r.Quality != provider.Invalid {
 				r.Quality = provider.UnavailableQuality
 			}
 			break
+		}
+		if r.Value != nil || slices.Contains(d.AvailableChannels, ch) {
+			out.AvailableChannels = append(out.AvailableChannels, ch)
 		}
 		out.Readings = append(out.Readings, r)
 	}
@@ -95,6 +103,9 @@ func Decompose(readings []Reading) Flow {
 		if r.Value != nil && r.Quality == provider.Complete && provider.ValueQuality(r.Value, provider.Watt) == provider.Complete && (!r.Derived || *r.Value == 0) {
 			values[r.Channel] = *r.Value
 		}
+	}
+	if pv, ok := values[provider.PV]; ok && pv == 0 {
+		out.Category = NoSolar
 	}
 	channels := []provider.Channel{provider.PV, provider.GridImport, provider.BatteryDischarge, provider.House, provider.GridExport, provider.BatteryCharge}
 	for _, c := range channels {

@@ -9,6 +9,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"io"
 	"log"
 	"log/slog"
@@ -19,19 +20,27 @@ import (
 	"os/signal"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
 	"github.com/LeonNonnast/ekd_board/internal/auth"
 	"github.com/LeonNonnast/ekd_board/internal/db"
 	"github.com/LeonNonnast/ekd_board/internal/httpserver"
+	"github.com/LeonNonnast/ekd_board/internal/live"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/sim"
 	"github.com/LeonNonnast/ekd_board/internal/webembed"
 	"github.com/google/uuid"
 )
 
+type metrics struct {
+	Calls  atomic.Int64
+	Active atomic.Int64
+}
+
 type simulated struct {
+	stats *metrics
 	provider.Provider
 	key string
 }
@@ -46,9 +55,47 @@ func (s simulated) ListInstallations(ctx context.Context, c provider.Conditional
 	}
 	return result, err
 }
+func (s simulated) original(id string) string {
+	for _, candidate := range []string{"00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"} {
+		if uuid.NewSHA1(uuid.NameSpaceOID, []byte(s.key+candidate)).String() == id {
+			return candidate
+		}
+	}
+	return id
+}
+func (s simulated) Now(ctx context.Context, id string, c provider.Conditional) (provider.Data, error) {
+	if s.stats != nil {
+		s.stats.Calls.Add(1)
+	}
+	if strings.Contains(s.key, "livepause") {
+		return provider.Data{}, &provider.Error{Class: provider.RateLimited, RetryAt: time.Now().Add(4 * time.Minute)}
+	}
+	data, err := s.Provider.Now(ctx, s.original(id), c)
+	if strings.Contains(s.key, "stale") {
+		data.FetchedAt = time.Now().Add(-20 * time.Minute)
+	}
+	if strings.Contains(s.key, "missing") {
+		for i := range data.Series {
+			if data.Series[i].Channel == provider.PV {
+				data.Series[i].Samples[0].Value = nil
+				data.Series[i].Samples[0].Quality = provider.UnavailableQuality
+			}
+		}
+	}
+	return data, err
+}
+func (s simulated) History(ctx context.Context, id string, q provider.Query, c provider.Conditional) (provider.Data, error) {
+	return s.Provider.History(ctx, s.original(id), q, c)
+}
 func factory(key string) provider.Provider {
-	c := sim.Config{Profile: sim.PVBattery, Now: time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)}
+	c := sim.Config{Profile: sim.PVBattery, Now: time.Now().UTC()}
 	switch {
+	case strings.Contains(key, "nur_pv"):
+		c.Profile = sim.PVOnly
+	case strings.Contains(key, "wallbox"):
+		c.Profile = sim.AllDevices
+	case strings.Contains(key, "nacht"):
+		c.Profile = sim.Night
 	case strings.Contains(key, "multiple"):
 		c.Profile = sim.Multiple
 	case strings.Contains(key, "invalid"):
@@ -82,6 +129,9 @@ func run() error {
 	}
 	var mu sync.Mutex
 	sessions := map[string]*auth.Service{}
+	counters := map[string]*metrics{}
+	streams := live.New()
+	defer streams.Close()
 	defer func() {
 		for _, s := range sessions {
 			s.Close()
@@ -89,7 +139,7 @@ func run() error {
 	}()
 	guard := func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !strings.HasPrefix(r.URL.Path, "/v1/") {
+			if !strings.HasPrefix(r.URL.Path, "/v1/") && r.URL.Path != "/__e2e/stats" {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -98,6 +148,17 @@ func run() error {
 			h := sha256.Sum256([]byte(id))
 			id = hex.EncodeToString(h[:])
 			mu.Lock()
+			stats := counters[id]
+			if stats == nil {
+				stats = &metrics{}
+				counters[id] = stats
+			}
+			if r.URL.Path == "/__e2e/stats" {
+				mu.Unlock()
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]int64{"calls": stats.Calls.Load(), "active": stats.Active.Load()})
+				return
+			}
 			s := sessions[id]
 			if s == nil {
 				key := make([]byte, 32)
@@ -107,17 +168,22 @@ func run() error {
 					return
 				}
 				var e error
-				s, e = auth.New(database, "https://127.0.0.1:18443", key, factory)
+				s, e = auth.New(database, "https://127.0.0.1:18443", key, func(key string) provider.Provider { p := factory(key).(simulated); p.stats = stats; return p })
 				clear(key)
 				if e != nil {
 					mu.Unlock()
 					http.Error(w, "setup", 500)
 					return
 				}
+				s.OnRevoke(streams.Revoke)
 				sessions[id] = s
 			}
 			mu.Unlock()
-			s.Middleware(next).ServeHTTP(w, r)
+			if strings.HasSuffix(r.URL.Path, "/live/events") {
+				stats.Active.Add(1)
+				defer stats.Active.Add(-1)
+			}
+			s.Middleware(streams.Middleware(s.LiveGrant)(next)).ServeHTTP(w, r)
 		})
 	}
 	handler := httpserver.New(webembed.Files(), database.PingContext, slog.New(slog.NewTextHandler(io.Discard, nil)), false, guard)

@@ -3,6 +3,7 @@ import { computed, watch, ref, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import Dashboard from "./Dashboard.vue";
 import SupportDetails from "../components/SupportDetails.vue";
 import { ApiError, getInstallations, getMe } from "../api/client";
 const router = useRouter();
@@ -56,7 +57,23 @@ function choose(id: string) {
 }
 </script>
 <template>
-  <main id="main" class="login-page connected-page">
+  <Dashboard
+    v-if="route.path !== '/app/anlagen' && selected && !error"
+    :key="selected.id"
+    :installation="selected"
+    :authorized="me.data.value?.account.access === 'authorized'"
+    :multiple="(installations.data.value?.length ?? 0) > 1"
+    :name="
+      selected.name ||
+        t('auth.system', {
+          number:
+            (installations.data.value?.findIndex(
+              (item) => item.id === selected?.id,
+            ) ?? 0) + 1,
+        })
+    "
+  />
+  <main v-else id="main" class="login-page connected-page">
     <template v-if="!error && installations.data.value?.length">
       <template v-if="route.path === '/app/anlagen'">
         <h1>{{ t("auth.choose") }}</h1>
@@ -71,30 +88,6 @@ function choose(id: string) {
             </button>
           </li>
         </ul>
-      </template>
-      <template v-else>
-        <h1>{{ t("auth.connected") }}</h1>
-        <p>
-          {{
-            selected?.name ||
-              t("auth.system", {
-                number:
-                  (installations.data.value?.findIndex(
-                    (item) => item.id === selected?.id,
-                  ) ?? 0) + 1,
-              })
-          }}
-        </p>
-        <RouterLink
-          v-if="installations.data.value.length > 1"
-          class="text-link"
-          to="/app/anlagen"
-        >{{ t("auth.changeSystem") }}</RouterLink>
-        <nav class="app-bottom-nav" :aria-label="t('auth.now')">
-          <RouterLink to="/app/jetzt" aria-current="page">{{
-            t("auth.now")
-          }}</RouterLink>
-        </nav>
       </template>
     </template>
     <div

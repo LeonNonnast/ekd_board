@@ -18,3 +18,5 @@ Ein Anlagenbesitzer meldet sich mit einem persönlichen EKD-Key an und sieht aus
 - SSE mit Reconnect und Scope-Entzug funktioniert; UI/Hilfe/Fehler vollständig DE/EN und mobil bedienbar.
 
 Abhängigkeiten: [ADR-001](../adr/001-v1-baseline.md), [TRD-001 R01/R04–R06](../trd/001-v1.md). Erster unabhängig reviewbarer Task: [TASK-001](../tasks/001-provider-discovery.md). Servernachweis: [TASK-011](../tasks/011-live-sse.md), [ADR-019](../adr/019-live-sse-koordinator.md). Feature erst mit vollständiger Abnahme erledigt.
+
+P4-T3-Implementierungsnachweis: [TASK-013](../tasks/013-jetzt-dashboard.md), [ADR-021](../adr/021-jetzt-native-tageswerte.md). Jetzt/S06 mit sichtbarkeitsgebundenem SSE, nativen Tagesreihen und Qualität, Flussliste, Abrufalter, Batterie/Geräten sowie kontogebundener Darstellung. Keine neue Migration oder Abhängigkeit; keine persistierten LIVE-Messwerte. Lokale Nachweise und verbleibende Freigaben stehen im Task.

@@ -45,8 +45,12 @@ func TestLiveFlowDecomposition(t *testing.T) {
 		r := readings(0, 200, 200, 0, 0, 0)
 		r[idx].Value = nil
 		r[idx].Quality = provider.UnavailableQuality
-		if Decompose(r).Category != "unavailable" {
-			t.Fatalf("missing channel %d assumed zero", idx)
+		expected := Unavailable
+		if idx != 0 {
+			expected = NoSolar
+		}
+		if got := Decompose(r); got.Category != expected || len(got.Edges) != 0 {
+			t.Fatalf("missing channel %d produced an allocation: %+v", idx, got)
 		}
 	}
 	// A real zero is preserved; an absent battery remains null in the payload.

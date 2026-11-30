@@ -179,6 +179,7 @@ const (
 	FlowSummaryCategoryExporting           FlowSummaryCategory = "exporting"
 	FlowSummaryCategoryGridSupply          FlowSummaryCategory = "grid_supply"
 	FlowSummaryCategoryIdle                FlowSummaryCategory = "idle"
+	FlowSummaryCategoryNoSolar             FlowSummaryCategory = "no_solar"
 	FlowSummaryCategorySupplying           FlowSummaryCategory = "supplying"
 	FlowSummaryCategoryUnavailable         FlowSummaryCategory = "unavailable"
 )
@@ -197,6 +198,8 @@ func (e FlowSummaryCategory) Valid() bool {
 	case FlowSummaryCategoryGridSupply:
 		return true
 	case FlowSummaryCategoryIdle:
+		return true
+	case FlowSummaryCategoryNoSolar:
 		return true
 	case FlowSummaryCategorySupplying:
 		return true
@@ -284,12 +287,15 @@ func (e Language) Valid() bool {
 
 // Defines values for LiveReadingUnit.
 const (
-	LiveReadingUnitW LiveReadingUnit = "W"
+	LiveReadingUnitPercent LiveReadingUnit = "%"
+	LiveReadingUnitW       LiveReadingUnit = "W"
 )
 
 // Valid indicates whether the value is a known member of the LiveReadingUnit enum.
 func (e LiveReadingUnit) Valid() bool {
 	switch e {
+	case LiveReadingUnitPercent:
+		return true
 	case LiveReadingUnitW:
 		return true
 	default:
@@ -1044,8 +1050,10 @@ type Period string
 
 // Preferences Ordered cards and display presets only; no calculations. Persisted only for continuity-authorized accounts.
 type Preferences struct {
-	DisplayMode PreferencesDisplayMode `json:"displayMode"`
-	HomeLayout  []struct {
+	// ArrivalDismissed Account-scoped dismissal of the one-time live explanation.
+	ArrivalDismissed *bool                  `json:"arrivalDismissed,omitempty"`
+	DisplayMode      PreferencesDisplayMode `json:"displayMode"`
+	HomeLayout       []struct {
 		CardId  string `json:"cardId"`
 		Visible bool   `json:"visible"`
 	} `json:"homeLayout"`
@@ -1069,6 +1077,9 @@ type Series struct {
 		MaxGapSeconds *int               `json:"maxGapSeconds,omitempty"`
 		Method        SeriesSeriesMethod `json:"method"`
 		Points        []SeriesPoint      `json:"points"`
+
+		// Total Unknown values are null, never zero. unavailable/invalid require null. Units are explicit; monetary totals use Money, tariff rates use TariffRate.
+		Total *Value `json:"total,omitempty"`
 	} `json:"series"`
 
 	// Window Half-open [start,end); local period boundaries converted to UTC. Week starts Monday; date selects containing period.

@@ -4,6 +4,12 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 30.11.2026 – P4-T3 Jetzt-Dashboard
+
+- feat: Jetzt mit backendbasiertem Live-Satz, Energiefluss und Liste, Detail-Sheet, Abrufalter und Aktualisieren; EventSource nur bei sichtbarem Online-Tab, Backoff und Sitzungsschutz.
+- feat: native Tagesenergie mit Qualität/Intervall-Coverage, bedienbarer Tagesgrafik und Tabelle; Batterie und belegte Geräte mit Tagesenergie. Konto-Persistenz der einmaligen Erklärung, Darstellungs-Presets und Kartenauswahl.
+- test: echte Auth/PostgreSQL/SSE im Simulator-E2E, mehrere Geräteprofile, Nacht/Lücken/Alter/Abrufpause/Offline, Sichtbarkeitszähler und ein gemeinsamer Upstream-Abruf für zwei Tabs. ADR-021/TASK-013 dokumentieren Entscheidungen und lokale Nachweise.
+
 ## Unreleased
 
 - feat: lokale App-Bausteine für Navigation, priorisierte Statusbänder, ehrliche Zahlen, Erklärfenster, Fehler, Ladezustände und Themes. DE/EN, Kontrast-/Tokenprüfung und Entwicklungs-/Test-Storyboard mit Komponenten-/Browserprüfungen; ADR-020/TASK-012. Keine neue Dependency oder öffentliche Funktion.

@@ -18,6 +18,10 @@ import (
 // LiveGrant exposes no credential. Check fences each emission under the same
 // mutex as logout/rotation, and refreshes the caller's own scope before use.
 func (s *Service) LiveGrant(r *http.Request, id string) (live.Grant, error) {
+	return s.dataGrant(r, id, nil)
+}
+
+func (s *Service) dataGrant(r *http.Request, id string, query *provider.Query) (live.Grant, error) {
 	access, ok := FromContext(r.Context())
 	internal, err := uuid.Parse(id)
 	if !ok || err != nil {
@@ -80,6 +84,16 @@ func (s *Service) LiveGrant(r *http.Request, id string) (live.Grant, error) {
 		return emit()
 	}
 	g.Check = check
+	priority := budget.Live
+	if query != nil {
+		priority = budget.History
+	}
+	fetch := func(ctx context.Context, p provider.Provider, cond provider.Conditional) (provider.Data, error) {
+		if query != nil {
+			return p.History(ctx, external.String(), *query, cond)
+		}
+		return p.Now(ctx, external.String(), cond)
+	}
 	g.Fetch = func(ctx context.Context) (data provider.Data, fetchErr error) {
 
 		if e := check(ctx, func() error { return nil }); e != nil {
@@ -112,9 +126,9 @@ func (s *Service) LiveGrant(r *http.Request, id string) (live.Grant, error) {
 				return provider.Data{}, e
 			}
 			var d provider.Data
-			e = s.providerCallWithPriority(ctx, string(key), accounts, budget.Live, func() error {
+			e = s.providerCallWithPriority(ctx, string(key), accounts, priority, func() error {
 				var e error
-				d, e = s.factory(string(key)).Now(ctx, external.String(), provider.Conditional{})
+				d, e = fetch(ctx, s.factory(string(key)), provider.Conditional{})
 				return e
 			})
 			var limited *throttled
@@ -123,11 +137,11 @@ func (s *Service) LiveGrant(r *http.Request, id string) (live.Grant, error) {
 			}
 			return d, e
 		}
-		client, e := s.liveCache.Bind(s.factory(string(key)), cached.Access{Account: account, Context: access.SessionHash, Generation: 1, Until: earliest(session.ExpiresIdle, session.ExpiresAbs), Authorize: func(ctx context.Context, _ string) error { return check(ctx, func() error { return nil }) }}, budget.Live)
+		client, e := s.liveCache.Bind(s.factory(string(key)), cached.Access{Account: account, Context: access.SessionHash, Generation: 1, Until: earliest(session.ExpiresIdle, session.ExpiresAbs), Authorize: func(ctx context.Context, _ string) error { return check(ctx, func() error { return nil }) }}, priority)
 		if e != nil {
 			return provider.Data{}, e
 		}
-		return client.Now(ctx, external.String(), provider.Conditional{})
+		return fetch(ctx, client, provider.Conditional{})
 	}
 	return g, nil
 }

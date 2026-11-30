@@ -412,6 +412,11 @@ export interface components {
             theme: "system" | "light" | "dark";
             /** @enum {string} */
             displayMode: "simple" | "detailed" | "analysis";
+            /**
+             * @description Account-scoped dismissal of the one-time live explanation.
+             * @default false
+             */
+            arrivalDismissed: boolean;
             homeLayout: {
                 cardId: string;
                 visible: boolean;
@@ -479,7 +484,7 @@ export interface components {
             channel: components["schemas"]["Channel"];
             value: number | null;
             /** @enum {string} */
-            unit: "W";
+            unit: "W" | "%";
             quality: components["schemas"]["Quality"];
             /** @description Direction depends on an unconfirmed provider assumption. */
             derived: boolean;
@@ -487,7 +492,7 @@ export interface components {
         /** @description Only uniquely determined balanced flows are emitted. Unknown devices or ambiguous source attribution yield unavailable, never an invented allocation. */
         FlowSummary: {
             /** @enum {string} */
-            category: "unavailable" | "idle" | "supplying" | "covers_all" | "covers_all_and_charges" | "exporting" | "grid_supply" | "battery_supply";
+            category: "unavailable" | "no_solar" | "idle" | "supplying" | "covers_all" | "covers_all_and_charges" | "exporting" | "grid_supply" | "battery_supply";
             edges: {
                 /** @enum {string} */
                 source: "solar" | "grid" | "battery";
@@ -587,6 +592,7 @@ export interface components {
                 /** @enum {string} */
                 method: "native" | "integration";
                 maxGapSeconds?: number;
+                total?: components["schemas"]["Value"];
                 points: components["schemas"]["SeriesPoint"][];
             }[];
         };

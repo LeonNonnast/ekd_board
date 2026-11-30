@@ -55,3 +55,9 @@ SELECT account_id FROM credential_verifier WHERE version = $1 AND verifier = $2 
 
 -- name: RecoveryUntil :one
 SELECT recovery_until FROM provider_budget_guard WHERE singleton = true;
+
+-- name: GetPreferences :one
+SELECT value FROM preferences WHERE account_id = $1;
+
+-- name: SavePreferences :exec
+UPDATE preferences SET value = sqlc.arg(value)::jsonb || jsonb_build_object('arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE((sqlc.arg(value)::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1;

@@ -275,6 +275,8 @@ TRD: TRD-001 R06; TRD-004 U01, U04, U05, U15, U17, U18, U44–U47, U51, U53–U5
 
 ### P4-T3: Seite „Jetzt“ (S05/S06): Live-Satz, Energiefluss, Heute bisher, Batterie, Geräte
 
+Implementierungs-/Gate-Nachweis: [TASK-013](013-jetzt-dashboard.md), [ADR-021](../adr/021-jetzt-native-tageswerte.md); Orchestrator-Review ausstehend.
+
 Repo: /home/leonnonnast/workspaces/private.nonnast.dev.ekd_board. TRD-004 §3.4, 3.6 (U30), S05/S06, F4, ADR-009, die Bausteine aus P4-T2 und die SSE-Schemas lesen.
 
 ZIEL: Die Antwort auf „Was macht meine Anlage gerade, und war heute ein guter Tag?“ ist ohne Scrollen sichtbar.

@@ -36,7 +36,7 @@ test('F1 phone help → paste → one installation, with no tutorial or consent'
   await expect(page.locator('#api-key')).toHaveValue(key);
   await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/jetzt$/);
-  await expect(page.getByRole('heading', { name: 'Anlage verbunden' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Anlage 1', exact: true })).toBeVisible();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await context.close();
 });
@@ -188,7 +188,7 @@ for (const [name, profile] of [
         }
         if (screen === 'connected') {
           await page.locator('.installation-card').first().click();
-          await expect(page.getByRole('heading', { name: 'Anlage verbunden' })).toBeVisible();
+          await expect(page.getByRole('heading', { name: 'Anlage 1', exact: true })).toBeVisible();
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         const targets = await page.locator('button:visible, select:visible, main a:visible, summary:visible').evaluateAll(nodes => nodes.map(node => ({ width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })));

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { formatTime, formatValue } from "./format";
 describe("U04 display formatting without energy calculations", () => {
   it.each([
+    [1000, "W", "1,0 kW", "1.0 kW"],
+    [500, "Wh", "0,5 kWh", "0.5 kWh"],
     [3.24, "kW", "3,2 kW", "3.2 kW"],
     [1234.4, "kWh", "1.234 kWh", "1,234 kWh"],
     [9.44, "kWh", "9,4 kWh", "9.4 kWh"],

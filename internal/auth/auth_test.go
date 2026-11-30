@@ -692,7 +692,7 @@ func TestSlowHandlerDoesNotBlockSessionsAndLogoutFencesOutput(t *testing.T) {
 	}))
 	done := make(chan *httptest.ResponseRecorder, 1)
 	go func() {
-		r := httptest.NewRequest("GET", origin+"/v1/preferences", nil)
+		r := httptest.NewRequest("GET", origin+"/v1/export", nil)
 		r.AddCookie(c)
 		w := httptest.NewRecorder()
 		w.Header().Set("X-Request-ID", "test-fenced-handler")

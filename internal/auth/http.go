@@ -169,7 +169,9 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 		// Handlers may perform slow I/O. Fence their buffered output after logout,
 		// rotation, expiry or a concurrent scope change without holding mu during I/O.
 		response := &privateResponse{header: w.Header().Clone()}
-		next.ServeHTTP(response, r)
+		if !s.productRoutes(response, r) {
+			next.ServeHTTP(response, r)
+		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		current, key, err := s.loadHash(ctx, dispatched.IDHash)

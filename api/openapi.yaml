@@ -1227,6 +1227,10 @@ components:
           - simple
           - detailed
           - analysis
+        arrivalDismissed:
+          type: boolean
+          default: false
+          description: Account-scoped dismissal of the one-time live explanation.
         homeLayout:
           type: array
           items:
@@ -1370,7 +1374,7 @@ components:
           nullable: true
         unit:
           type: string
-          enum: [W]
+          enum: [W, "%"]
         quality:
           $ref: '#/components/schemas/Quality'
         derived:
@@ -1384,7 +1388,7 @@ components:
       properties:
         category:
           type: string
-          enum: [unavailable, idle, supplying, covers_all, covers_all_and_charges, exporting, grid_supply, battery_supply]
+          enum: [unavailable, no_solar, idle, supplying, covers_all, covers_all_and_charges, exporting, grid_supply, battery_supply]
         edges:
           type: array
           items:
@@ -1600,6 +1604,8 @@ components:
               maxGapSeconds:
                 type: integer
                 minimum: 0
+              total:
+                $ref: '#/components/schemas/Value'
               points:
                 type: array
                 items:

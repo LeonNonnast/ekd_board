@@ -25,6 +25,7 @@ const router = createRouter({
     },
     {
       path: "/app/jetzt",
+      meta: { appShell: true },
       component: () => import("./views/Installations.vue"),
     },
     {

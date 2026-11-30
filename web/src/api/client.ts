@@ -71,3 +71,39 @@ export const getMe = (signal?: AbortSignal) =>
   request<Me>("/v1/me", { signal });
 export const getInstallations = (signal?: AbortSignal) =>
   request<Installation[]>("/v1/installations", { signal });
+export type Preferences = components["schemas"]["Preferences"];
+export type Series = components["schemas"]["Series"];
+export const getPreferences = (signal?: AbortSignal) =>
+  request<Preferences>("/v1/preferences", { signal });
+export const savePreferences = (value: Preferences, signal?: AbortSignal) =>
+  request<Preferences>("/v1/preferences", {
+    method: "PUT",
+    signal,
+    headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+    body: JSON.stringify(value),
+  });
+export const getToday = (
+  id: string,
+  signal?: AbortSignal,
+  channels = ["pv", "total_load", "grid_import", "grid_export"],
+) => {
+  const date = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  return request<Series>(
+    `/v1/installations/${encodeURIComponent(id)}/series?period=day&date=${date}&channels=${channels.join(",")}`,
+    { signal },
+  );
+};
+export const refreshLive = (id: string, signal?: AbortSignal) =>
+  request<components["schemas"]["LiveEvent"]>(
+    `/v1/installations/${encodeURIComponent(id)}/live/refresh`,
+    {
+      method: "POST",
+      signal,
+      headers: { "X-CSRF-Protection": "1", "X-User-Activity": "1" },
+    },
+  );

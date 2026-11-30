@@ -46,3 +46,5 @@ SSE und manueller Refresh hinter Auth angeschlossen; ein bedarfsgesteuerter Poll
 ## P4-T2 App-Bausteine (30.11.2026)
 
 Wiederverwendbare lokale Vue-Komponenten, Themes und Kontrastprüfung, Storyboard ausschließlich DEV/test. Keine Änderung der privaten API oder der Datenhaltung. [ADR-020](adr/020-app-bausteine.md), [TASK-012](tasks/012-app-bausteine.md).
+
+P4-T3-Implementierungsnachweis: [TASK-013](tasks/013-jetzt-dashboard.md), [ADR-021](adr/021-jetzt-native-tageswerte.md). Jetzt/S06 mit sichtbarkeitsgebundenem SSE, nativen Tagesreihen und Qualität, Flussliste, Abrufalter, Batterie/Geräten sowie kontogebundener Darstellung. Keine neue Migration oder Abhängigkeit; keine persistierten LIVE-Messwerte. Lokale Nachweise und verbleibende Freigaben stehen im Task.

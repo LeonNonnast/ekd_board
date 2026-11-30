@@ -1,0 +1,31 @@
+# ADR-021: Jetzt-Ansicht und native Tageswerte
+
+Status: im beauftragten P4-T3-Umfang implementiert, 30.11.2026; Orchestrator-Review ausstehend. Grundlage: ADR-006/009/015/018/019/020, TRD-001 R05/R06 und TRD-004 S05/S06.
+
+## Kontext
+
+Die bisherige Ankunft bestätigt ausschließlich die Verbindung. S05 braucht verständliche aktuelle Werte und Tagesenergie, ohne die KPI-Engine aus P5 vorwegzunehmen. EKD-Batterierichtung und Geräteinklusion bleiben unbestätigt; fehlende Kanäle sind keine Null und kein Geräteinventar.
+
+## Entscheidung
+
+`/app/jetzt` verwendet die vorhandene AppShell und den gleichnamigen Anlagenkontext. Ein optionaler Aktionsslot in der AppShell platziert Aktualisieren auf Smartphones in der unteren Navigation im Daumenbereich; ab Tablet steht die Aktion neben der Abrufzeit. Ein seiteneigener EventSource sendet das Same-Origin-Sitzungscookie. `visibilitychange`, `pagehide`, Offline und Unmount schließen den Stream und seine Retry-Timer; sichtbare Wiederkehr öffnet einen neuen Snapshot-Stream. Fehler warten 1/2/4/8/16/30 Sekunden, danach höchstens alle 30 Sekunden. Nach drei Fehlern prüft `/me` zusätzlich die Sitzung, da EventSource HTTP-Fehlercodes vor Streamöffnung nicht zugänglich macht. Terminale Berechtigungsereignisse beenden den Controller, leeren Daten und führen zur Anmeldung. IDs werden pro Verbindung als BigInt auf strikt steigende Werte geprüft; verspätete Events geschlossener Verbindungen werden verworfen. Keine Messdaten im Query-Cache oder Browser-Storage.
+
+Satz und Flusspfeile stammen aus der Backend-Kategorie/Zerlegung. Ergänzende Kategorie `no_solar` sagt allein aus, dass ein gültiger Solarwert genau null ist; sie bestätigt keine unbekannten Batterie-/Gerätekanäle und erzeugt keine Kanten. Diagrammrichtung, Pfeilbeschriftung und Stärke verwenden ausschließlich Backend-Kanten. Ohne eindeutige Zerlegung werden Knotenwerte und ein Hinweis auf die unbekannte Aufteilung gezeigt. Nicht-null Momentanwerte oder explizite Provider-Fähigkeit belegen verfügbare Kanäle; ein null-Gerätefeld allein blendet keine leere Gerätekarte ein. Batterie-Füllstand wird einschließlich Einheit `%` im SSE-Vertrag übertragen. Gerätewerte sind Untereinträge zum Haus, werden nicht zu dessen Leistung addiert.
+
+CSS animiert ausschließlich das Strichmuster bestätigter Pfeile und nur bei `prefers-reduced-motion: no-preference`. GSAP wird auf der Dashboard-Route nicht importiert: eine einfache gerichtete Strichbewegung benötigt weder Timeline noch ScrollTrigger. Keine neue Abhängigkeit oder Lizenz. Die Listenalternative sowie ein natives Detail-Sheet zeigen dieselben Werte. Relative Zeit bezeichnet ausdrücklich den Abruf, keine unbelegte Provider-Messzeit; absolute Zeit steht im Sheet, Tooltip und zugänglichen Zeitlabel.
+
+`GET /series` implementiert vorerst nur `period=day`, lokale `date` und native Wh-Kanäle pv/total_load/grid_import/grid_export. Die bereits belegten optionalen Gerätekanäle wallbox/heat_pump/heating_rod verwenden ausschließlich bei angeforderter Geräteansicht zusätzlich `history/consumption/work`. Common und Consumption bleiben getrennte, jeweils budgetierte Requests; der Adapter behält native Geräteintervalle bei. Scope, Priorität History, privater RAM-Cache, Widerruf und Output-Fence werden aus dem bisherigen Auth-/Cachepfad wiederverwendet; isoliertes LIVE erhält keine gespeicherten Daten. Keine neue Route oder Datenbanktabelle.
+
+`Series.series[].total` ergänzt den Vertrag optional um Summe/Qualität/Coverage. Die Umsetzung addiert ausschließlich native Wh-Intervalle, keine W-Integration, Schätzung oder Aufteilung eines noch nicht abgeschlossenen Buckets. Der laufende Zeitraum endet beim Serverabruf; spätere Intervalle werden ausgeschlossen. Lücken ergeben Teilwerte, Überlappungen/ungültige Werte ungültige Summen und ausgeblendete Punkte. Coverage ist gültige Intervalldauer geteilt durch angeforderte Dauer; ein intern bereits partielles Intervall trägt Energie als Untergrenze, aber keine fälschlich vollständige Dauer bei. Fehlende Kanäle liefern null/unavailable. P5 ersetzt die vorläufige Summenabbildung durch die versionierte Engine. Kein „selbst genutzt“, Tagesurteil, Vergleich oder Ersparnis ohne bestätigte Basis.
+
+Die Mini-Tagesgrafik zeichnet nur übergebene native Intervalle; ein mindestens 48 px hoher Schieber wählt per Touch/Tastatur einen Abschnitt. Tabellen ordnen Kanäle nach identischen Intervallgrenzen zu, niemals nach ihrem Arrayindex. Als reine Formatierung ergänzt der vorhandene Zahlenformatierer W→kW und Wh→kWh (fester Faktor 1000); dies erweitert ADR-020s bisher ausschließlich bereits skalierte Anzeige. Es entstehen keine Energie-, Bilanz- oder KPI-Formeln im Browser.
+
+`GET/PUT /preferences` nutzt die vorhandene kontogebundene JSONB-Tabelle mit sqlc, zusätzlich optional `arrivalDismissed`. Kein Schemawechsel. Nur kontinuitätsautorisierte Konten erhalten Einstellungen. Die Merkflag wird serverseitig monoton per OR gesetzt, damit ein alter Tab sie nicht zurücksetzt. Der kurze Einstellungscommit prüft unter dem Auth-Mutex die aktuelle Sitzung und serialisiert mit Logout/Rotation; Antworten unterliegen außerdem dem bisherigen Fence. Keine Provider-I/O unter diesem Lock. Darstellungs-Presets und Kartenauswahl bleiben reine Darstellung: Einfach mit eingeklappten Details, Ausführlich zusätzlich mit Flussliste, Analyse mit geöffneter Intervalltabelle. Grundkarten und Hauptaussagen verwenden identische Serverwerte.
+
+## Alternativen
+
+Provider-Gesamtsumme zusätzlich zur Timeline laden: zusätzlicher Budgetverbrauch; eine Summe allein belegt keine lückenlose Dauer und kann bei null-Timelines irreführend null sein. Deshalb native Intervalle einmal laden und sicher summieren. Gerätedaten ohne Nachfrage abrufen: widerspricht ADR-009. Verdecktes EventSource weiterlaufen lassen: erzeugt falsche Live-Nachfrage. Private Werte in Browser-Storage aufbewahren: widerspricht LIVE.
+
+## Konsequenzen
+
+Keine Migration oder zusätzliche Laufzeitabhängigkeit. Zusätzliche Geräteenergie kostet nur bei belegten Geräten einen eigenen History-Aufruf; alle Kosten teilen das bestehende Kontobudget. Keine Freischaltung von Monats-/Geld-/Sync-/Vergleichsfunktionen. Vollständige Verlaufansicht, KPI-Engine und Kontoeinstellungsseite verbleiben bei ihren Folgetasks. Aktuelle Nachweise und Grenzen: [TASK-013](../tasks/013-jetzt-dashboard.md).

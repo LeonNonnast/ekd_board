@@ -202,6 +202,17 @@ func (q *Queries) FindAccounts(ctx context.Context, scope string) ([]uuid.UUID, 
 	return items, nil
 }
 
+const getPreferences = `-- name: GetPreferences :one
+SELECT value FROM preferences WHERE account_id = $1
+`
+
+func (q *Queries) GetPreferences(ctx context.Context, accountID uuid.UUID) (json.RawMessage, error) {
+	row := q.db.QueryRowContext(ctx, getPreferences, accountID)
+	var value json.RawMessage
+	err := row.Scan(&value)
+	return value, err
+}
+
 const listScopedInstallations = `-- name: ListScopedInstallations :many
 SELECT id, external_uuid FROM installation WHERE account_id = $1 AND external_uuid = ANY(string_to_array($2::text, ',')::uuid[]) ORDER BY id
 `
@@ -309,6 +320,20 @@ type RotateSessionParams struct {
 
 func (q *Queries) RotateSession(ctx context.Context, arg RotateSessionParams) error {
 	_, err := q.db.ExecContext(ctx, rotateSession, arg.IDHash, arg.IDHash_2, arg.RotatedAt)
+	return err
+}
+
+const savePreferences = `-- name: SavePreferences :exec
+UPDATE preferences SET value = $2::jsonb || jsonb_build_object('arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE(($2::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1
+`
+
+type SavePreferencesParams struct {
+	AccountID uuid.UUID
+	Value     json.RawMessage
+}
+
+func (q *Queries) SavePreferences(ctx context.Context, arg SavePreferencesParams) error {
+	_, err := q.db.ExecContext(ctx, savePreferences, arg.AccountID, arg.Value)
 	return err
 }
 

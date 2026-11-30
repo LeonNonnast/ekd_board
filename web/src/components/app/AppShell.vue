@@ -66,6 +66,7 @@ const paths = {
           :to="`/app/${destination}`"
         ><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg><span>{{ t(`ui.nav.${destination}`) }}</span></RouterLink>
       </template>
+      <slot name="primary-action" />
     </nav>
     <main id="main" class="app-content">
       <StatusBand
