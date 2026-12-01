@@ -925,9 +925,10 @@ paths:
           description: Successful private response.
           headers: *id004
           content:
-            application/json:
+            application/zip:
               schema:
-                $ref: '#/components/schemas/Export'
+                type: string
+                format: binary
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2180,76 +2181,8 @@ components:
           format: date-time
           pattern: Z$
           nullable: true
-        data:
-          type: object
-          additionalProperties: false
-          properties:
-            account:
-              $ref: '#/components/schemas/Account'
-            preferences:
-              $ref: '#/components/schemas/Preferences'
-            installations:
-              type: array
-              items:
-                $ref: '#/components/schemas/Installation'
-            settings:
-              type: array
-              items:
-                type: object
-                additionalProperties: false
-                properties:
-                  installationId:
-                    type: string
-                    format: uuid
-                  settings:
-                    $ref: '#/components/schemas/Settings'
-                  tariffs:
-                    $ref: '#/components/schemas/Tariffs'
-                required:
-                - installationId
-                - settings
-                - tariffs
-            syncConsent:
-              $ref: '#/components/schemas/SyncConsent'
-            measurements:
-              type: array
-              items:
-                type: object
-                additionalProperties: false
-                properties:
-                  installationId:
-                    type: string
-                    format: uuid
-                  series:
-                    $ref: '#/components/schemas/Series'
-                required:
-                - installationId
-                - series
-            kpis:
-              type: array
-              items:
-                type: object
-                additionalProperties: false
-                properties:
-                  installationId:
-                    type: string
-                    format: uuid
-                  kpis:
-                    $ref: '#/components/schemas/Kpis'
-                required:
-                - installationId
-                - kpis
-          required:
-          - account
-          - preferences
-          - installations
-          - settings
-          - syncConsent
-          - measurements
-          - kpis
       required:
       - id
       - state
       - expiresAt
-      description: Tenant and current scope bound JSON export. Data present only when ready. Includes retained data
-        and reproducibility metadata, never keys/session hashes/verifiers. No public download URLs.
+      description: Tenant and full current scope bound ZIP export, synchronously prepared with a 32 MiB uncompressed CSV limit. At most four five-minute archives in process memory, one per account. GET returns the ZIP. No keys, session hashes, verifiers or public download URLs.

@@ -1,6 +1,39 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    myData: {
+      exportFailed:
+        "Die Datei konnte nicht vorbereitet werden. Versuchen Sie es erneut. Für Exporte über 32 MB wenden Sie sich an moin(at)nonnast(dot)dev.",
+      deleteFailed:
+        "Wir konnten den Abschluss nicht bestätigen. Bitte prüfen Sie Ihre Anmeldung oder wenden Sie sich an moin(at)nonnast(dot)dev.",
+      title: "Meine Daten",
+      export: "Daten herunterladen",
+      preparing: "Wird vorbereitet …",
+      ready: "Fertig – Datei herunterladen",
+      expiry:
+        "ZIP mit Einstellungen, Strompreisen, Einwilligungen und aufbewahrten Messwerten. Der Download ist fünf Minuten gültig und erfordert Ihre Anmeldung. Bis zu 32 MB; bei größeren Beständen wenden Sie sich bitte an moin(at)nonnast(dot)dev.",
+      expired:
+        "Der Download ist abgelaufen. Sie können ihn erneut vorbereiten.",
+      erase: "Alles löschen",
+      listIntro:
+        "Wir löschen Ihr Konto und die folgenden Daten auf unseren Servern:",
+      items: {
+        account: "Anlagenzuordnung, Einstellungen und Strompreise",
+        readings: "Aufbewahrte Messwerte und Einwilligungen",
+        credentials: "Gespeicherte Schlüssel und alle Anmeldungen",
+        jobs: "Abrufaufträge, Zwischenspeicher und Downloads",
+      },
+      provider:
+        "Ihre Anlage und Ihre Daten bei EKD bleiben erhalten. Betriebsereignisse behalten wir ohne Kontobezug.",
+      backups:
+        "Eine bestätigte Löschfrist für Sicherungskopien liegt noch nicht vor. Auskunft erhalten Sie unter moin(at)nonnast(dot)dev.",
+      continue: "Weiter zur Bestätigung",
+      confirm: "Ich möchte mein Konto mit allen Daten löschen.",
+      irreversible: "Das Löschen kann nicht rückgängig gemacht werden.",
+      final: "Konto endgültig löschen",
+      deleted:
+        "Ihr Konto wurde gelöscht. Alle Anmeldungen und weiteren Abrufe sind beendet.",
+    },
     retention: {
       pattern: "Beobachtetes Einspeisefenster ansehen",
       observed:
@@ -574,6 +607,38 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    myData: {
+      exportFailed:
+        "The file could not be prepared. Please try again. For exports over 32 MB, contact moin(at)nonnast(dot)dev.",
+      deleteFailed:
+        "We could not confirm completion. Please check your sign-in or contact moin(at)nonnast(dot)dev.",
+      title: "My data",
+      export: "Download my data",
+      preparing: "Preparing …",
+      ready: "Ready – download file",
+      expiry:
+        "ZIP with settings, electricity prices, consent history and retained readings. The download is valid for five minutes and requires you to be signed in. Up to 32 MB; for larger datasets contact moin(at)nonnast(dot)dev.",
+      expired: "The download has expired. You can prepare it again.",
+      erase: "Delete everything",
+      listIntro:
+        "We delete your account and the following data from our servers:",
+      items: {
+        account: "Installation links, settings and electricity prices",
+        readings: "Retained readings and consent history",
+        credentials: "Stored keys and all sign-ins",
+        jobs: "Import jobs, caches and downloads",
+      },
+      provider:
+        "Your installation and data at EKD remain available. Operational events are kept without an account reference.",
+      backups:
+        "A verified deletion period for backups is not yet available. Contact moin(at)nonnast(dot)dev for details.",
+      continue: "Continue to confirmation",
+      confirm: "I want to delete my account and all its data.",
+      irreversible: "Deletion cannot be undone.",
+      final: "Permanently delete account",
+      deleted:
+        "Your account has been deleted. All sign-ins and further fetching have ended.",
+    },
     retention: {
       pattern: "View observed export window",
       observed:

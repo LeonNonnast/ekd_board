@@ -194,3 +194,28 @@ export const changeConsent = (value: components["schemas"]["ConsentChange"]) =>
     headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
     body: JSON.stringify(value),
   });
+
+export const createExport = (language: string, signal?: AbortSignal) =>
+  request<components["schemas"]["Export"]>("/v1/export", {
+    method: "POST",
+    signal,
+    headers: { "X-CSRF-Protection": "1", "Accept-Language": language },
+  });
+export const deleteAccount = async (signal?: AbortSignal) => {
+  const response = await fetch("/v1/account", {
+    method: "DELETE",
+    signal,
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    headers: { "X-CSRF-Protection": "1" },
+  });
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => undefined);
+    throw new ApiError(
+      body && typeof body === "object" && "code" in body
+        ? body.code
+        : "internal_error",
+    );
+  }
+};

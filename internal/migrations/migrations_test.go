@@ -56,6 +56,9 @@ func TestKPIAuthAndBudgetMigrationRoundTrip(t *testing.T) {
 	}
 	if _, err = p.Down(ctx); err != nil {
 		t.Fatal(err)
+	} // account rights
+	if _, err = p.Down(ctx); err != nil {
+		t.Fatal(err)
 	}
 	if err = database.QueryRowContext(ctx, "SELECT to_regclass('sync_month') IS NOT NULL").Scan(&exists); err != nil || exists {
 		t.Fatal("import rollback", exists, err)

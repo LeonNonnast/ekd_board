@@ -86,8 +86,23 @@ func TestPostgresBudget(t *testing.T) {
 		}
 		return r
 	}
+	var createdAccounts []string
+	defer func() {
+		for _, id := range createdAccounts {
+			_, _ = database.ExecContext(context.Background(), "DELETE FROM account WHERE id=$1", id)
+		}
+	}()
+	newAccount := func() string {
+		t.Helper()
+		id := uuid.NewString()
+		if _, e := database.ExecContext(ctx, "INSERT INTO account(id) VALUES($1)", id); e != nil {
+			t.Fatal(e)
+		}
+		createdAccounts = append(createdAccounts, id)
+		return id
+	}
 	t.Run("parallel exact bound and restart", func(t *testing.T) {
-		account := uuid.NewString()
+		account := newAccount()
 		var accepted atomic.Int32
 		var wg sync.WaitGroup
 		for range 100 {
@@ -117,7 +132,7 @@ func TestPostgresBudget(t *testing.T) {
 		}
 	})
 	t.Run("priority capacity", func(t *testing.T) {
-		account := uuid.NewString()
+		account := newAccount()
 		for range 44 {
 			if !reserve(account, Backfill).OK {
 				t.Fatal("early backfill refusal")
@@ -136,7 +151,7 @@ func TestPostgresBudget(t *testing.T) {
 		}
 	})
 	t.Run("four buckets exact boundary", func(t *testing.T) {
-		account := uuid.NewString()
+		account := newAccount()
 		saved := now
 		defer func() { now = saved }()
 		initial := bucket(now)
@@ -153,7 +168,7 @@ func TestPostgresBudget(t *testing.T) {
 		}
 	})
 	t.Run("429 persisted pause and single recovery probe", func(t *testing.T) {
-		account := uuid.NewString()
+		account := newAccount()
 		saved := now
 		defer func() { now = saved }()
 		until, e := s.Block429(ctx, account, time.Time{})
@@ -212,7 +227,7 @@ func TestPostgresBudget(t *testing.T) {
 		}
 	})
 	t.Run("prelogin reconciliation over limit exactly once", func(t *testing.T) {
-		account := uuid.NewString()
+		account := newAccount()
 		p, _ := NewPrelogin()
 		p.now = s.now
 		for _, key := range []string{"synthetic-a", "synthetic-b"} {
@@ -242,7 +257,7 @@ func TestPostgresBudget(t *testing.T) {
 			t.Fatal(e)
 		}
 		s.now = func() time.Time { return recovery.Add(-time.Minute) }
-		r, e := s.Reserve(ctx, uuid.NewString(), Login)
+		r, e := s.Reserve(ctx, newAccount(), Login)
 		if e != nil || r.OK {
 			t.Fatalf("empty counters allowed immediate I/O: %+v %v", r, e)
 		}

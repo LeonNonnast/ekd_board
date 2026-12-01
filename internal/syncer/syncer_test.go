@@ -590,3 +590,62 @@ func TestExpiredLeaseCannotCommit(t *testing.T) {
 		t.Fatal("old release removed new lease", err)
 	}
 }
+
+func TestAccountDeletionCancelsActiveProviderIOInPollOnlyWorker(t *testing.T) {
+	f := setup(t)
+	base := f.s.factory("")
+	entered, stopped := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	f.s.factory = func(string) provider.Provider {
+		return hookedProvider{Provider: base, history: func(ctx context.Context, _ string, _ provider.Query, _ provider.Conditional) (provider.Data, error) {
+			once.Do(func() { close(entered) })
+			<-ctx.Done()
+			close(stopped)
+			return provider.Data{}, ctx.Err()
+		}}
+	}
+	if err := f.s.Schedule(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.s.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = f.s.Stop(ctx)
+	})
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("provider did not start")
+	}
+	tx, err := f.db.BeginTx(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err = tx.ExecContext(t.Context(), `SELECT generation FROM sync_consent WHERE account_id=$1 FOR UPDATE`, f.account); err != nil {
+		t.Fatal(err)
+	}
+	if err = DeleteAccountJobs(t.Context(), tx, f.account); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = tx.ExecContext(t.Context(), `DELETE FROM account WHERE id=$1`, f.account); err != nil {
+		t.Fatal(err)
+	}
+	if err = tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-stopped:
+	case <-time.After(4 * time.Second):
+		t.Fatal("account deletion did not cancel active provider I/O")
+	}
+	if got := f.count(t, `SELECT count(*) FROM energy_interval WHERE account_id=$1`, f.account); got != 0 {
+		t.Fatal("late commit", got)
+	}
+	if got := f.count(t, `SELECT count(*) FROM river_job WHERE kind IN ('sync_increment','sync_backfill')`); got != 0 {
+		t.Fatal("job reference retained", got)
+	}
+}

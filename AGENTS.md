@@ -90,3 +90,6 @@ P7-T2-Implementierungsnachweis R05/D06/U38/U39/U62: [TASK-022](docs/tasks/022-sy
 
 
 P7-T3-Implementierungsnachweis: [TASK-023](docs/tasks/023-aufbewahren-oberflaeche.md), [ADR-029](docs/adr/029-aufbewahren-oberflaeche.md). Kontogebundenes Angebot ab zweiter Anmeldung und 90-Tage-Ablehnung, S11 mit versionierten Angaben, Monatsfortschritt/Widerruf, Logout-Hinweis und bestätigter Keywechsel samt Ablaufband. Bedarfsgebundene Sync-Beobachtungen (O01@1, Kernel 3) und längere Batterie-Rückblicke. Keine Migration, Abhängigkeit oder neue Pflichtvariable; Review/G07 und externe 1.0.0-Blocker bleiben offen.
+
+
+P8-T1: [Mehr, Export und Kontolöschung](docs/tasks/024-mehr-export-loeschen.md), [ADR-030](docs/adr/030-export-und-kontoloeschung.md). Tenant-/vollscopegebundener ZIP-Export mit CSV DE/EN/Maschinenformat und fünf Minuten Gültigkeit, zweistufige Kontolöschung mit Job-/Consent-Fencing, vollständigem Online-Löschen und anonymen Audit-Ereignissen. Migration 8; keine neue Pflichtvariable oder Abhängigkeit. Tatsächliche Backupfrist, Review und G07 bleiben offen.

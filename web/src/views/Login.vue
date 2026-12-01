@@ -169,6 +169,14 @@ onBeforeUnmount(() => {
   <main id="main" class="login-page">
     <div class="login-heading">
       <h1>{{ t("auth.title") }}</h1>
+      <div
+        v-if="route.query.reason === 'deleted'"
+        role="status"
+        class="dashboard-card"
+      >
+        <p>{{ t("myData.deleted") }}</p>
+        <p>{{ t("myData.backups") }}</p>
+      </div>
       <AuthHelp ref="help" @ready="input?.focus()" />
     </div>
     <template v-if="welcome">

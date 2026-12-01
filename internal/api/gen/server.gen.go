@@ -1129,34 +1129,8 @@ type Error struct {
 // ErrorCode defines model for ErrorCode.
 type ErrorCode string
 
-// Export Tenant and current scope bound JSON export. Data present only when ready. Includes retained data and reproducibility metadata, never keys/session hashes/verifiers. No public download URLs.
+// Export Tenant and full current scope bound ZIP export, synchronously prepared with a 32 MiB uncompressed CSV limit. At most four five-minute archives in process memory, one per account. GET returns the ZIP. No keys, session hashes, verifiers or public download URLs.
 type Export struct {
-	Data *struct {
-		// Account Account id is omitted for isolated LIVE; no existing account settings are disclosed.
-		Account       Account        `json:"account"`
-		Installations []Installation `json:"installations"`
-		Kpis          []struct {
-			InstallationId openapi_types.UUID `json:"installationId"`
-			Kpis           Kpis               `json:"kpis"`
-		} `json:"kpis"`
-		Measurements []struct {
-			InstallationId openapi_types.UUID `json:"installationId"`
-			Series         Series             `json:"series"`
-		} `json:"measurements"`
-
-		// Preferences Ordered cards and display presets only; no calculations. Persisted only for continuity-authorized accounts.
-		Preferences Preferences `json:"preferences"`
-		Settings    []struct {
-			InstallationId openapi_types.UUID `json:"installationId"`
-
-			// Settings Battery thresholds batteryEmptyPercent/batteryFullPercent use percent and must be paired (0 <= empty < full <= 100). Optional paired nightStartMinute/nightEndMinute use integer minutes from midnight (0..1439, distinct). Omitted pairs use active definition defaults. Empty array resets all defaults.
-			Settings Settings `json:"settings"`
-			Tariffs  Tariffs  `json:"tariffs"`
-		} `json:"settings"`
-
-		// SyncConsent Current or offered versioned terms; lifecycle timestamps are null when inapplicable.
-		SyncConsent SyncConsent `json:"syncConsent"`
-	} `json:"data,omitempty"`
 	ExpiresAt *time.Time         `json:"expiresAt"`
 	Id        openapi_types.UUID `json:"id"`
 	State     ExportState        `json:"state"`
@@ -4612,18 +4586,18 @@ type GetExport200ResponseHeaders struct {
 	XRequestID   string
 }
 
-type GetExport200JSONResponse struct {
-	Body    Export
-	Headers GetExport200ResponseHeaders
+type GetExport200ApplicationzipResponse struct {
+	Body          io.Reader
+	Headers       GetExport200ResponseHeaders
+	ContentLength int64
 }
 
-func (response GetExport200JSONResponse) VisitGetExportResponse(w http.ResponseWriter) error {
+func (response GetExport200ApplicationzipResponse) VisitGetExportResponse(w http.ResponseWriter) error {
 
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
-		return err
+	w.Header().Set("Content-Type", "application/zip")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
 	}
-	w.Header().Set("Content-Type", "application/json")
 	{
 		v, err := runtime.StyleParamWithOptions("simple", false, "Cache-Control", response.Headers.CacheControl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 		if err != nil {
@@ -4639,7 +4613,11 @@ func (response GetExport200JSONResponse) VisitGetExportResponse(w http.ResponseW
 		w.Header().Set("X-Request-ID", v)
 	}
 	w.WriteHeader(200)
-	_, err := buf.WriteTo(w)
+
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
 	return err
 }
 

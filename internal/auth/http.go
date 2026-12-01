@@ -182,6 +182,12 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r.WithContext(context.WithValue(streamContext, accessKey{}, access)))
 			return
 		}
+		// Deletion emits its own response while holding the auth lock: its successful
+		// commit intentionally destroys the session used by the normal output fence.
+		if r.Method == "DELETE" && r.URL.Path == "/v1/account" {
+			s.accountRights(w, r)
+			return
+		}
 		// Handlers may perform slow I/O. Fence their buffered output after logout,
 		// rotation, expiry or a concurrent scope change without holding mu during I/O.
 		response := &privateResponse{header: w.Header().Clone()}

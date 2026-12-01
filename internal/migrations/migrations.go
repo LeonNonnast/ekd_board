@@ -14,7 +14,7 @@ import (
 //go:embed *.sql
 var files embed.FS
 
-const Version int64 = 7
+const Version int64 = 8
 
 func provider(db *sql.DB) (*goose.Provider, error) {
 	locker, err := lock.NewPostgresSessionLocker()

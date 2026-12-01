@@ -4,6 +4,13 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 01.12.2026 – P8-T1 Mehr, Export und Löschen
+
+- „Meine Daten“ unter Mehr mit ZIP-Vorbereitung, kurz gültigem Download und zweistufiger Kontolöschung; DE/EN, mobile Bottom-Sheets und Abschlussmeldung.
+- Vollscope-/tenantgebundener Export mit lokalisierten und maschinenlesbaren CSV, Consent-Historie, nativen Messwerten, Definitionsstand und LIESMICH; keine Credentials.
+- Migration 8 sichert Budgetlöschung gegen verspätete Antworten und entfernt Audit-Kontobezüge. Transaktionaler Jobabbruch, Consent-/Commit-Fencing, Sitzungs-/Cachebereinigung und Abbruch laufenden Provider-I/O.
+- Generisches Tenant-Löschinventar, Cross-Tenant-/Archivtests und Playwright/axe. Keine neue Dependency oder Pflichtvariable; tatsächliche Backupfrist und G07 bleiben offen. ADR-030/TASK-024.
+
 ## 01.12.2026 – P7-T3 Freiwilliges Aufbewahren
 
 - Kontogebundenes Angebot ab zweiter Anmeldung, Ablehnung für 90 Tage mit Serverzeit und Schutz vor veralteten Tabs; dauerhafter Einstieg unter Mehr und anlassbezogener Verlaufshinweis.

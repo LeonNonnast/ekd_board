@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/LeonNonnast/ekd_board/internal/api/gen"
@@ -17,6 +18,10 @@ import (
 
 // productRoutes runs inside the existing finite-response authorization fence.
 func (s *Service) productRoutes(w http.ResponseWriter, r *http.Request) bool {
+	if (r.URL.Path == "/v1/export" && r.Method == "POST") || (strings.HasPrefix(r.URL.Path, "/v1/export/") && r.Method == "GET") {
+		s.accountRights(w, r)
+		return true
+	}
 	if r.URL.Path == "/v1/sync-status" && r.Method == "GET" {
 		access, _ := FromContext(r.Context())
 		if !access.Authorized || !access.AccountID.Valid {

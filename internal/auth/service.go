@@ -46,6 +46,7 @@ type Factory func(string) provider.Provider
 // mu serializes credential/session updates and finite response emission.
 // Provider I/O and downstream handlers run outside mu; their results are fenced.
 type Service struct {
+	exports        map[uuid.UUID]accountExport
 	stored         *stored.Cipher
 	kpis           *kpi.Catalog
 	db             *sql.DB
@@ -89,12 +90,16 @@ func New(db *sql.DB, origin string, verifierKey []byte, factory Factory, trusted
 		mem.Close()
 		return nil, err
 	}
-	return &Service{kpis: catalog, liveCache: cached.New(budget.New(db), 256, 16<<20), db: db, credentials: mem, budget: budget.New(db), pre: pre, limits: l, factory: factory, trustedProxies: append([]netip.Prefix(nil), trustedProxies...), origin: strings.TrimSuffix(origin, "/"), verifierKey: append([]byte(nil), verifierKey...)}, nil
+	return &Service{exports: make(map[uuid.UUID]accountExport), kpis: catalog, liveCache: cached.New(budget.New(db), 256, 16<<20), db: db, credentials: mem, budget: budget.New(db), pre: pre, limits: l, factory: factory, trustedProxies: append([]netip.Prefix(nil), trustedProxies...), origin: strings.TrimSuffix(origin, "/"), verifierKey: append([]byte(nil), verifierKey...)}, nil
 }
 func (s *Service) Close() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.credentials.Close()
+	for id, item := range s.exports {
+		clear(item.archive)
+		delete(s.exports, id)
+	}
 	clear(s.verifierKey)
 }
 

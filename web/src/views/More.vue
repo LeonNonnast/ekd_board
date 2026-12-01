@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MyData from "../components/app/MyData.vue";
 import RetentionBands from "../retention/Bands.vue";
 import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
@@ -170,6 +171,8 @@ onUnmounted(() => controller.abort());
             )
           }}
         </p>
+      </div>
+      <div v-if="authorized" class="dashboard-card retention-links">
         <RouterLink class="plain-button" to="/app/schluessel">{{
           t("retention.myKey")
         }}</RouterLink>
@@ -182,6 +185,7 @@ onUnmounted(() => controller.abort());
             })
           }}
         </p>
+        <p v-else>{{ t("retention.expiryUnknown") }}</p>
       </div>
       <section v-if="preferences" class="dashboard-card">
         <h2>{{ t("money.appearance") }}</h2>
@@ -211,6 +215,7 @@ onUnmounted(() => controller.abort());
           >{{ t("live.customize") }}</RouterLink
         >
       </section>
+      <MyData v-if="authorized" />
       <p v-if="saved" role="status">{{ t("money.renameSaved") }}</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <div class="more-links">

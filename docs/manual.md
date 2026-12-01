@@ -144,3 +144,13 @@ After “Start keeping data”, the page shows completed and pending months per 
 “Stop” first shows the selected “Also delete stored readings” option. Confirming immediately deletes the key and readings and stops collection. If you deselect deletion, existing readings remain for up to seven days. Account settings remain. Signing out alone does not stop retention.
 
 With active retention, battery observations allow navigation to earlier months. The current-surplus card also offers an observed export window from the last completed month. No pattern is claimed without sufficient readings. This describes past reports, not weather or future surplus. The explanation identifies the method, period and calculation reference.
+
+## Meine Daten / My data
+
+DE: „Mehr → Meine Daten → Daten herunterladen“ bereitet eine ZIP-Datei vor. „Fertig – Datei herunterladen“ bleibt fünf Minuten mit Anmeldung erreichbar. Enthalten sind Einstellungen, zeitgültige Strompreise, Einwilligungshistorie und aufbewahrte Messwerte; keine Schlüssel. CSV-Dateien haben deutsche und maschinenlesbare Spaltennamen. LIESMICH erklärt Zeitzone, Datenstand, Einheiten und Berechnungswege. Die Dateiinhalte sind auf 32 MB begrenzt; für größere Bestände wenden Sie sich an moin(at)nonnast(dot)dev.
+
+„Alles löschen“ zeigt zuerst die betroffenen Daten, danach die Bestätigung. Erst „Konto endgültig löschen“ nach gesetztem Bestätigungshäkchen löscht das Konto. Alle Anmeldungen, gespeicherten Schlüssel, Abrufaufträge und aufbewahrten Daten werden entfernt; weitere Abrufe enden. Ihre Daten bei EKD bleiben erhalten. Betriebsereignisse bleiben ohne Kontobezug. Eine bestätigte Löschfrist für Sicherungskopien ist noch nicht nachgewiesen; Auskunft erteilt der Verantwortliche unter moin(at)nonnast(dot)dev.
+
+EN: “More → My data → Download my data” prepares a ZIP file. “Ready – download file” remains available for five minutes while signed in. It contains settings, dated electricity prices, consent history and retained readings, without keys. CSV files have English and machine-readable headers. README explains time zone, snapshot time, units and calculations. Contents are limited to 32 MB; contact moin(at)nonnast(dot)dev for larger datasets.
+
+“Delete everything” first lists the affected data, then asks for confirmation. Deletion starts only after selecting the checkbox and pressing “Permanently delete account”. All sign-ins, stored keys, import jobs and retained data are removed; further fetching ends. Data at EKD remains available. Operational events remain without an account reference. A verified backup deletion period is still outstanding; contact the controller at moin(at)nonnast(dot)dev for details.

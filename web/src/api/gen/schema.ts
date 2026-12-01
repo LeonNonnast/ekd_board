@@ -807,7 +807,7 @@ export interface components {
             /** Format: date-time */
             nextAttemptAt: string | null;
         };
-        /** @description Tenant and current scope bound JSON export. Data present only when ready. Includes retained data and reproducibility metadata, never keys/session hashes/verifiers. No public download URLs. */
+        /** @description Tenant and full current scope bound ZIP export, synchronously prepared with a 32 MiB uncompressed CSV limit. At most four five-minute archives in process memory, one per account. GET returns the ZIP. No keys, session hashes, verifiers or public download URLs. */
         Export: {
             /** Format: uuid */
             id: string;
@@ -815,28 +815,6 @@ export interface components {
             state: "queued" | "running" | "ready" | "failed" | "expired";
             /** Format: date-time */
             expiresAt: string | null;
-            data?: {
-                account: components["schemas"]["Account"];
-                preferences: components["schemas"]["Preferences"];
-                installations: components["schemas"]["Installation"][];
-                settings: {
-                    /** Format: uuid */
-                    installationId: string;
-                    settings: components["schemas"]["Settings"];
-                    tariffs: components["schemas"]["Tariffs"];
-                }[];
-                syncConsent: components["schemas"]["SyncConsent"];
-                measurements: {
-                    /** Format: uuid */
-                    installationId: string;
-                    series: components["schemas"]["Series"];
-                }[];
-                kpis: {
-                    /** Format: uuid */
-                    installationId: string;
-                    kpis: components["schemas"]["Kpis"];
-                }[];
-            };
         };
     };
     responses: {
@@ -1654,7 +1632,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Export"];
+                    "application/zip": string;
                 };
             };
             400: components["responses"]["BadRequest"];

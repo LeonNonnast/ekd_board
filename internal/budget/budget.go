@@ -16,6 +16,7 @@ import (
 
 	budgetsql "github.com/LeonNonnast/ekd_board/internal/budget/gen"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 const Bucket = 15 * time.Minute
@@ -190,7 +191,12 @@ func (s *Store) Block429(ctx context.Context, account string, retryAt time.Time)
 		until, err = q.Block(ctx, budgetsql.BlockParams{AccountID: id, Column2: until})
 		return err
 	})
-	if err != nil {
+	// Account deletion deliberately removes the target of an in-flight 429.
+	// Its specific FK rejection is terminal for that account, not a failure
+	// to persist a pause for any remaining account. Other errors stay closed.
+	var pg *pgconn.PgError
+	deleted := errors.As(err, &pg) && pg.Code == "23503" && pg.ConstraintName == "budget_account_fk"
+	if err != nil && !deleted {
 		s.pauseWriteFailed.Store(true)
 	}
 	return until, err

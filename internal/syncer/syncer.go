@@ -310,6 +310,32 @@ func (s *Service) process(ctx context.Context, id uuid.UUID, backfill bool) erro
 		return errors.New("sync: acquisition failed")
 	}
 	defer s.release(r)
+	// Poll-only River clients do not listen for cancellation notifications.
+	// While a job is active, a bounded DB check also cancels provider I/O after
+	// deletion/revocation in another process. Commit fencing remains mandatory.
+	monitored := r
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				check, done := context.WithTimeout(ctx, 2*time.Second)
+				err := s.authorized(check, monitored)
+				done()
+				if err != nil {
+					cancel()
+					return
+				}
+			}
+		}
+	}()
+	defer func() { cancel(); <-stopped }()
+
 	var envelope stored.Envelope
 	err = s.db.QueryRowContext(ctx, `SELECT ciphertext,nonce,key_version FROM stored_credential WHERE account_id=$1`, r.account).Scan(&envelope.Ciphertext, &envelope.Nonce, &envelope.KeyVersion)
 	if err != nil {
