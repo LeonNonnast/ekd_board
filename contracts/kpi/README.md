@@ -28,3 +28,5 @@ PY
 ```
 
 Dies ist keine produktionsgeeignete YAML-Importpipeline: safe_load allein lehnt beispielsweise Duplicate Keys nicht ab. Der tatsächliche Go-Import mit Schema-/Semantikprüfung und die dauerhafte Gate-Anbindung folgen P5-T2. Unbekannte Felder und frei gesetzte Registry-Status sind schon strukturell verboten.
+
+P7-T3 erweitert den geprüften Kern auf Kernelversion 3: `observedWindow(energy, minimumDays, majorityShare)` liefert einen lokalen Stundenbereich (`h`, `range`) aus nativen Wh-Intervallen. Beide Grenzwerte müssen Konstanten sein (mindestens 7, höchstens 366 Tage; Anteil > 0,5 bis 1). Alleinstehender Aggregat-Ausdruck ohne Abhängigkeiten, höchstens 367 × 24 Stunden. Keine Aufteilung stundenübergreifender Intervalle; lokale DST-Doppelstunden zählen je Datum zusammen. Definition O01@1 nutzt 7 Tage, 60 % und 95 % Coverage. Hash/Version und Testvektoren gehören wie bisher zum Registry-Import. [ADR-029](../../docs/adr/029-aufbewahren-oberflaeche.md).

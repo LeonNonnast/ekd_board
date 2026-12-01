@@ -57,9 +57,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 // Generated P2-T4 operation types are the single wire contract. The key is never
 // a query/mutation variable and never enters TanStack's cache or error objects.
-export function login(apiKey: string, signal: AbortSignal) {
+export function login(
+  apiKey: string,
+  signal: AbortSignal,
+  confirmKeyChange = false,
+) {
   const body: operations["Login"]["requestBody"]["content"]["application/json"] =
-    { apiKey, confirmKeyChange: false };
+    { apiKey, confirmKeyChange };
   return request<Me>("/v1/auth/login", {
     method: "POST",
     signal,
@@ -174,4 +178,19 @@ export const logout = () =>
     method: "POST",
     credentials: "same-origin",
     headers: { "X-CSRF-Protection": "1" },
+  });
+
+export type SyncConsent = components["schemas"]["SyncConsent"];
+export const getConsent = (language: string, signal?: AbortSignal) =>
+  request<SyncConsent>(`/v1/sync-consent`, {
+    signal,
+    headers: { "Accept-Language": language },
+  });
+export const getSyncStatus = (signal?: AbortSignal) =>
+  request<components["schemas"]["SyncStatus"]>("/v1/sync-status", { signal });
+export const changeConsent = (value: components["schemas"]["ConsentChange"]) =>
+  request<SyncConsent>("/v1/sync-consent", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-CSRF-Protection": "1" },
+    body: JSON.stringify(value),
   });

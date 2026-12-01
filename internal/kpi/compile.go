@@ -272,6 +272,7 @@ func declarations() []cel.EnvOption {
 		cel.Function("unavailable", cel.Overload("unavailable", []*cel.Type{}, n)),
 		cel.Function("averageEnergy", cel.Overload("average_energy", []*cel.Type{s, s}, n)),
 		cel.Function("nightEnergy", cel.Overload("night_energy", []*cel.Type{s, s, s}, n)),
+		cel.Function("observedWindow", cel.Overload("observed_window", []*cel.Type{s, n, n}, cel.MapType(s, n))),
 		cel.Function("activeDuration", cel.Overload("active_duration", []*cel.Type{s, n}, n)),
 		cel.Function("coincidentEnergy", cel.Overload("coincident_energy", []*cel.Type{s, s}, n)),
 		cel.Function("tariffCost", cel.Overload("tariff_cost", []*cel.Type{s, s}, s)),
@@ -423,6 +424,21 @@ func compileOne(ctx context.Context, item *compiled, c *Catalog) error {
 				}
 				return unit("Wh"), nil
 			}
+		case "observedWindow":
+			if e.Id != scopedRoot.Id || len(d.Dependencies) != 0 || args[0] != seriesUnit("Wh") || args[1] != unit("1") || args[2] != unit("1") {
+				return mismatch()
+			}
+			for _, i := range []int{1, 2} {
+				if call.Args[i].GetConstExpr() == nil {
+					return fail("compile", "observation limits must be literals")
+				}
+			}
+			days, share := call.Args[1].GetConstExpr().GetDoubleValue(), call.Args[2].GetConstExpr().GetDoubleValue()
+			if days < 7 || days > 366 || days != float64(int(days)) || share <= 0.5 || share > 1 {
+				return fail("compile", "observation requires 7..366 days and a majority threshold")
+			}
+			item.scoped = true
+			return shaped("h", "range"), nil
 		case "activeDuration":
 			if args[0] != seriesUnit("W") || args[1] != unit("1") || call.Args[1].GetConstExpr() == nil || call.Args[1].GetConstExpr().GetDoubleValue() < 0 {
 				return mismatch()

@@ -14,6 +14,7 @@ import (
 func (ev *evaluation) extendedBindings() []cel.EnvOption {
 	s, n := cel.StringType, cel.DoubleType
 	return []cel.EnvOption{
+		cel.Function("observedWindow", cel.Overload("observed_window", []*cel.Type{s, n, n}, cel.MapType(s, n), cel.FunctionBinding(ev.observedWindow))),
 		cel.Function("unavailable", cel.Overload("unavailable", []*cel.Type{}, n, cel.FunctionBinding(func(...ref.Val) ref.Val { ev.unavailable = true; return types.NewErr("disabled definition") }))),
 		cel.Function("averageEnergy", cel.Overload("average_energy", []*cel.Type{s, s}, n, cel.BinaryBinding(func(a, b ref.Val) ref.Val {
 			series := ev.series[string(a.(types.String))]
@@ -234,4 +235,91 @@ func (ev *evaluation) tariffCost(a, b ref.Val) ref.Val {
 		return types.NewErr("missing prices")
 	}
 	return types.String(total.FloatString(6))
+}
+
+// observedWindow compares native, fully covered local-hour bins. Repeated DST
+// hours count together on their local date, never as two independent days.
+func (ev *evaluation) observedWindow(args ...ref.Val) ref.Val {
+	loc, _ := time.LoadLocation(ev.context.Timezone)
+	type bin struct {
+		expected, valid, energy float64
+		hour                    int
+	}
+	bins := map[string]*bin{}
+	key := func(t time.Time) string { return t.In(loc).Format("2006-01-02/15") }
+	if ev.context.End.Sub(ev.context.Start) > 367*24*time.Hour {
+		ev.unavailable = true
+		return types.NewErr("observation window too long")
+	}
+	if err := ev.budget.reserve(9000 * 96); err != nil {
+		ev.failure = err
+		return types.NewErr("resource_limit")
+	}
+	for at := ev.context.Start; at.Before(ev.context.End); at = at.Add(time.Hour) {
+		if !ev.charge() {
+			return types.NewErr("resource_limit")
+		}
+		end := at.Add(time.Hour)
+		if end.After(ev.context.End) {
+			continue
+		}
+		k := key(at)
+		b := bins[k]
+		if b == nil {
+			b = &bin{hour: at.In(loc).Hour()}
+			bins[k] = b
+		}
+		b.expected += 3600
+	}
+	valid := 0.0
+	s := ev.series[string(args[0].(types.String))]
+	for _, i := range s.selected {
+		if !ev.charge() {
+			return types.NewErr("resource_limit")
+		}
+		p := s.points[i]
+		local := p.Start.In(loc)
+		hourEnd := p.Start.Add(time.Hour - time.Duration(local.Minute())*time.Minute - time.Duration(local.Second())*time.Second - time.Duration(local.Nanosecond()))
+		if p.End.After(hourEnd) {
+			continue
+		}
+		b := bins[key(p.Start)]
+		if b == nil {
+			continue
+		}
+		duration := elapsed(p.Start, p.End)
+		b.valid += duration
+		b.energy += *p.Value
+		valid += duration
+	}
+	ev.coverage = valid / elapsed(ev.context.Start, ev.context.End)
+	var count, positive [24]int
+	for _, b := range bins {
+		if !ev.charge() {
+			return types.NewErr("resource_limit")
+		}
+		if b.valid == b.expected && b.expected > 0 {
+			count[b.hour]++
+			if b.energy > 0 {
+				positive[b.hour]++
+			}
+		}
+	}
+	minimum, threshold := int(args[1].(types.Double)), float64(args[2].(types.Double))
+	best, bestShare := -1, 0.0
+	for hour := 0; hour < 24; hour++ {
+		if count[hour] < minimum {
+			continue
+		}
+		share := float64(positive[hour]) / float64(count[hour])
+		if share >= threshold && (best < 0 || share > bestShare) {
+			best = hour
+			bestShare = share
+		}
+	}
+	if best < 0 {
+		ev.unavailable = true
+		return types.NewErr("no observed majority")
+	}
+	return types.DefaultTypeAdapter.NativeToValue(map[string]float64{"min": float64(best), "max": float64(best + 1)})
 }

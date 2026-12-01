@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import RetentionBands from "../retention/Bands.vue";
 import { ref, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { useQueryClient } from "@tanstack/vue-query";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import AdvancedSettings from "../components/app/AdvancedSettings.vue";
 import AppShell from "../components/app/AppShell.vue";
 import {
   ApiError,
+  getMe,
   getSettings,
   saveSettings,
   getPreferences,
@@ -15,6 +17,8 @@ import {
   type Installation,
   type Preferences,
 } from "../api/client";
+import { useRetention } from "../retention/state";
+const { enabled: retentionEnabled, status: retentionStatus } = useRetention();
 const props = defineProps<{
   installation: Installation;
   name: string;
@@ -23,6 +27,10 @@ const props = defineProps<{
 const { t, locale } = useI18n(),
   router = useRouter(),
   cache = useQueryClient();
+const me = useQuery({
+  queryKey: ["me"],
+  queryFn: ({ signal }) => getMe(signal),
+});
 const settingsLoaded = ref(false);
 const advancedOpen = ref(false);
 const name = ref(props.name),
@@ -107,6 +115,7 @@ onUnmounted(() => controller.abort());
     :enabled="['jetzt', 'verlauf', 'geld', 'mehr']"
     :theme="preferences?.theme === 'system' ? 'auto' : preferences?.theme"
     ><div class="money-page">
+      <RetentionBands v-if="authorized" />
       <h1>{{ t("money.more") }}</h1>
       <section class="dashboard-card">
         <h2>{{ t("advanced.installation") }} · {{ name }}</h2>
@@ -149,6 +158,31 @@ onUnmounted(() => controller.abort());
         }"
         >{{ t("money.prices") }}</RouterLink
       >
+      <div v-if="authorized" class="dashboard-card retention-links">
+        <RouterLink class="plain-button" to="/app/aufbewahren">{{
+          t("retention.title")
+        }}</RouterLink>
+        <p>
+          {{
+            t(
+              "retention.state." +
+                (retentionStatus.data.value?.state ?? "disabled"),
+            )
+          }}
+        </p>
+        <RouterLink class="plain-button" to="/app/schluessel">{{
+          t("retention.myKey")
+        }}</RouterLink>
+        <p v-if="me.data.value?.validUntil">
+          {{
+            t("retention.expires", {
+              date: new Intl.DateTimeFormat(locale, {
+                dateStyle: "long",
+              }).format(new Date(me.data.value.validUntil)),
+            })
+          }}
+        </p>
+      </div>
       <section v-if="preferences" class="dashboard-card">
         <h2>{{ t("money.appearance") }}</h2>
         <form class="tariff-form" @submit.prevent="appearance">
@@ -187,10 +221,22 @@ onUnmounted(() => controller.abort());
         }}</RouterLink
         ><RouterLink class="plain-button" to="/impressum">{{
           t("imprint")
-        }}</RouterLink
-        ><button class="plain-button" :disabled="busy" @click="signOut">
+        }}</RouterLink>
+      </div>
+      <div>
+        <button
+          class="plain-button"
+          :disabled="busy"
+          :aria-describedby="
+            retentionEnabled ? 'retention-logout-note' : undefined
+          "
+          @click="signOut"
+        >
           {{ t("money.signOut") }}
         </button>
+        <p v-if="retentionEnabled" id="retention-logout-note" class="small">
+          {{ t("retention.logout") }}
+        </p>
       </div>
     </div></AppShell
   >

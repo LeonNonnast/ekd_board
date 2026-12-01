@@ -15,7 +15,7 @@ func TestStartingCatalogVectors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Definitions()) != 28 {
+	if len(c.Definitions()) != 29 {
 		t.Fatalf("catalog count: %d", len(c.Definitions()))
 	}
 	for _, d := range c.Definitions() {

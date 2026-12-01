@@ -125,3 +125,73 @@ func TestTariffChangeMidMonthExactTotal(t *testing.T) {
 		t.Fatal(result, err)
 	}
 }
+
+func TestObservedWindowDSTNullsAndMajority(t *testing.T) {
+	c := starting(t)
+	loc, _ := time.LoadLocation("Europe/Berlin")
+	for _, date := range []string{"2026-03-25", "2026-10-21"} {
+		start, _ := time.ParseInLocation("2006-01-02", date, loc)
+		end := start.AddDate(0, 0, 10)
+		ec := EvalContext{Start: start.UTC(), End: end.UTC(), DataAsOf: end.UTC(), Timezone: "Europe/Berlin"}
+		bundle := Bundle{"grid_export": {}}
+		for at := start; at.Before(end); at = at.Add(time.Hour) {
+			v := 0.0
+			if at.In(loc).Hour() == 12 {
+				v = 10
+			}
+			bundle["grid_export"] = append(bundle["grid_export"], Interval{Start: at.UTC(), End: at.Add(time.Hour).UTC(), Value: &v, Status: "complete"})
+		}
+		result, err := c.Evaluate(t.Context(), "O01@1", bundle, ec)
+		if err != nil || result.Status != "complete" || result.Coverage != 1 {
+			t.Fatal(date, result, err)
+		}
+		value, ok := result.Value.(map[string]float64)
+		if !ok || value["min"] != 12 || value["max"] != 13 {
+			t.Fatal(result)
+		}
+		// Unknown never counts as zero or as an observed day.
+		for i := range bundle["grid_export"] {
+			if bundle["grid_export"][i].Start.In(loc).Hour() == 12 {
+				bundle["grid_export"][i].Value = nil
+			}
+		}
+		result, err = c.Evaluate(t.Context(), "O01@1", bundle, ec)
+		if err != nil || result.Value != nil || result.Status != "unavailable" {
+			t.Fatal(result, err)
+		}
+	}
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, loc)
+	ec := EvalContext{Start: start.UTC(), End: start.AddDate(0, 0, 6).UTC(), DataAsOf: start.AddDate(0, 0, 6).UTC(), Timezone: "Europe/Berlin"}
+	bundle := Bundle{"grid_export": {}}
+	for at := ec.Start; at.Before(ec.End); at = at.Add(time.Hour) {
+		v := 1.0
+		bundle["grid_export"] = append(bundle["grid_export"], Interval{Start: at, End: at.Add(time.Hour), Value: &v, Status: "complete"})
+	}
+	result, err := c.Evaluate(t.Context(), "O01@1", bundle, ec)
+	if err != nil || result.Value != nil || result.Status != "unavailable" {
+		t.Fatal("six days invent a pattern", result, err)
+	}
+}
+
+func TestObservedWindowUsesLocalHourInHalfHourZone(t *testing.T) {
+	c := starting(t)
+	loc, _ := time.LoadLocation("Asia/Kolkata")
+	start := time.Date(2026, 1, 1, 0, 0, 0, 0, loc)
+	ec := EvalContext{Start: start.UTC(), End: start.AddDate(0, 0, 7).UTC(), DataAsOf: start.AddDate(0, 0, 7).UTC(), Timezone: "Asia/Kolkata"}
+	bundle := Bundle{"grid_export": {}}
+	for at := ec.Start; at.Before(ec.End); at = at.Add(time.Hour) {
+		v := 0.0
+		if at.In(loc).Hour() == 12 {
+			v = 10
+		}
+		bundle["grid_export"] = append(bundle["grid_export"], Interval{Start: at, End: at.Add(time.Hour), Value: &v, Status: "complete"})
+	}
+	result, err := c.Evaluate(t.Context(), "O01@1", bundle, ec)
+	if err != nil || result.Status != "complete" || result.Coverage != 1 {
+		t.Fatal(result, err)
+	}
+	value, ok := result.Value.(map[string]float64)
+	if !ok || value["min"] != 12 || value["max"] != 13 {
+		t.Fatal(result)
+	}
+}

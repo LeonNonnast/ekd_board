@@ -1644,6 +1644,63 @@ summary:focus-visible {
   border-radius: 0.5rem;
 }
 
-.battery-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; text-align: center; margin-top: 1rem; }
-.battery-calendar { margin-top: .25rem; }
-.battery-calendar > .calendar-blank { border: 0; }
+.battery-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+.battery-calendar {
+  margin-top: 0.25rem;
+}
+.battery-calendar > .calendar-blank {
+  border: 0;
+}
+
+.retention-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.retention-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.retention-actions > * {
+  flex: 1;
+  min-width: min(100%, 14rem);
+  text-align: center;
+}
+.retention-terms dt {
+  font-weight: 600;
+  margin-top: 1rem;
+}
+.retention-terms dd {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+.retention-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+}
+.retention-check input {
+  width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+}
+.retention-band {
+  margin: 1rem;
+}
+.retention-links {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (max-width: 480px) {
+  .retention-columns {
+    grid-template-columns: 1fr;
+  }
+}

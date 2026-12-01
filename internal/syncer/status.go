@@ -125,3 +125,37 @@ func statusRank(state string) int {
 		return 0
 	}
 }
+
+// OfferEstimate plans the same twelve previous months and completed current
+// days as Schedule. Five calls/day cover scope, inventory and all three native
+// streams; absent device evidence makes this an upper planning case, never a
+// provider-retention promise. It performs no provider I/O or persistence.
+func OfferEstimate(ctx context.Context, db *sql.DB, account uuid.UUID, installations int, now time.Time) (int, error) {
+	loc, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		return 0, err
+	}
+	local := now.In(loc)
+	today := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, loc)
+	start := time.Date(local.Year()-1, local.Month(), 1, 0, 0, 0, 0, loc)
+	days := 0
+	for d := start; d.Before(today); d = d.AddDate(0, 0, 1) {
+		days++
+	}
+	var used int
+	var blocked sql.NullTime
+	err = db.QueryRowContext(ctx, `SELECT COALESCE((SELECT sum(used) FROM provider_budget WHERE account_id=$1 AND bucket_start >= $2),0), (SELECT blocked_until FROM provider_budget_state WHERE account_id=$1)`, account, now.UTC().Truncate(15*time.Minute).Add(-45*time.Minute)).Scan(&used, &blocked)
+	if err != nil {
+		return 0, err
+	}
+	remaining := days * 5 * installations
+	first := max(0, 44-used)
+	seconds := int(math.Ceil(float64(min(remaining, first))*3600/44 + float64(max(0, remaining-first))*3600/44))
+	if remaining > first {
+		seconds += int(now.UTC().Truncate(15 * time.Minute).Add(time.Hour).Sub(now).Seconds())
+	}
+	if blocked.Valid && blocked.Time.After(now) {
+		seconds += int(math.Ceil(blocked.Time.Sub(now).Seconds()))
+	}
+	return seconds, nil
+}

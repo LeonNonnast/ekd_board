@@ -201,7 +201,7 @@ func TestLocalizedDefinitionsNoFormulas(t *testing.T) {
 		}
 		Status string `json:"status"`
 	}
-	if err := json.Unmarshal(response.Body.Bytes(), &definitions); err != nil || len(definitions) != 28 {
+	if err := json.Unmarshal(response.Body.Bytes(), &definitions); err != nil || len(definitions) != 29 {
 		t.Fatal(err)
 	}
 	disabled := 0

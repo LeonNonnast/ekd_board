@@ -1426,7 +1426,10 @@ type Preferences struct {
 		CardId  string `json:"cardId"`
 		Visible bool   `json:"visible"`
 	} `json:"homeLayout"`
-	Language           Language         `json:"language"`
+	Language Language `json:"language"`
+
+	// LoginCount Successful authorized logins; managed by the server.
+	LoginCount         *int             `json:"loginCount,omitempty"`
 	OfferDeclinedUntil *time.Time       `json:"offerDeclinedUntil,omitempty"`
 	Theme              PreferencesTheme `json:"theme"`
 }

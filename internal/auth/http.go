@@ -526,8 +526,17 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		previous, e := parseScope(old.ScopeInstallations)
-		if e != nil || !slices.Equal(oldScope, previous) || !slices.Equal(scope, previous) {
+		if e != nil || !slices.Equal(oldScope, previous) {
 			fail(w, 403, "continuity_required")
+			return
+		}
+		if !slices.Equal(scope, previous) {
+			overlaps := slices.ContainsFunc(scope, func(id uuid.UUID) bool { return slices.Contains(previous, id) })
+			if !overlaps {
+				fail(w, 409, "account_mismatch")
+			} else {
+				fail(w, 403, "continuity_required")
+			}
 			return
 		}
 		confirmed = old.AccountID
@@ -600,6 +609,13 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		respondError(w, err)
 		return
+	}
+	if authorized && account.Valid && !confirmed.Valid {
+		_, err = tx.ExecContext(r.Context(), `UPDATE preferences SET value=jsonb_set(value,'{loginCount}',to_jsonb(COALESCE((value->>'loginCount')::bigint,0)+1)) WHERE account_id=$1`, account.UUID)
+		if err != nil {
+			respondError(w, err)
+			return
+		}
 	}
 	if oldErr == nil {
 		if err = q.DeleteSession(r.Context(), old.IDHash); err != nil {

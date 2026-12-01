@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   ApiError,
@@ -10,6 +10,8 @@ import {
 import { shift, today } from "../history/period";
 import Value from "../components/app/Value.vue";
 import ErrorCard from "../components/app/ErrorCard.vue";
+import { useRetention } from "../retention/state";
+const { enabled: retentionEnabled } = useRetention();
 const props = defineProps<{ id: string }>();
 const { t, locale } = useI18n();
 const data = ref<Kpis>(),
@@ -84,6 +86,7 @@ async function load() {
     busy.value = false;
   }
 }
+watch(month, () => void load());
 onUnmounted(() => {
   controller.abort();
   data.value = undefined;
@@ -96,6 +99,25 @@ onUnmounted(() => {
       @toggle="($event.target as HTMLDetailsElement).open && !data && load()"
     >
       <summary>{{ t("batteryObservation.observe") }}</summary>
+      <div v-if="retentionEnabled" class="retention-actions">
+        <button
+          class="plain-button"
+          :disabled="
+            busy || month <= shift(today().slice(0, 7) + '-01', 'month', -12)
+          "
+          @click="month = shift(month, 'month', -1)"
+        >
+          {{ t("retention.previousMonth") }}</button
+        ><button
+          class="plain-button"
+          :disabled="
+            busy || month >= shift(today().slice(0, 7) + '-01', 'month', -1)
+          "
+          @click="month = shift(month, 'month', 1)"
+        >
+          {{ t("retention.nextMonth") }}
+        </button>
+      </div>
       <p>{{ title }}</p>
       <p v-if="busy" role="status">{{ t("ui.loading") }}</p>
       <ErrorCard v-if="error" :error="error" @action="load" />
@@ -189,7 +211,6 @@ onUnmounted(() => {
         <p>{{ t("batteryObservation.observation") }}</p>
         <p>{{ t("batteryObservation.evidence") }}</p>
       </details>
-      <!-- P7 supplies a consent-bound retention offer; no unavailable action is shown. -->
       <slot name="retention-offer" />
     </details>
   </section>

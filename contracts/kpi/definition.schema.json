@@ -272,6 +272,7 @@
     "role": {
       "enum": [
         "energy_total",
+        "observed_window",
         "level_range",
         "detail"
       ]

@@ -22,7 +22,7 @@ import (
 )
 
 const DSLVersion = "cel-kpi/v1"
-const KernelVersion = "2"
+const KernelVersion = "3"
 const MaxDefinitionBytes = 64 << 10
 const MaxImportBytes = 8 << 20
 const MaxDefinitions = 256

@@ -25,11 +25,13 @@ import (
 	"time"
 
 	"github.com/LeonNonnast/ekd_board/internal/auth"
+	"github.com/LeonNonnast/ekd_board/internal/credentials/stored"
 	"github.com/LeonNonnast/ekd_board/internal/db"
 	"github.com/LeonNonnast/ekd_board/internal/httpserver"
 	"github.com/LeonNonnast/ekd_board/internal/live"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/sim"
+	"github.com/LeonNonnast/ekd_board/internal/syncer"
 	"github.com/LeonNonnast/ekd_board/internal/webembed"
 	"github.com/google/uuid"
 )
@@ -51,13 +53,13 @@ func (s simulated) ListInstallations(ctx context.Context, c provider.Conditional
 		result.Items = nil
 	}
 	for i := range result.Items {
-		result.Items[i].ID = uuid.NewSHA1(uuid.NameSpaceOID, []byte(s.key+result.Items[i].ID)).String()
+		result.Items[i].ID = uuid.NewSHA1(uuid.NameSpaceOID, []byte(strings.TrimSuffix(s.key, "_rotated")+result.Items[i].ID)).String()
 	}
 	return result, err
 }
 func (s simulated) original(id string) string {
 	for _, candidate := range []string{"00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"} {
-		if uuid.NewSHA1(uuid.NameSpaceOID, []byte(s.key+candidate)).String() == id {
+		if uuid.NewSHA1(uuid.NameSpaceOID, []byte(strings.TrimSuffix(s.key, "_rotated")+candidate)).String() == id {
 			return candidate
 		}
 	}
@@ -136,6 +138,40 @@ func run() error {
 	if _, err = database.ExecContext(ctx, "UPDATE provider_budget_guard SET recovery_until = '1970-01-01'"); err != nil {
 		return err
 	}
+	master := make([]byte, 32)
+	if _, err = rand.Read(master); err != nil {
+		return err
+	}
+	cipher, err := stored.New(master, 1)
+	clear(master)
+	if err != nil {
+		return err
+	}
+	worker, err := syncer.New(database, cipher, factory)
+	if err != nil {
+		return err
+	}
+	if err = worker.Start(ctx); err != nil {
+		return err
+	}
+	defer func() {
+		stop, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = worker.Stop(stop)
+	}()
+	// Accelerate scheduling only in this test executable; imports and fences are real.
+	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				_ = worker.Schedule(ctx)
+			}
+		}
+	}()
 	var mu sync.Mutex
 	sessions := map[string]*auth.Service{}
 	counters := map[string]*metrics{}
@@ -148,7 +184,7 @@ func run() error {
 	}()
 	guard := func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !strings.HasPrefix(r.URL.Path, "/v1/") && r.URL.Path != "/__e2e/stats" {
+			if !strings.HasPrefix(r.URL.Path, "/v1/") && r.URL.Path != "/__e2e/stats" && r.URL.Path != "/v1/__e2e/storage" {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -184,6 +220,7 @@ func run() error {
 					http.Error(w, "setup", 500)
 					return
 				}
+				s.ConfigureStoredCredentials(cipher)
 				s.OnRevoke(streams.Revoke)
 				sessions[id] = s
 			}
@@ -191,6 +228,24 @@ func run() error {
 			if strings.HasSuffix(r.URL.Path, "/live/events") {
 				stats.Active.Add(1)
 				defer stats.Active.Add(-1)
+			}
+			if r.URL.Path == "/v1/__e2e/storage" {
+				s.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					access, ok := auth.FromContext(r.Context())
+					if !ok || !access.Authorized || !access.AccountID.Valid {
+						http.Error(w, "unauthorized", 401)
+						return
+					}
+					var readings, credentials, jobs int
+					err := database.QueryRowContext(r.Context(), `SELECT (SELECT count(*) FROM energy_interval WHERE account_id=$1)+(SELECT count(*) FROM measurement WHERE account_id=$1),(SELECT count(*) FROM stored_credential WHERE account_id=$1),(SELECT count(*) FROM sync_state WHERE account_id=$1)`, access.AccountID.UUID).Scan(&readings, &credentials, &jobs)
+					if err != nil {
+						http.Error(w, "storage", 500)
+						return
+					}
+					w.Header().Set("Cache-Control", "no-store")
+					_ = json.NewEncoder(w).Encode(map[string]int{"readings": readings, "credentials": credentials, "jobs": jobs})
+				})).ServeHTTP(w, r)
+				return
 			}
 			s.Middleware(streams.Middleware(s.LiveGrant)(next)).ServeHTTP(w, r)
 		})

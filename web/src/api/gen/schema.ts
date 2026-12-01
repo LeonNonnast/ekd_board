@@ -412,6 +412,8 @@ export interface components {
             theme: "system" | "light" | "dark";
             /** @enum {string} */
             displayMode: "simple" | "detailed" | "analysis";
+            /** @description Successful authorized logins; managed by the server. */
+            readonly loginCount?: number;
             /**
              * @description Account-scoped dismissal of the one-time live explanation.
              * @default false

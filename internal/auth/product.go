@@ -24,6 +24,13 @@ func (s *Service) productRoutes(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		out, err := syncer.Status(r.Context(), s.db, access.AccountID.UUID, access.Installations)
+		if err == nil && out.State == gen.SyncStatusStateDisabled {
+			var estimate int
+			estimate, err = syncer.OfferEstimate(r.Context(), s.db, access.AccountID.UUID, len(access.Installations), time.Now())
+			if err == nil {
+				out.EstimatedRemainingSeconds = &estimate
+			}
+		}
 		if err != nil {
 			respondError(w, err)
 		} else {
@@ -130,6 +137,14 @@ func (s *Service) preferences(w http.ResponseWriter, r *http.Request) {
 		if json.Unmarshal(existing, &previous) != nil {
 			fail(w, 500, "internal_error")
 			return
+		}
+		// Counters are server-owned. A stale tab cannot clear a refusal.
+		value.LoginCount = previous.LoginCount
+		if previous.OfferDeclinedUntil != nil && (value.OfferDeclinedUntil == nil || value.OfferDeclinedUntil.Before(*previous.OfferDeclinedUntil)) {
+			value.OfferDeclinedUntil = previous.OfferDeclinedUntil
+		} else if value.OfferDeclinedUntil != nil && (previous.OfferDeclinedUntil == nil || value.OfferDeclinedUntil.After(*previous.OfferDeclinedUntil)) {
+			until := time.Now().UTC().Add(90 * 24 * time.Hour)
+			value.OfferDeclinedUntil = &until
 		}
 		hints := []string{}
 		for _, list := range []*[]string{previous.DismissedHints, value.DismissedHints} {

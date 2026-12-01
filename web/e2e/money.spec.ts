@@ -69,8 +69,8 @@ test('settings survive logout, another account is isolated, prices retain input 
  await expect(page.getByRole('alert')).toContainText('gültiges Datum');await expect(page.locator('#imported-0')).toHaveValue('wrong');
  await page.locator('#imported-0').fill('35,5');await page.getByRole('button',{name:'Speichern',exact:true}).click();await expect(page).toHaveURL(/#month$/);
  await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByText('Umbenennen',{exact:true}).click();await page.locator('#installation-name').fill('Dachgarten');await page.locator('details button').click();await expect(page.getByText('Anlagenname gespeichert.',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Abmelden',exact:true}).click();await login(page,owner);await expect(page.getByRole('heading',{name:'Dachgarten',exact:true})).toBeVisible();await expect(page.locator('#month')).toContainText('€');
- await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByRole('button',{name:'Abmelden',exact:true}).click();await login(page,key());
+ await page.getByRole('button',{name:'Abmelden',exact:true}).click();await expect(page).toHaveURL(/\/app\/anmelden/);await login(page,owner);await expect(page.getByRole('heading',{name:'Dachgarten',exact:true})).toBeVisible();await expect(page.locator('#month')).toContainText('€');
+ await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByRole('button',{name:'Abmelden',exact:true}).click();await expect(page).toHaveURL(/\/app\/anmelden/);await login(page,key());
  await expect(page.locator('#month')).toContainText('Strompreise eintragen');await expect(page.locator('#main')).not.toContainText('Dachgarten');
  await page.getByRole('link',{name:'Geld',exact:true}).first().click();await page.getByRole('link',{name:'Strompreise eintragen',exact:true}).click();await page.locator('#imported-0').fill('35');
  await page.locator('.tariff-form > details').click();await page.getByRole('button',{name:'Preis hat sich geändert? Weiteren Zeitraum hinzufügen'}).click();

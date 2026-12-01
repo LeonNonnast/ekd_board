@@ -442,7 +442,7 @@ func (q *Queries) RotateSession(ctx context.Context, arg RotateSessionParams) er
 }
 
 const savePreferences = `-- name: SavePreferences :exec
-UPDATE preferences SET value = $2::jsonb || jsonb_build_object('arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE(($2::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1
+UPDATE preferences SET value = $2::jsonb || jsonb_build_object('loginCount', COALESCE((preferences.value->>'loginCount')::bigint, 0), 'arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE(($2::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1
 `
 
 type SavePreferencesParams struct {

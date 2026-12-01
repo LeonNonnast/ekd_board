@@ -4,6 +4,14 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 01.12.2026 – P7-T3 Freiwilliges Aufbewahren
+
+- Kontogebundenes Angebot ab zweiter Anmeldung, Ablehnung für 90 Tage mit Serverzeit und Schutz vor veralteten Tabs; dauerhafter Einstieg unter Mehr und anlassbezogener Verlaufshinweis.
+- S11 mit versionierten DE/EN-Angaben, gleichgewichtiger Wahl und nicht vorausgewählter Zustimmung; Monatsfortschritt, Planung, Pausenband und Beenden mit vorausgewählter Löschung. Abmelden erklärt das fortlaufende Aufbewahren.
+- Mein Schlüssel mit belegtem Ablaufdatum, 14-Tage-Band und bestätigtem Wechsel aus laufender Sitzung; fremde Scopes liefern den vereinbarten Konflikttext.
+- Beobachtetes Einspeisefenster O01@1 über generischen begrenzten DSL-Kern (Kernel 3), längere Batterie-Rückblicke nur bei aktivem Sync. Keine Wetter-/Zukunftsaussage oder Freigabe unbelegter Batterie-Kennzahlen.
+- E2E mit echtem Worker/PostgreSQL/Simulator, mobile Screenshots/axe; keine Migration, neue Abhängigkeit oder neue Pflichtvariable. ADR-029/TASK-023; keine Betriebs- oder Deploymentfreigabe.
+
 ## 01.12.2026 – P7-T2 Historienimport
 
 - River-Worker im Server und per `--worker-only`, Migration 7/River-Tabellen, Monatsbackfill und stündliche Tagesüberlappung mit DB-Leases und atomarem Consent-/Watermark-Fencing.

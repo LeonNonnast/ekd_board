@@ -1235,6 +1235,11 @@ components:
           - simple
           - detailed
           - analysis
+        loginCount:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Successful authorized logins; managed by the server.
         arrivalDismissed:
           type: boolean
           default: false

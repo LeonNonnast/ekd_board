@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RetentionOffer from "../retention/Offer.vue";
+import RetentionBands from "../retention/Bands.vue";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
@@ -446,9 +448,14 @@ onUnmounted(() => {
       @touchstart.passive="startSwipe"
       @touchend.passive="swipe"
     >
+      <RetentionBands v-if="authorized" />
       <h1>
         {{ t("ui.nav.verlauf") }} <span class="small">{{ name }}</span>
       </h1>
+      <RetentionOffer
+        v-if="authorized && (period !== 'day' || comparisonMode)"
+        context="history"
+      />
       <div class="history-periods" role="group" :aria-label="t('past.period')">
         <button
           v-for="p in periods"

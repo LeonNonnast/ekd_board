@@ -60,7 +60,7 @@ SELECT recovery_until FROM provider_budget_guard WHERE singleton = true;
 SELECT value FROM preferences WHERE account_id = $1;
 
 -- name: SavePreferences :exec
-UPDATE preferences SET value = sqlc.arg(value)::jsonb || jsonb_build_object('arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE((sqlc.arg(value)::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1;
+UPDATE preferences SET value = sqlc.arg(value)::jsonb || jsonb_build_object('loginCount', COALESCE((preferences.value->>'loginCount')::bigint, 0), 'arrivalDismissed', COALESCE((preferences.value->>'arrivalDismissed')::boolean, false) OR COALESCE((sqlc.arg(value)::jsonb->>'arrivalDismissed')::boolean, false)) WHERE account_id = $1;
 
 -- name: GetSettings :one
 SELECT value FROM installation_settings WHERE account_id = $1 AND installation_id = $2;

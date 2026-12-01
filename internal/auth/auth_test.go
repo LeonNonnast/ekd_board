@@ -474,7 +474,7 @@ func TestLoginIsolatedLiveCannotApproveContinuity(t *testing.T) {
 	first := mustCookie(t, h.login(testKey("first"), nil, false))
 	unknown := mustCookie(t, h.login(testKey("second"), nil, false))
 	mustStatus(t, h.login(testKey("second"), unknown, true), 403, "continuity_required")
-	mustStatus(t, h.login(testKey("other"), first, true), 403, "continuity_required")
+	mustStatus(t, h.login(testKey("other"), first, true), 409, "account_mismatch")
 }
 func TestLoginAdvisoryLocksSerializeIndependentResolvers(t *testing.T) {
 	h := setup(t)

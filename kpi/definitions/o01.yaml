@@ -1,0 +1,758 @@
+schemaVersion: 1
+dsl: cel-kpi/v1
+id: O01
+role: observed_window
+version: 1
+status: candidate
+name:
+  de: Beobachtetes Einspeisefenster
+  en: Observed export window
+description:
+  de: Häufiges Einspeisefenster aus vollständig gemeldeten Stunden.
+  en: Frequent export window from fully reported hours.
+explain:
+  was:
+    de: Häufiges Einspeisefenster aus vollständig gemeldeten Stunden.
+    en: Frequent export window from fully reported hours.
+  wie:
+    de: Mindestens sieben vollständig gemeldete lokale Stunden je Uhrzeit sind nötig. Angezeigt wird
+      die Stunde mit dem höchsten Anteil positiver Einspeisung, ab 60 Prozent; bei Gleichstand die früheste.
+      Stundenübergreifende Intervalle werden nicht aufgeteilt. Keine Wetter- oder Zukunftsaussage.
+    en: At least seven fully reported local hours per time slot are required. The hour with the highest
+      share of positive export is shown from 60 percent; earliest hour wins ties. Intervals crossing
+      hour boundaries are omitted. No weather or future claim.
+  vollstaendigkeit:
+    de: Fehlende Zeitabschnitte werden nicht ergänzt. Die Erklärung nennt den Zeitraum und die fehlenden
+      Messwerte.
+    en: Missing intervals are not filled. The explanation identifies the period and missing readings.
+inputs:
+  energy:
+    channel: grid_export
+    kind: energy
+    unit: Wh
+dependencies: []
+formula: observedWindow(energy, 7.0, 0.6)
+result:
+  unit: h
+  shape: range
+quality:
+  minCoverage: 0.95
+  zeroDenominator: unavailable
+  alignment: common_whole_intervals
+  nonFinite: invalid
+  belowMinCoverage: unavailable
+assumptions: []
+thresholds:
+  batteryFullPercent: 95
+  batteryEmptyPercent: 5
+  nightStart: '22:00'
+  nightEnd: 06:00
+testVectors:
+- name: synthetic complete intervals
+  context:
+    start: '2026-01-01T00:00:00Z'
+    end: '2026-01-01T01:00:00Z'
+    timezone: Europe/Berlin
+    dataAsOf: '2026-01-01T01:00:00Z'
+  inputs:
+    energy:
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T00:30:00Z'
+      value: 250
+      status: complete
+    - start: '2026-01-01T00:30:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 250
+      status: complete
+  expected:
+    value: null
+    coverage: 1
+    status: unavailable
+    absoluteTolerance: 1.0e-06
+  confirmedAssumptions: []
+- name: synthetic seven full local days with midday export
+  context:
+    start: '2025-12-31T23:00:00Z'
+    end: '2026-01-07T23:00:00Z'
+    timezone: Europe/Berlin
+    dataAsOf: '2026-01-07T23:00:00Z'
+  inputs:
+    energy:
+    - start: '2025-12-31T23:00:00Z'
+      end: '2026-01-01T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T00:00:00Z'
+      end: '2026-01-01T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T01:00:00Z'
+      end: '2026-01-01T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T02:00:00Z'
+      end: '2026-01-01T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T03:00:00Z'
+      end: '2026-01-01T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T04:00:00Z'
+      end: '2026-01-01T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T05:00:00Z'
+      end: '2026-01-01T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T06:00:00Z'
+      end: '2026-01-01T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T07:00:00Z'
+      end: '2026-01-01T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T08:00:00Z'
+      end: '2026-01-01T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T09:00:00Z'
+      end: '2026-01-01T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T10:00:00Z'
+      end: '2026-01-01T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T11:00:00Z'
+      end: '2026-01-01T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-01T12:00:00Z'
+      end: '2026-01-01T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T13:00:00Z'
+      end: '2026-01-01T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T14:00:00Z'
+      end: '2026-01-01T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T15:00:00Z'
+      end: '2026-01-01T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T16:00:00Z'
+      end: '2026-01-01T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T17:00:00Z'
+      end: '2026-01-01T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T18:00:00Z'
+      end: '2026-01-01T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T19:00:00Z'
+      end: '2026-01-01T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T20:00:00Z'
+      end: '2026-01-01T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T21:00:00Z'
+      end: '2026-01-01T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T22:00:00Z'
+      end: '2026-01-01T23:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-01T23:00:00Z'
+      end: '2026-01-02T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T00:00:00Z'
+      end: '2026-01-02T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T01:00:00Z'
+      end: '2026-01-02T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T02:00:00Z'
+      end: '2026-01-02T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T03:00:00Z'
+      end: '2026-01-02T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T04:00:00Z'
+      end: '2026-01-02T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T05:00:00Z'
+      end: '2026-01-02T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T06:00:00Z'
+      end: '2026-01-02T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T07:00:00Z'
+      end: '2026-01-02T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T08:00:00Z'
+      end: '2026-01-02T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T09:00:00Z'
+      end: '2026-01-02T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T10:00:00Z'
+      end: '2026-01-02T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T11:00:00Z'
+      end: '2026-01-02T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-02T12:00:00Z'
+      end: '2026-01-02T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T13:00:00Z'
+      end: '2026-01-02T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T14:00:00Z'
+      end: '2026-01-02T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T15:00:00Z'
+      end: '2026-01-02T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T16:00:00Z'
+      end: '2026-01-02T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T17:00:00Z'
+      end: '2026-01-02T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T18:00:00Z'
+      end: '2026-01-02T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T19:00:00Z'
+      end: '2026-01-02T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T20:00:00Z'
+      end: '2026-01-02T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T21:00:00Z'
+      end: '2026-01-02T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T22:00:00Z'
+      end: '2026-01-02T23:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-02T23:00:00Z'
+      end: '2026-01-03T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T00:00:00Z'
+      end: '2026-01-03T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T01:00:00Z'
+      end: '2026-01-03T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T02:00:00Z'
+      end: '2026-01-03T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T03:00:00Z'
+      end: '2026-01-03T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T04:00:00Z'
+      end: '2026-01-03T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T05:00:00Z'
+      end: '2026-01-03T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T06:00:00Z'
+      end: '2026-01-03T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T07:00:00Z'
+      end: '2026-01-03T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T08:00:00Z'
+      end: '2026-01-03T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T09:00:00Z'
+      end: '2026-01-03T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T10:00:00Z'
+      end: '2026-01-03T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T11:00:00Z'
+      end: '2026-01-03T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-03T12:00:00Z'
+      end: '2026-01-03T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T13:00:00Z'
+      end: '2026-01-03T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T14:00:00Z'
+      end: '2026-01-03T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T15:00:00Z'
+      end: '2026-01-03T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T16:00:00Z'
+      end: '2026-01-03T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T17:00:00Z'
+      end: '2026-01-03T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T18:00:00Z'
+      end: '2026-01-03T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T19:00:00Z'
+      end: '2026-01-03T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T20:00:00Z'
+      end: '2026-01-03T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T21:00:00Z'
+      end: '2026-01-03T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T22:00:00Z'
+      end: '2026-01-03T23:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-03T23:00:00Z'
+      end: '2026-01-04T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T00:00:00Z'
+      end: '2026-01-04T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T01:00:00Z'
+      end: '2026-01-04T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T02:00:00Z'
+      end: '2026-01-04T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T03:00:00Z'
+      end: '2026-01-04T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T04:00:00Z'
+      end: '2026-01-04T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T05:00:00Z'
+      end: '2026-01-04T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T06:00:00Z'
+      end: '2026-01-04T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T07:00:00Z'
+      end: '2026-01-04T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T08:00:00Z'
+      end: '2026-01-04T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T09:00:00Z'
+      end: '2026-01-04T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T10:00:00Z'
+      end: '2026-01-04T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T11:00:00Z'
+      end: '2026-01-04T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-04T12:00:00Z'
+      end: '2026-01-04T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T13:00:00Z'
+      end: '2026-01-04T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T14:00:00Z'
+      end: '2026-01-04T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T15:00:00Z'
+      end: '2026-01-04T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T16:00:00Z'
+      end: '2026-01-04T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T17:00:00Z'
+      end: '2026-01-04T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T18:00:00Z'
+      end: '2026-01-04T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T19:00:00Z'
+      end: '2026-01-04T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T20:00:00Z'
+      end: '2026-01-04T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T21:00:00Z'
+      end: '2026-01-04T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T22:00:00Z'
+      end: '2026-01-04T23:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-04T23:00:00Z'
+      end: '2026-01-05T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T00:00:00Z'
+      end: '2026-01-05T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T01:00:00Z'
+      end: '2026-01-05T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T02:00:00Z'
+      end: '2026-01-05T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T03:00:00Z'
+      end: '2026-01-05T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T04:00:00Z'
+      end: '2026-01-05T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T05:00:00Z'
+      end: '2026-01-05T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T06:00:00Z'
+      end: '2026-01-05T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T07:00:00Z'
+      end: '2026-01-05T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T08:00:00Z'
+      end: '2026-01-05T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T09:00:00Z'
+      end: '2026-01-05T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T10:00:00Z'
+      end: '2026-01-05T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T11:00:00Z'
+      end: '2026-01-05T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-05T12:00:00Z'
+      end: '2026-01-05T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T13:00:00Z'
+      end: '2026-01-05T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T14:00:00Z'
+      end: '2026-01-05T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T15:00:00Z'
+      end: '2026-01-05T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T16:00:00Z'
+      end: '2026-01-05T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T17:00:00Z'
+      end: '2026-01-05T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T18:00:00Z'
+      end: '2026-01-05T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T19:00:00Z'
+      end: '2026-01-05T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T20:00:00Z'
+      end: '2026-01-05T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T21:00:00Z'
+      end: '2026-01-05T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T22:00:00Z'
+      end: '2026-01-05T23:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-05T23:00:00Z'
+      end: '2026-01-06T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T00:00:00Z'
+      end: '2026-01-06T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T01:00:00Z'
+      end: '2026-01-06T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T02:00:00Z'
+      end: '2026-01-06T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T03:00:00Z'
+      end: '2026-01-06T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T04:00:00Z'
+      end: '2026-01-06T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T05:00:00Z'
+      end: '2026-01-06T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T06:00:00Z'
+      end: '2026-01-06T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T07:00:00Z'
+      end: '2026-01-06T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T08:00:00Z'
+      end: '2026-01-06T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T09:00:00Z'
+      end: '2026-01-06T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T10:00:00Z'
+      end: '2026-01-06T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T11:00:00Z'
+      end: '2026-01-06T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-06T12:00:00Z'
+      end: '2026-01-06T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T13:00:00Z'
+      end: '2026-01-06T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T14:00:00Z'
+      end: '2026-01-06T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T15:00:00Z'
+      end: '2026-01-06T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T16:00:00Z'
+      end: '2026-01-06T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T17:00:00Z'
+      end: '2026-01-06T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T18:00:00Z'
+      end: '2026-01-06T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T19:00:00Z'
+      end: '2026-01-06T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T20:00:00Z'
+      end: '2026-01-06T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T21:00:00Z'
+      end: '2026-01-06T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T22:00:00Z'
+      end: '2026-01-06T23:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-06T23:00:00Z'
+      end: '2026-01-07T00:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T00:00:00Z'
+      end: '2026-01-07T01:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T01:00:00Z'
+      end: '2026-01-07T02:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T02:00:00Z'
+      end: '2026-01-07T03:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T03:00:00Z'
+      end: '2026-01-07T04:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T04:00:00Z'
+      end: '2026-01-07T05:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T05:00:00Z'
+      end: '2026-01-07T06:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T06:00:00Z'
+      end: '2026-01-07T07:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T07:00:00Z'
+      end: '2026-01-07T08:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T08:00:00Z'
+      end: '2026-01-07T09:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T09:00:00Z'
+      end: '2026-01-07T10:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T10:00:00Z'
+      end: '2026-01-07T11:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T11:00:00Z'
+      end: '2026-01-07T12:00:00Z'
+      value: 10
+      status: complete
+    - start: '2026-01-07T12:00:00Z'
+      end: '2026-01-07T13:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T13:00:00Z'
+      end: '2026-01-07T14:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T14:00:00Z'
+      end: '2026-01-07T15:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T15:00:00Z'
+      end: '2026-01-07T16:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T16:00:00Z'
+      end: '2026-01-07T17:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T17:00:00Z'
+      end: '2026-01-07T18:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T18:00:00Z'
+      end: '2026-01-07T19:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T19:00:00Z'
+      end: '2026-01-07T20:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T20:00:00Z'
+      end: '2026-01-07T21:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T21:00:00Z'
+      end: '2026-01-07T22:00:00Z'
+      value: 0
+      status: complete
+    - start: '2026-01-07T22:00:00Z'
+      end: '2026-01-07T23:00:00Z'
+      value: 0
+      status: complete
+  expected:
+    value: {min: 12, max: 13}
+    coverage: 1
+    status: complete
+    absoluteTolerance: 0.000001
+  confirmedAssumptions: []

@@ -1,6 +1,75 @@
 import { createI18n } from "vue-i18n";
 export const messages = {
   de: {
+    retention: {
+      pattern: "Beobachtetes Einspeisefenster ansehen",
+      observed:
+        "Zwischen {from} und {to} Uhr wurde in den vollständig gemeldeten Stunden meist Strom eingespeist. Das beschreibt die Vergangenheit.",
+      noPattern: "Es liegt noch kein ausreichend belegtes Einspeisemuster vor.",
+      previousMonth: "Voriger Monat",
+      nextMonth: "Nächster Monat",
+      title: "Daten für mich aufbewahren",
+      offer:
+        "Mit Ihrer Einwilligung speichern wir Messwerte und Ihren verschlüsselten Schlüssel für längere Rückblicke und Vergleiche.",
+      details: "Ansehen",
+      decline: "Nein danke",
+      declineFull: "Nein danke, nur anschauen",
+      live: "Nur anschauen",
+      keep: "Aufbewahren",
+      before:
+        "Aktuelle und bei EKD verfügbare Werte ansehen. Ihr Schlüssel bleibt vorübergehend im Serverspeicher.",
+      after:
+        "Messwerte auf unseren Servern für spätere Rückblicke behalten. Weitere Abrufe laufen auch nach dem Abmelden.",
+      purpose: "Wofür",
+      what: "Was",
+      frequency: "Wie oft",
+      every: "Etwa alle {minutes} Minuten, bei knappem Abrufbudget später.",
+      howlong: "Wie lange",
+      stop: "Wie beenden",
+      agree: "Ich bin einverstanden",
+      start: "Aufbewahren starten",
+      close:
+        "Wir holen Ihre bisherigen Daten ab. Sie können die Seite schließen.",
+      months: "{done} Monate abgeholt, {pending} Monate offen.",
+      estimate:
+        "Voraussichtlich etwa {hours} Stunden. Wenn Sie aktuelle Werte ansehen, kann es länger dauern.",
+      plan: "Für die letzten zwölf Monate und den laufenden Monat planen wir bei allen Datenarten etwa {hours} aktive Stunden. Aktuelle Abrufe und Pausen können es verlängern; nicht alle älteren Daten müssen bei EKD verfügbar sein.",
+      estimateUnknown:
+        "Die verbleibende Dauer lässt sich noch nicht verlässlich schätzen. Sie hängt von verfügbaren Daten und dem Abrufbudget ab.",
+      end: "Beenden",
+      erase: "Gespeicherte Daten auch löschen",
+      eraseEffect:
+        "Ihr gespeicherter Schlüssel und Ihre Messwerte werden sofort gelöscht. Weitere Abrufe enden.",
+      keepEffect:
+        "Ihr gespeicherter Schlüssel wird sofort gelöscht. Bisherige Messwerte bleiben höchstens sieben Tage erhalten. Weitere Abrufe enden.",
+      confirmEnd: "Aufbewahren beenden",
+      cancel: "Zurück",
+      version: "Stand der Einwilligung: {version}",
+      deleted:
+        "Ihr gespeicherter Schlüssel und Ihre aufbewahrten Messwerte sind gelöscht. Weitere Abrufe sind beendet.",
+      ending:
+        "Ihr gespeicherter Schlüssel ist gelöscht. Bisherige Messwerte werden spätestens am {date} entfernt.",
+      logout:
+        "Das Aufbewahren läuft weiter. Beenden können Sie es unter „Daten für mich aufbewahren“.",
+      paused: "Aufbewahren pausiert – Ihr Schlüssel funktioniert nicht mehr.",
+      replace: "Neuen Schlüssel einfügen",
+      myKey: "Mein Schlüssel",
+      expires: "Läuft ab am {date}.",
+      expiryUnknown: "EKD hat kein Ablaufdatum übermittelt.",
+      expiring:
+        "Ihr Schlüssel läuft am {date} ab. Erstellen Sie in der App einen neuen und fügen Sie ihn hier ein.",
+      keyTrust:
+        "Wir prüfen, ob der neue Schlüssel zu Ihrem bisherigen Konto gehört. Bei aktiver Aufbewahrung ersetzen wir auch den verschlüsselt gespeicherten Schlüssel.",
+      conflict: "Dieser Schlüssel gehört zu einem anderen Konto.",
+      state: {
+        disabled: "Aufbewahren ist ausgeschaltet.",
+        queued: "Datenabruf wartet auf verfügbares Abrufbudget.",
+        running: "Bisherige Daten werden abgeholt.",
+        paused: "Aufbewahren pausiert.",
+        complete:
+          "Bisherige Monate sind abgeholt. Neue Werte werden weiter abgerufen.",
+      },
+    },
     custom: {
       up: "Nach oben",
       down: "Nach unten",
@@ -505,6 +574,75 @@ export const messages = {
     sources: "Quellen und Anbieterinformationen",
   },
   en: {
+    retention: {
+      pattern: "View observed export window",
+      observed:
+        "Between {from}:00 and {to}:00, most fully reported hours showed grid export. This describes the past.",
+      noPattern: "There is not enough evidence for an export pattern yet.",
+      previousMonth: "Previous month",
+      nextMonth: "Next month",
+      title: "Keep data for me",
+      offer:
+        "With your consent, we store readings and your encrypted key for longer histories and comparisons.",
+      details: "View details",
+      decline: "No thanks",
+      declineFull: "No thanks, just view",
+      live: "Just view",
+      keep: "Keep data",
+      before:
+        "View current readings and history available from EKD. Your key stays temporarily in server memory.",
+      after:
+        "Keep readings on our servers for later comparisons. Collection continues after signing out.",
+      purpose: "Why",
+      what: "What",
+      frequency: "How often",
+      every:
+        "About every {minutes} minutes; later when the request budget is low.",
+      howlong: "How long",
+      stop: "How to stop",
+      agree: "I agree",
+      start: "Start keeping data",
+      close: "We are collecting your history. You can close this page.",
+      months: "{done} months collected, {pending} months pending.",
+      estimate:
+        "Estimated time: about {hours} hours. Viewing current readings can increase this time.",
+      plan: "For the previous twelve months and this month, allow about {hours} active hours with all data streams. Current readings and pauses can extend this; EKD may not have all older data.",
+      estimateUnknown:
+        "We cannot reliably estimate the remaining time yet. It depends on available data and the request budget.",
+      end: "Stop",
+      erase: "Also delete stored readings",
+      eraseEffect:
+        "Your stored key and readings will be deleted immediately. Further collection stops.",
+      keepEffect:
+        "Your stored key will be deleted immediately. Existing readings remain for up to seven days. Further collection stops.",
+      confirmEnd: "Stop keeping data",
+      cancel: "Back",
+      version: "Consent version: {version}",
+      deleted:
+        "Your stored key and retained readings have been deleted. Further collection has stopped.",
+      ending:
+        "Your stored key has been deleted. Existing readings will be removed by {date}.",
+      logout:
+        "Data collection continues. You can stop it under “Keep data for me”.",
+      paused: "Data collection paused – your key no longer works.",
+      replace: "Paste a new key",
+      myKey: "My key",
+      expires: "Expires on {date}.",
+      expiryUnknown: "EKD has not provided an expiry date.",
+      expiring:
+        "Your key expires on {date}. Create a new one in the app and paste it here.",
+      keyTrust:
+        "We check that the new key belongs to your existing account. If data collection is active, we also replace the encrypted stored key.",
+      conflict: "This key belongs to a different account.",
+      state: {
+        disabled: "Data collection is off.",
+        queued: "Collection is waiting for request budget.",
+        running: "Collecting history.",
+        paused: "Data collection paused.",
+        complete:
+          "Previous months have been collected. New readings will continue to be collected.",
+      },
+    },
     custom: {
       up: "Move up",
       down: "Move down",

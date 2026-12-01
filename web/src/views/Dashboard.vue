@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import RetentionPattern from "../retention/Pattern.vue";
+import RetentionOffer from "../retention/Offer.vue";
+import RetentionBands from "../retention/Bands.vue";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -437,6 +440,8 @@ onUnmounted(() => {
       ></template
     >
     <div class="dashboard">
+      <RetentionBands v-if="authorized && !demo" />
+      <RetentionOffer v-if="authorized && !demo" context="dashboard" />
       <div class="dashboard-heading">
         <h1>{{ name }}</h1>
         <RouterLink v-if="multiple" class="text-link" to="/app/anlagen">{{
@@ -693,6 +698,7 @@ onUnmounted(() => {
         >
           <h2>{{ t("live.moment") }}</h2>
           <p>{{ t(`moment.${snapshot?.flow.moment}`) }}</p>
+          <RetentionPattern v-if="authorized && !demo" :id="installation.id" />
         </section>
         <BatteryObservation
           v-if="

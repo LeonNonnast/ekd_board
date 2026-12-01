@@ -25,14 +25,14 @@ test('keyboard ordering, drag ordering, reset and layout survive logout with ten
  await Promise.all([save(page),source.dragTo(target)]);
  await expect(page.locator('[data-layout-card]').first()).toHaveAttribute('data-layout-card','month');
  await expect(page.locator('.dashboard > section.dashboard-card > h2').first()).toHaveText('Dieser Monat');
- await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByRole('button',{name:'Abmelden',exact:true}).click();
+ await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByRole('button',{name:'Abmelden',exact:true}).click();await expect(page).toHaveURL(/\/app\/anmelden/);
  await login(page,owner);await expect(page.getByRole('heading',{name:'Batterie',exact:true})).toHaveCount(0);
  await page.getByText('Startseite anpassen',{exact:true}).click();
  await expect(page.locator('[data-layout-card]').first()).toHaveAttribute('data-layout-card','month');
  await Promise.all([save(page),page.getByRole('button',{name:'Auf Standard zurücksetzen',exact:true}).click()]);
  await expect(page.locator('[data-layout-card]').first()).toHaveAttribute('data-layout-card','today');
  await expect(page.getByRole('heading',{name:'Batterie',exact:true})).toBeVisible();
- await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByRole('button',{name:'Abmelden',exact:true}).click();
+ await page.getByRole('link',{name:'Mehr',exact:true}).click();await page.getByRole('button',{name:'Abmelden',exact:true}).click();await expect(page).toHaveURL(/\/app\/anmelden/);
  await login(page,`v1_1_synthetic_nur_pv_${randomUUID().replaceAll('-','')}`);
  await page.getByText('Startseite anpassen',{exact:true}).click();
  await expect(page.locator('[data-layout-card="battery"] input')).toBeDisabled();

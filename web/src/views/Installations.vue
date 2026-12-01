@@ -4,6 +4,8 @@ import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import Dashboard from "./Dashboard.vue";
+const Retention = defineAsyncComponent(() => import("./Retention.vue"));
+const Key = defineAsyncComponent(() => import("./Key.vue"));
 const Money = defineAsyncComponent(() => import("./Money.vue"));
 const Tariffs = defineAsyncComponent(() => import("./Tariffs.vue"));
 const More = defineAsyncComponent(() => import("./More.vue"));
@@ -63,15 +65,19 @@ function choose(id: string) {
 <template>
   <component
     :is="
-      route.path === '/app/verlauf'
-        ? History
-        : route.path === '/app/geld'
-          ? Money
-          : route.path === '/app/strompreise'
-            ? Tariffs
-            : route.path === '/app/mehr'
-              ? More
-              : Dashboard
+      route.path === '/app/aufbewahren'
+        ? Retention
+        : route.path === '/app/schluessel'
+          ? Key
+          : route.path === '/app/verlauf'
+            ? History
+            : route.path === '/app/geld'
+              ? Money
+              : route.path === '/app/strompreise'
+                ? Tariffs
+                : route.path === '/app/mehr'
+                  ? More
+                  : Dashboard
     "
     v-if="route.path !== '/app/anlagen' && selected && !error"
     :key="selected.id + route.path"
