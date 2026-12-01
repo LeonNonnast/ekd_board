@@ -2071,10 +2071,47 @@ components:
       - revokedAt
       - deletionDueAt
       description: Current or offered versioned terms; lifecycle timestamps are null when inapplicable.
+    InstallationSyncStatus:
+      type: object
+      additionalProperties: false
+      required: [installationId, state, reason, monthsCompleted, monthsPending, estimatedRemainingSeconds, lastSuccessAt, nextAttemptAt]
+      properties:
+        installationId:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum: [disabled, queued, running, paused, complete]
+        reason:
+          type: string
+          enum: *id007
+          nullable: true
+        monthsCompleted:
+          type: integer
+          minimum: 0
+        monthsPending:
+          type: integer
+          minimum: 0
+        estimatedRemainingSeconds:
+          type: integer
+          minimum: 0
+          nullable: true
+        lastSuccessAt:
+          type: string
+          format: date-time
+          nullable: true
+        nextAttemptAt:
+          type: string
+          format: date-time
+          nullable: true
     SyncStatus:
       type: object
       additionalProperties: false
       properties:
+        installations:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstallationSyncStatus'
         state:
           type: string
           enum:
@@ -2109,6 +2146,7 @@ components:
           pattern: Z$
           nullable: true
       required:
+      - installations
       - state
       - reason
       - completedRequests

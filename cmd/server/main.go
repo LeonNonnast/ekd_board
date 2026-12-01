@@ -14,6 +14,7 @@ import (
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/ekd"
 	"github.com/LeonNonnast/ekd_board/internal/syncconsent"
+	"github.com/LeonNonnast/ekd_board/internal/syncer"
 	"github.com/LeonNonnast/ekd_board/internal/webembed"
 	"log/slog"
 	"net/http"
@@ -24,7 +25,8 @@ import (
 )
 
 func run(logger *slog.Logger) error {
-	if len(os.Args) > 1 {
+	workerOnly := len(os.Args) == 2 && os.Args[1] == "--worker-only"
+	if len(os.Args) > 1 && !workerOnly {
 		if os.Args[1] == "credentials" {
 			return runCredentials(os.Args[2:])
 		}
@@ -40,6 +42,7 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	var ready httpserver.Ready
+	var serverWorker *syncer.Service
 	var guards []func(http.Handler) http.Handler
 	streams := live.New()
 	defer streams.Close()
@@ -94,10 +97,35 @@ func run(logger *slog.Logger) error {
 					return e
 				}
 				sessions.ConfigureStoredCredentials(cipher)
+				worker, e := syncer.New(database, cipher, func(key string) provider.Provider { return ekd.New(key) })
+				if e != nil {
+					return e
+				}
+				if e = worker.Start(ctx); e != nil {
+					return errors.New("sync worker startup failed")
+				}
+				serverWorker = worker
+				defer func() {
+					if serverWorker == nil {
+						return
+					}
+					shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+					defer cancel()
+					if e := serverWorker.Stop(shutdown); e != nil {
+						logger.Error("sync worker shutdown failed")
+					}
+				}()
 			}
 			sessions.OnRevoke(streams.Revoke)
 			guards = append(guards, sessions.Middleware, streams.Middleware(sessions.LiveGrant))
 		}
+	}
+	if workerOnly {
+		if c.DatabaseURL == "" || c.SessionSecret == "" || c.CredentialMasterKey == "" {
+			return errors.New("worker requires database and credential configuration")
+		}
+		<-ctx.Done()
+		return nil
 	}
 	server := newHTTPServer(":"+c.Port, httpserver.New(webembed.Files(), ready, logger, c.Environment == "production", guards...))
 
@@ -112,9 +140,23 @@ func run(logger *slog.Logger) error {
 		return nil
 	case <-ctx.Done():
 		streams.Stop()
-		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		shutdown, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 		defer cancel()
-		if err = server.Shutdown(shutdown); err != nil {
+		workerDone := make(chan error, 1)
+		go func() {
+			if serverWorker != nil {
+				workerDone <- serverWorker.Stop(shutdown)
+			} else {
+				workerDone <- nil
+			}
+		}()
+		err = server.Shutdown(shutdown)
+		workerErr := <-workerDone
+		serverWorker = nil
+		if workerErr != nil {
+			logger.Error("sync worker shutdown failed")
+		}
+		if err != nil {
 			_ = server.Close()
 			return err
 		}

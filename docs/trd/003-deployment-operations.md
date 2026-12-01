@@ -20,3 +20,6 @@ Status: freigegeben 30.11.2026. Entscheidung: [ADR-003](../adr/003-railway-share
 Deploy von `main` erreichbar unter D09, `/healthz` 200, `/readyz` 200 mit DB, Migrationen angewendet; CI grün.
 
 Teilnachweis D06: P4-T1 schließt bei SIGTERM zuerst SSE-Koordinator/Poller und anschließend HTTP-Verbindungen. Fake-Uhr-/TLS-Nachweise in [TASK-011](../tasks/011-live-sse.md). Railway-Proxy-/Staging-Smoke und River-Shutdown bleiben gesonderte Nachweise.
+
+
+P7-T2-Implementierungsnachweis R05/D06/U38/U39/U62: [TASK-022](../tasks/022-sync-importworker.md). River 0.51.2 im Server und `--worker-only`, Migration 7/River-Tabellen, native Tagesimporte mit Monatscursor, DB-Lease und atomarem Consent-/Watermark-Fencing. Gemeinsames niedrig priorisiertes Konto-Budget, Fehlerpausen, bestätigter Keywechsel, autorisierter Status und DB-/heute-Live-Datenquelle. Keine neue Pflichtvariable oder Oberfläche; S11/Fortschrittsdarstellung bleibt P7-T3. Review und G07 separat.

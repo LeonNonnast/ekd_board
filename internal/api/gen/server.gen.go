@@ -318,6 +318,99 @@ func (e HeartbeatEventType) Valid() bool {
 	}
 }
 
+// Defines values for InstallationSyncStatusReason.
+const (
+	InstallationSyncStatusReasonAccountConflict     InstallationSyncStatusReason = "account_conflict"
+	InstallationSyncStatusReasonAccountMismatch     InstallationSyncStatusReason = "account_mismatch"
+	InstallationSyncStatusReasonContinuityRequired  InstallationSyncStatusReason = "continuity_required"
+	InstallationSyncStatusReasonCsrfRejected        InstallationSyncStatusReason = "csrf_rejected"
+	InstallationSyncStatusReasonInternalError       InstallationSyncStatusReason = "internal_error"
+	InstallationSyncStatusReasonInvalidRequest      InstallationSyncStatusReason = "invalid_request"
+	InstallationSyncStatusReasonKeyExpired          InstallationSyncStatusReason = "key_expired"
+	InstallationSyncStatusReasonKeyForbidden        InstallationSyncStatusReason = "key_forbidden"
+	InstallationSyncStatusReasonKeyInvalid          InstallationSyncStatusReason = "key_invalid"
+	InstallationSyncStatusReasonLoginRateLimited    InstallationSyncStatusReason = "login_rate_limited"
+	InstallationSyncStatusReasonNoInstallation      InstallationSyncStatusReason = "no_installation"
+	InstallationSyncStatusReasonNotFound            InstallationSyncStatusReason = "not_found"
+	InstallationSyncStatusReasonNotImplemented      InstallationSyncStatusReason = "not_implemented"
+	InstallationSyncStatusReasonProviderRateLimited InstallationSyncStatusReason = "provider_rate_limited"
+	InstallationSyncStatusReasonProviderUnavailable InstallationSyncStatusReason = "provider_unavailable"
+	InstallationSyncStatusReasonScopeRevoked        InstallationSyncStatusReason = "scope_revoked"
+	InstallationSyncStatusReasonSessionExpired      InstallationSyncStatusReason = "session_expired"
+	InstallationSyncStatusReasonTariffOverlap       InstallationSyncStatusReason = "tariff_overlap"
+)
+
+// Valid indicates whether the value is a known member of the InstallationSyncStatusReason enum.
+func (e InstallationSyncStatusReason) Valid() bool {
+	switch e {
+	case InstallationSyncStatusReasonAccountConflict:
+		return true
+	case InstallationSyncStatusReasonAccountMismatch:
+		return true
+	case InstallationSyncStatusReasonContinuityRequired:
+		return true
+	case InstallationSyncStatusReasonCsrfRejected:
+		return true
+	case InstallationSyncStatusReasonInternalError:
+		return true
+	case InstallationSyncStatusReasonInvalidRequest:
+		return true
+	case InstallationSyncStatusReasonKeyExpired:
+		return true
+	case InstallationSyncStatusReasonKeyForbidden:
+		return true
+	case InstallationSyncStatusReasonKeyInvalid:
+		return true
+	case InstallationSyncStatusReasonLoginRateLimited:
+		return true
+	case InstallationSyncStatusReasonNoInstallation:
+		return true
+	case InstallationSyncStatusReasonNotFound:
+		return true
+	case InstallationSyncStatusReasonNotImplemented:
+		return true
+	case InstallationSyncStatusReasonProviderRateLimited:
+		return true
+	case InstallationSyncStatusReasonProviderUnavailable:
+		return true
+	case InstallationSyncStatusReasonScopeRevoked:
+		return true
+	case InstallationSyncStatusReasonSessionExpired:
+		return true
+	case InstallationSyncStatusReasonTariffOverlap:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstallationSyncStatusState.
+const (
+	InstallationSyncStatusStateComplete InstallationSyncStatusState = "complete"
+	InstallationSyncStatusStateDisabled InstallationSyncStatusState = "disabled"
+	InstallationSyncStatusStatePaused   InstallationSyncStatusState = "paused"
+	InstallationSyncStatusStateQueued   InstallationSyncStatusState = "queued"
+	InstallationSyncStatusStateRunning  InstallationSyncStatusState = "running"
+)
+
+// Valid indicates whether the value is a known member of the InstallationSyncStatusState enum.
+func (e InstallationSyncStatusState) Valid() bool {
+	switch e {
+	case InstallationSyncStatusStateComplete:
+		return true
+	case InstallationSyncStatusStateDisabled:
+		return true
+	case InstallationSyncStatusStatePaused:
+		return true
+	case InstallationSyncStatusStateQueued:
+		return true
+	case InstallationSyncStatusStateRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for KpiDefinitionStatus.
 const (
 	KpiDefinitionStatusCandidate KpiDefinitionStatus = "candidate"
@@ -1118,6 +1211,24 @@ type Installation struct {
 	Timezone Timezone `json:"timezone"`
 }
 
+// InstallationSyncStatus defines model for InstallationSyncStatus.
+type InstallationSyncStatus struct {
+	EstimatedRemainingSeconds *int                          `json:"estimatedRemainingSeconds"`
+	InstallationId            openapi_types.UUID            `json:"installationId"`
+	LastSuccessAt             *time.Time                    `json:"lastSuccessAt"`
+	MonthsCompleted           int                           `json:"monthsCompleted"`
+	MonthsPending             int                           `json:"monthsPending"`
+	NextAttemptAt             *time.Time                    `json:"nextAttemptAt"`
+	Reason                    *InstallationSyncStatusReason `json:"reason"`
+	State                     InstallationSyncStatusState   `json:"state"`
+}
+
+// InstallationSyncStatusReason defines model for InstallationSyncStatus.Reason.
+type InstallationSyncStatusReason string
+
+// InstallationSyncStatusState defines model for InstallationSyncStatus.State.
+type InstallationSyncStatusState string
+
 // KpiDefinition Backend definitions own all computations. Explanation text uses everyday language in both locales.
 type KpiDefinition struct {
 	Explanation  LocalizedExplanation `json:"explanation"`
@@ -1427,13 +1538,14 @@ type SyncConsent struct {
 
 // SyncStatus Estimates derive from shared ADR-009 budget; null duration when paused or unknown.
 type SyncStatus struct {
-	CompletedRequests         int               `json:"completedRequests"`
-	EstimatedRemainingSeconds *int              `json:"estimatedRemainingSeconds"`
-	LastSuccessAt             *time.Time        `json:"lastSuccessAt"`
-	NextAttemptAt             *time.Time        `json:"nextAttemptAt"`
-	Reason                    *SyncStatusReason `json:"reason"`
-	RemainingRequests         *int              `json:"remainingRequests"`
-	State                     SyncStatusState   `json:"state"`
+	CompletedRequests         int                      `json:"completedRequests"`
+	EstimatedRemainingSeconds *int                     `json:"estimatedRemainingSeconds"`
+	Installations             []InstallationSyncStatus `json:"installations"`
+	LastSuccessAt             *time.Time               `json:"lastSuccessAt"`
+	NextAttemptAt             *time.Time               `json:"nextAttemptAt"`
+	Reason                    *SyncStatusReason        `json:"reason"`
+	RemainingRequests         *int                     `json:"remainingRequests"`
+	State                     SyncStatusState          `json:"state"`
 }
 
 // SyncStatusReason defines model for SyncStatus.Reason.

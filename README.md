@@ -2,7 +2,7 @@
 
 Rein lesende Energieanalyse für private Anlagenbesitzer. Proprietär / Closed Source. Erster Provider: EKD AMPERE.IQ.
 
-Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTA und DE/EN-Anmeldeformular sind angeschlossen (P3-T4). Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; serverseitige Anmeldung/Sitzungen mit PostgreSQL und verschlüsseltem LIVE-Speicher implementiert; Anlagenwahl und Jetzt-Dashboard mit bedarfsgesteuertem SSE, nativen Tageswerten und kontogebundenen Darstellungspräferenzen; LIVE-Kennzahlen mit versioniertem Katalog und nativen Tages-/Wochen-/Monats-/Jahresreihen; kein Sync. Dieser Arbeitsstand wurde hier nicht gepusht oder deployt; unabhängiges Review steht aus.
+Stand 30.11.2026: P1 Foundation + Landing lokal implementiert und geprüft. Öffentliche DE/EN-Landingpage, SVG-Energiefluss, Light/Dark und reduzierte Bewegung; Rechtstexte enthalten Anbieterangaben und unterscheiden öffentlichen Seitenaufruf von angemeldeter Nutzung; Login-CTA und DE/EN-Anmeldeformular sind angeschlossen (P3-T4). Vollständiger V1-API-Contract mit Go-/TS-Typen und 501-Stubs; Provider-Schnittstelle mit separatem EKD-Adapter und deterministischem Simulator implementiert; serverseitige Anmeldung/Sitzungen mit PostgreSQL und verschlüsseltem LIVE-Speicher implementiert; Anlagenwahl und Jetzt-Dashboard mit bedarfsgesteuertem SSE, nativen Tageswerten und kontogebundenen Darstellungspräferenzen; LIVE-Kennzahlen mit versioniertem Katalog und nativen Tages-/Wochen-/Monats-/Jahresreihen; Sync-Importbackend mit separater Einwilligung (S11-Oberfläche separat). Dieser Arbeitsstand wurde hier nicht gepusht oder deployt; unabhängiges Review steht aus.
 
 ## Lokal starten
 
@@ -39,7 +39,7 @@ bash scripts/container-smoke.sh
 
 Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier `DOCKER_CONFIG=/tmp/energy-docker-config docker build -t energy-dashboard:p1 .`. Details, Ergebnisse und verbleibende Freigaben: [P1-Nachweis](docs/tasks/002-p1-foundation-landing.md). `go test -race ./...` überspringt den echten DB-Test ausdrücklich, wenn TEST_DATABASE_URL fehlt. `make postgres-test` führt ihn aus. `make format` formatiert Go und Vue-Quellen. Go- und Web-Gates sind in GitHub Actions vorbereitet; kein erfolgreicher CI-Lauf wird vorgetäuscht.
 
-P7-T1 ergänzt die serverseitige [Einwilligungs-/Verschlüsselungsgrundlage](docs/tasks/021-sync-einwilligung.md), Migration 6 und `server credentials rotate-master`. Noch kein Importworker oder S11-Angebot; LIVE bleibt unverändert Standard. Keine neue Pflichtvariable.
+P7-T1 ergänzt die serverseitige [Einwilligungs-/Verschlüsselungsgrundlage](docs/tasks/021-sync-einwilligung.md), Migration 6 und `server credentials rotate-master`. P7-T2 ergänzt den Importworker (TASK-022); S11 bleibt separat. LIVE bleibt Standard. Keine neue Pflichtvariable.
 
 ## Betrieb und Projektgrundlagen
 
@@ -97,3 +97,6 @@ P6-T2: [Tarife, Geld und Einstellungen](docs/tasks/019-tarife-geld-einstellungen
 
 
 P6-T3-Implementierungsnachweis: [TASK-020](docs/tasks/020-startseite-vertiefung.md), [ADR-027](docs/adr/027-startseite-und-batteriebeobachtungen.md). Gespeicherte DOM-Kartenreihenfolge mit Ziehen/Knöpfen und Reset, aktueller Netzrichtungssatz, bedarfsgeladene Monats-Batteriebeobachtung mit Tageskalender und erweiterte Schwellen aus aktiven Definitionen. Kein Tagesfanout oder neue Pflichtvariable; B06/B07 und unbestätigter B04-Mittelwert bleiben gesperrt.
+
+
+P7-T2-Implementierungsnachweis R05/D06/U38/U39/U62: [TASK-022](docs/tasks/022-sync-importworker.md). River 0.51.2 im Server und `--worker-only`, Migration 7/River-Tabellen, native Tagesimporte mit Monatscursor, DB-Lease und atomarem Consent-/Watermark-Fencing. Gemeinsames niedrig priorisiertes Konto-Budget, Fehlerpausen, bestätigter Keywechsel, autorisierter Status und DB-/heute-Live-Datenquelle. Keine neue Pflichtvariable oder Oberfläche; S11/Fortschrittsdarstellung bleibt P7-T3. Review und G07 separat.

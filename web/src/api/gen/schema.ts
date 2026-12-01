@@ -775,8 +775,24 @@ export interface components {
             /** Format: date-time */
             deletionDueAt: string | null;
         };
+        InstallationSyncStatus: {
+            /** Format: uuid */
+            installationId: string;
+            /** @enum {string} */
+            state: "disabled" | "queued" | "running" | "paused" | "complete";
+            /** @enum {string|null} */
+            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
+            monthsCompleted: number;
+            monthsPending: number;
+            estimatedRemainingSeconds: number | null;
+            /** Format: date-time */
+            lastSuccessAt: string | null;
+            /** Format: date-time */
+            nextAttemptAt: string | null;
+        };
         /** @description Estimates derive from shared ADR-009 budget; null duration when paused or unknown. */
         SyncStatus: {
+            installations: components["schemas"]["InstallationSyncStatus"][];
             /** @enum {string} */
             state: "disabled" | "queued" | "running" | "paused" | "complete";
             /** @enum {string|null} */

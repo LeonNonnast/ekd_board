@@ -2,6 +2,7 @@ package auth
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
@@ -189,7 +190,7 @@ func (s *Service) consent(w http.ResponseWriter, r *http.Request) {
 				revoked = sql.NullTime{Time: time.Now().UTC(), Valid: true}
 			}
 			// Revocation always erases credentials and leases, including when retried.
-			for _, query := range []string{`DELETE FROM stored_credential WHERE account_id=$1`, `DELETE FROM sync_state WHERE account_id=$1`} {
+			for _, query := range []string{`DELETE FROM stored_credential WHERE account_id=$1`, `DELETE FROM sync_state WHERE account_id=$1`, `DELETE FROM sync_month WHERE account_id=$1`} {
 				if _, err = tx.ExecContext(r.Context(), query, access.AccountID.UUID); err != nil {
 					respondError(w, err)
 					return
@@ -251,4 +252,33 @@ func (s *Service) consent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, result)
+}
+
+// replaceSyncCredential runs only after explicit key confirmation and matching
+// fresh scopes from both keys. A generation bump fences every old import.
+func (s *Service) replaceSyncCredential(ctx context.Context, tx *sql.Tx, account uuid.UUID, key []byte) error {
+	var generation int64
+	err := tx.QueryRowContext(ctx, `SELECT generation FROM sync_consent WHERE account_id=$1 AND revoked_at IS NULL FOR UPDATE`, account).Scan(&generation)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if s.stored == nil {
+		return stored.ErrUnavailable
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE sync_consent SET generation=generation+1 WHERE account_id=$1`, account); err != nil {
+		return err
+	}
+	if err = s.stored.Put(ctx, tx, account, key); err != nil {
+		return err
+	}
+	for _, query := range []string{`DELETE FROM sync_state WHERE account_id=$1`, `DELETE FROM sync_month WHERE account_id=$1`} {
+		if _, err = tx.ExecContext(ctx, query, account); err != nil {
+			return err
+		}
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO sync_consent_event(account_id,generation,version,text_hash,terms,granted_at) SELECT account_id,generation,version,text_hash,terms,granted_at FROM sync_consent WHERE account_id=$1`, account)
+	return err
 }

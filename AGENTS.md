@@ -84,3 +84,6 @@ P6-T3-Implementierungsnachweis: [TASK-020](docs/tasks/020-startseite-vertiefung.
 
 
 P7-T1-Teilnachweis R02/R04/R05, U37/U39: [ADR-013](docs/adr/013-sync-einwilligung.md), [TASK-021](docs/tasks/021-sync-einwilligung.md). Versionierte DE/EN-Consent-API, AES-256-GCM-Credentials/Rotations-CLI, Migration 6 und transaktionaler Widerruf mit Generation/DB-Fencing. Keine neue Pflichtvariable oder Provideränderung. S11/Angebot, Importworker und Fortschritt (U36/U38) bleiben separat; keine laufende Synchronisation behauptet.
+
+
+P7-T2-Implementierungsnachweis R05/D06/U38/U39/U62: [TASK-022](docs/tasks/022-sync-importworker.md). River 0.51.2 im Server und `--worker-only`, Migration 7/River-Tabellen, native Tagesimporte mit Monatscursor, DB-Lease und atomarem Consent-/Watermark-Fencing. Gemeinsames niedrig priorisiertes Konto-Budget, Fehlerpausen, bestätigter Keywechsel, autorisierter Status und DB-/heute-Live-Datenquelle. Keine neue Pflichtvariable oder Oberfläche; S11/Fortschrittsdarstellung bleibt P7-T3. Review und G07 separat.

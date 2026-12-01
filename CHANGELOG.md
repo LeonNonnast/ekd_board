@@ -4,6 +4,12 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 01.12.2026 – P7-T2 Historienimport
+
+- River-Worker im Server und per `--worker-only`, Migration 7/River-Tabellen, Monatsbackfill und stündliche Tagesüberlappung mit DB-Leases und atomarem Consent-/Watermark-Fencing.
+- Gemeinsames Konto-Budget mit niedriger Importpriorität, Fehlerpausen/Backoff, bestätigter Credential-Wechsel und autorisierter Monatsstatus mit beobachteter Restzeit.
+- KPI-/Series-Datenquelle liest abgeschlossene Tage bei aktivem Sync aus PostgreSQL und heute live; Datenstand bleibt im Erklärfenster. River-MPL-Lizenz/Quellenhinweise ergänzt; keine neue Pflichtvariable oder Oberfläche. ADR-028/TASK-022.
+
 ## 01.12.2026 – P7-T1 Einwilligung und Schlüsselablage
 
 - Versionierte DE/EN-Einwilligung mit vollständigem Textnachweis und Hash, getrennt von Anmeldung/Logout.

@@ -65,3 +65,6 @@ Stdlib-Router statt chi möglich; chi vereinfacht Middleware und zukünftige Mod
 Versionsupdates erfordern Lockfile-/ADR-/Lizenzreview. P1 baut und testet die Auslieferungsbasis; weder Main-Branchschutz noch Railway-CI-Verknüpfung können durch Workflow-YAML allein erzwungen werden. Branchschutz und ein Merge erst nach grüner CI bleiben Orchestratoraufgaben. Rechtstextfreigabe und G07 bleiben vor öffentlichem Release offen.
 
 Aktivierungsvermerk P3-T2, 30.11.2026: sqlc 1.31.1 wird mit dem separaten tools/sqlc-Modul samt Prüfsummen tatsächlich verwendet; make generate/generate-check erfassen die Budgetabfragen. Ausgabe für den bestehenden pgx-stdlib-Pool über database/sql, keine zusätzliche DB-Verbindungsschicht. Begründung und ergänzende Lizenzprüfung: [ADR-017](017-budget-und-ram-cache.md).
+
+
+P7-T2 aktiviert River 0.51.2 und die gleich versionierten Submodule für Worker und Migrationen; transitiv neu im Laufzeitgraph sind lib/pq 1.12.3 und tidwall gjson 1.20.0/sjson 1.2.5/match 1.2.0/pretty 1.2.1 (MIT), unverändert aus dem gepinnten River-Modulgraph. Lizenztexte und River-MPL-Quellhinweise werden von `scripts/licenses.py` erfasst und über das bestehende Docker-COPY unter `/usr/share/licenses/energy-dashboard/` ausgeliefert. Keine Modifikation von River-Dateien. Konkrete Daten-/Queue-/Poolentscheidung: [ADR-028](028-sync-importworker.md).

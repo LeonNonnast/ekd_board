@@ -607,6 +607,12 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if confirmed.Valid {
+		if err = s.replaceSyncCredential(r.Context(), tx, confirmed.UUID, []byte(key)); err != nil {
+			respondError(w, err)
+			return
+		}
+	}
 	if err = s.credentials.Put(reference(hash, account), []byte(key), expires); err != nil {
 		respondError(w, err)
 		return

@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"github.com/LeonNonnast/ekd_board/internal/live"
+	"github.com/LeonNonnast/ekd_board/internal/syncer"
 	"io"
 	"net/http"
 	"slices"
@@ -16,6 +17,20 @@ import (
 
 // productRoutes runs inside the existing finite-response authorization fence.
 func (s *Service) productRoutes(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path == "/v1/sync-status" && r.Method == "GET" {
+		access, _ := FromContext(r.Context())
+		if !access.Authorized || !access.AccountID.Valid {
+			fail(w, 403, "continuity_required")
+			return true
+		}
+		out, err := syncer.Status(r.Context(), s.db, access.AccountID.UUID, access.Installations)
+		if err != nil {
+			respondError(w, err)
+		} else {
+			writeJSON(w, out)
+		}
+		return true
+	}
 	if r.URL.Path == "/v1/sync-consent" && (r.Method == "GET" || r.Method == "PUT") {
 		s.consent(w, r)
 		return true

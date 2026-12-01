@@ -18,6 +18,7 @@ import (
 	"github.com/LeonNonnast/ekd_board/internal/kpi"
 	"github.com/LeonNonnast/ekd_board/internal/kpiregistry"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
+	"github.com/LeonNonnast/ekd_board/internal/syncer"
 )
 
 func (s *Service) kpiSnapshot(ctx context.Context) (analytics.Snapshot, error) {
@@ -184,7 +185,26 @@ func (s *Service) kpiRoutes(w http.ResponseWriter, r *http.Request) bool {
 		if err != nil {
 			return provider.Data{}, err
 		}
-		return grant.Fetch(ctx)
+		fetch := func(ctx context.Context, query provider.Query) (provider.Data, error) {
+			g, e := s.dataGrant(r, parts[2], &query)
+			if e != nil {
+				return provider.Data{}, e
+			}
+			return g.Fetch(ctx)
+		}
+		access, _ := FromContext(r.Context())
+		if access.Authorized && access.AccountID.Valid {
+			installation, e := uuid.Parse(parts[2])
+			if e != nil {
+				return provider.Data{}, e
+			}
+			// Revalidate this session even when all requested data comes from storage.
+			if e = grant.Check(ctx, func() error { return nil }); e != nil {
+				return provider.Data{}, e
+			}
+			return syncer.Read(ctx, s.db, access.AccountID.UUID, installation, q, now, fetch)
+		}
+		return fetch(ctx, q)
 	})
 	data, err := analytics.Read(r.Context(), source, q, inputs)
 	if err != nil {

@@ -47,7 +47,12 @@ for directory, target in ((ROOT, './...'), (ROOT / 'tools/codegen', 'github.com/
         if not texts:
             raise SystemExit(f'Missing Go license: {title}')
         records.append(title)
-        notices.append(title + '\n' + '\n'.join(p.read_text(errors='replace') for p in sorted(texts)))
+        source = ''
+        if data['Path'].startswith('github.com/riverqueue/river'):
+            source = ('\nUnmodified River source (MPL-2.0), including submodules: '
+                      'https://github.com/riverqueue/river/tree/v0.51.2\n'
+                      'Source archive: https://github.com/riverqueue/river/archive/refs/tags/v0.51.2.tar.gz\n')
+        notices.append(title + source + '\n' + '\n'.join(p.read_text(errors='replace') for p in sorted(texts)))
 (ROOT / 'docs/licenses/inventory.txt').write_text('\n'.join(records) + '\n')
 # Normalize trailing whitespace from upstream texts without changing their wording.
 notice_text = 'Third-party notices. Application remains proprietary.\n\n' + '\n\n'.join(notices)

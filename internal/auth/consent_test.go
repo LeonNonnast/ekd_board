@@ -247,3 +247,42 @@ func TestConsentReducedScopeAndUnavailableMaster(t *testing.T) {
 		t.Fatal("reduced scope mutated account consent", err)
 	}
 }
+
+func TestConfirmedKeyChangeReplacesSyncCredential(t *testing.T) {
+	h := setup(t)
+	h.s.ConfigureStoredCredentials(consentCipher(t, 5, 1))
+	owner := mustCookie(t, h.login(testKey("first"), nil, false))
+	var offered gen.SyncConsent
+	if err := json.Unmarshal(h.request("GET", "/v1/sync-consent", "", owner).Body.Bytes(), &offered); err != nil {
+		t.Fatal(err)
+	}
+	grant, _ := json.Marshal(gen.ConsentChange{Enabled: true, Terms: &offered.Terms})
+	mustStatus(t, h.request("PUT", "/v1/sync-consent", string(grant), owner), 200, "")
+	// A new unconfirmed login cannot replace stored credentials or read status.
+	isolated := mustCookie(t, h.login(testKey("second"), nil, false))
+	mustStatus(t, h.request("GET", "/v1/sync-status", "", isolated), 403, "continuity_required")
+	var before stored.Envelope
+	var account uuid.UUID
+	if err := h.db.QueryRow(`SELECT account_id,ciphertext,nonce,key_version FROM stored_credential`).Scan(&account, &before.Ciphertext, &before.Nonce, &before.KeyVersion); err != nil {
+		t.Fatal(err)
+	}
+	// The previous authorized browser session explicitly confirms the new key.
+	owner = mustCookie(t, h.login(testKey("second"), owner, true))
+	var after stored.Envelope
+	var generation int64
+	if err := h.db.QueryRow(`SELECT k.ciphertext,k.nonce,k.key_version,c.generation FROM stored_credential k JOIN sync_consent c USING(account_id)`).Scan(&after.Ciphertext, &after.Nonce, &after.KeyVersion, &generation); err != nil {
+		t.Fatal(err)
+	}
+	plain, err := h.s.stored.Open(account, after)
+	defer clear(plain)
+	if err != nil || string(plain) != testKey("second") || generation != 2 || bytes.Equal(before.Nonce, after.Nonce) {
+		t.Fatal("sync credential not rotated", err)
+	}
+	mustStatus(t, h.request("GET", "/v1/sync-status", "", owner), 200, "")
+	other := mustCookie(t, h.login(testKey("other"), nil, false))
+	status := h.request("GET", "/v1/sync-status", "", other)
+	mustStatus(t, status, 200, "")
+	if strings.Contains(status.Body.String(), offered.Terms.InstallationIds[0].String()) {
+		t.Fatal("status cross tenant leak")
+	}
+}

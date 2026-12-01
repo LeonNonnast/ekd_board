@@ -39,3 +39,6 @@ Persistierter LIVE-Key ohne Consent widerspricht R04. Klartext, feste Nonces ode
 ## Konsequenzen und Nachweise
 
 Keine neue Pflichtvariable, keine Abhängigkeit oder Railway-Änderung. Migration 6 und erweiterte generierte API-Typen erfordern gemeinsames Deployment. S11/Worker/fortlaufende Scope-Revalidierung, Export-/Kontolöschoberfläche und Betriebsfreigaben bleiben separat; keine Behauptung laufender Synchronisation. Kryptotests, echte konkurrierende PostgreSQL-Transaktionen, Hash-/Scope-/Logout-/Lösch-/Rotationstests und Gate-Ergebnisse: [TASK-021](../tasks/021-sync-einwilligung.md). Die externen 1.0.0-Blocker bleiben EKD-Nutzungsbedingungen und UUID-Verhalten bei Eigentümerwechsel.
+
+
+P7-T2-Implementierungsvermerk: Der Importworker ist gemäß [ADR-028](028-sync-importworker.md) angeschlossen. Native Tagesendpunkte benötigen gestern/heute als Abruffenster, womit die zugesagten zwei Stunden mindestens überlappt und gestern nach Mitternacht abgeschlossen wird. Die bestehende Einwilligung erteilt unverändert keinen LIVE-Persistenzzugriff ohne Opt-in. Scope/NOW erhöhen den tatsächlichen Bedarf auf 3–5 Requests pro Backfilltag; Widerruf entfernt nun auch Monatscursor, bestätigter Keywechsel fencet alte Läufe durch neue Generation. S11 und Betriebsfreigaben bleiben separat.
