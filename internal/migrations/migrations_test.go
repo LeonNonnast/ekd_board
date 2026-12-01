@@ -57,6 +57,12 @@ func TestKPIAuthAndBudgetMigrationRoundTrip(t *testing.T) {
 	if _, err = p.Down(ctx); err != nil {
 		t.Fatal(err)
 	}
+	if err = database.QueryRowContext(ctx, "SELECT to_regclass('sync_consent') IS NOT NULL").Scan(&exists); err != nil || exists {
+		t.Fatal("sync rollback", exists, err)
+	}
+	if _, err = p.Down(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if err = database.QueryRowContext(ctx, "SELECT to_regclass('tariff') IS NOT NULL").Scan(&exists); err != nil || exists {
 		t.Fatal("tariff rollback", exists, err)
 	}

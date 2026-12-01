@@ -986,19 +986,23 @@ type ConsentChange struct {
 	DeleteMeasurements *bool `json:"deleteMeasurements,omitempty"`
 	Enabled            bool  `json:"enabled"`
 
-	// Terms Versioned server terms, echoed exactly on grant. Frequency/retention values decided in ADR-013 before Sync implementation; no invented defaults.
+	// Terms Versioned server terms, echoed exactly on grant. Localized storage and retention terms per ADR-013. Null retentionDays means while active; revocation deletes immediately unless explicitly retained.
 	Terms *ConsentTerms `json:"terms,omitempty"`
 }
 
-// ConsentTerms Versioned server terms, echoed exactly on grant. Frequency/retention values decided in ADR-013 before Sync implementation; no invented defaults.
+// ConsentTerms Versioned server terms, echoed exactly on grant. Localized storage and retention terms per ADR-013. Null retentionDays means while active; revocation deletes immediately unless explicitly retained.
 type ConsentTerms struct {
 	Channels         []Channel            `json:"channels"`
 	FrequencySeconds int                  `json:"frequencySeconds"`
 	InstallationIds  []openapi_types.UUID `json:"installationIds"`
 	Purpose          string               `json:"purpose"`
-	RetentionDays    int                  `json:"retentionDays"`
-	Revocation       string               `json:"revocation"`
-	Version          string               `json:"version"`
+	Retention        string               `json:"retention"`
+
+	// RetentionDays Null means retained while consent is active.
+	RetentionDays *int   `json:"retentionDays"`
+	Revocation    string `json:"revocation"`
+	Storage       string `json:"storage"`
+	Version       string `json:"version"`
 }
 
 // Coverage Valid common duration / requested duration, never an average of daily ratios.
@@ -1417,7 +1421,7 @@ type SyncConsent struct {
 	GrantedAt     *time.Time `json:"grantedAt"`
 	RevokedAt     *time.Time `json:"revokedAt"`
 
-	// Terms Versioned server terms, echoed exactly on grant. Frequency/retention values decided in ADR-013 before Sync implementation; no invented defaults.
+	// Terms Versioned server terms, echoed exactly on grant. Localized storage and retention terms per ADR-013. Null retentionDays means while active; revocation deletes immediately unless explicitly retained.
 	Terms ConsentTerms `json:"terms"`
 }
 

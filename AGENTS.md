@@ -81,3 +81,6 @@ P6-T2-Implementierungsnachweis: [TASK-019](docs/tasks/019-tarife-geld-einstellun
 
 
 P6-T3-Implementierungsnachweis: [TASK-020](docs/tasks/020-startseite-vertiefung.md), [ADR-027](docs/adr/027-startseite-und-batteriebeobachtungen.md). Gespeicherte DOM-Kartenreihenfolge mit Ziehen/Knöpfen und Reset, aktueller Netzrichtungssatz, bedarfsgeladene Monats-Batteriebeobachtung mit Tageskalender und erweiterte Schwellen aus aktiven Definitionen. Kein Tagesfanout oder neue Pflichtvariable; B06/B07 und unbestätigter B04-Mittelwert bleiben gesperrt.
+
+
+P7-T1-Teilnachweis R02/R04/R05, U37/U39: [ADR-013](docs/adr/013-sync-einwilligung.md), [TASK-021](docs/tasks/021-sync-einwilligung.md). Versionierte DE/EN-Consent-API, AES-256-GCM-Credentials/Rotations-CLI, Migration 6 und transaktionaler Widerruf mit Generation/DB-Fencing. Keine neue Pflichtvariable oder Provideränderung. S11/Angebot, Importworker und Fortschritt (U36/U38) bleiben separat; keine laufende Synchronisation behauptet.

@@ -54,3 +54,29 @@ func TestLoad(t *testing.T) {
 		}
 	}
 }
+
+func TestCredentialMasterVersion(t *testing.T) {
+	for _, raw := range []string{"0", "-1", "next", "2147483648"} {
+		if _, err := Load(func(k string) string {
+			if k == "CREDENTIAL_MASTER_KEY_VERSION" {
+				return raw
+			}
+			return ""
+		}); err == nil {
+			t.Fatal("invalid master version accepted")
+		}
+	}
+	c, err := Load(func(string) string { return "" })
+	if err != nil || c.CredentialMasterKeyVersion != 1 {
+		t.Fatal("default master version", err)
+	}
+	c, err = Load(func(k string) string {
+		if k == "CREDENTIAL_MASTER_KEY_VERSION" {
+			return "2"
+		}
+		return ""
+	})
+	if err != nil || c.CredentialMasterKeyVersion != 2 {
+		t.Fatal("explicit master version", err)
+	}
+}

@@ -6,12 +6,14 @@ import (
 	"errors"
 	"github.com/LeonNonnast/ekd_board/internal/auth"
 	"github.com/LeonNonnast/ekd_board/internal/config"
+	"github.com/LeonNonnast/ekd_board/internal/credentials/stored"
 	"github.com/LeonNonnast/ekd_board/internal/db"
 	"github.com/LeonNonnast/ekd_board/internal/httpserver"
 	"github.com/LeonNonnast/ekd_board/internal/live"
 	"github.com/LeonNonnast/ekd_board/internal/migrations"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/ekd"
+	"github.com/LeonNonnast/ekd_board/internal/syncconsent"
 	"github.com/LeonNonnast/ekd_board/internal/webembed"
 	"log/slog"
 	"net/http"
@@ -23,6 +25,9 @@ import (
 
 func run(logger *slog.Logger) error {
 	if len(os.Args) > 1 {
+		if os.Args[1] == "credentials" {
+			return runCredentials(os.Args[2:])
+		}
 		if os.Args[1] == "kpi" {
 			return runKPI(os.Args[2:], os.Stdout)
 		}
@@ -46,6 +51,26 @@ func run(logger *slog.Logger) error {
 			return errors.New("database startup failed; check connectivity and migration permissions")
 		}
 		defer func() { _ = database.Close() }()
+		purgeCtx, purgeCancel := context.WithCancel(ctx)
+		purgeDone := make(chan struct{})
+		go func() {
+			defer close(purgeDone)
+			ticker := time.NewTicker(time.Hour)
+			defer ticker.Stop()
+			for {
+				attempt, finish := context.WithTimeout(purgeCtx, 30*time.Second)
+				if err := syncconsent.PurgeDue(attempt, database); err != nil && purgeCtx.Err() == nil {
+					logger.Error("sync retention cleanup failed")
+				}
+				finish()
+				select {
+				case <-purgeCtx.Done():
+					return
+				case <-ticker.C:
+				}
+			}
+		}()
+		defer func() { purgeCancel(); <-purgeDone }()
 		ready = func(ctx context.Context) error { return migrations.Current(ctx, database) }
 		if c.SessionSecret != "" {
 			secret, e := base64.StdEncoding.DecodeString(c.SessionSecret)
@@ -58,6 +83,18 @@ func run(logger *slog.Logger) error {
 				return e
 			}
 			defer sessions.Close()
+			if c.CredentialMasterKey != "" {
+				master, e := base64.StdEncoding.DecodeString(c.CredentialMasterKey)
+				if e != nil {
+					return errors.New("invalid credential master key")
+				}
+				cipher, e := stored.New(master, c.CredentialMasterKeyVersion)
+				clear(master)
+				if e != nil {
+					return e
+				}
+				sessions.ConfigureStoredCredentials(cipher)
+			}
 			sessions.OnRevoke(streams.Revoke)
 			guards = append(guards, sessions.Middleware, streams.Middleware(sessions.LiveGrant))
 		}

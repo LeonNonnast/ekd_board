@@ -1,0 +1,6 @@
+{
+  "purpose": "We retain your readings for longer history views and comparisons.",
+  "storage": "We store energy intervals and battery charge levels on our servers. We store your EKD key encrypted so that we can retrieve these readings after you sign out. We do not store raw responses.",
+  "retention": "We retain readings while retention is active. When you stop, deletion is selected by default and happens immediately. If you deselect it, previous readings remain for at most 7 more days. Backups follow the retention periods stated in the privacy policy.",
+  "revocation": "You can stop retention at any time. We immediately delete the stored key and stop further imports. Signing out alone does not stop retention. We retrieve new readings about every 60 minutes with a two-hour overlap, later when the request budget is limited. We retrieve older readings as the budget allows."
+}

@@ -16,6 +16,10 @@ import (
 
 // productRoutes runs inside the existing finite-response authorization fence.
 func (s *Service) productRoutes(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path == "/v1/sync-consent" && (r.Method == "GET" || r.Method == "PUT") {
+		s.consent(w, r)
+		return true
+	}
 	if r.URL.Path == "/v1/preferences" && (r.Method == "GET" || r.Method == "PUT") {
 		s.preferences(w, r)
 		return true

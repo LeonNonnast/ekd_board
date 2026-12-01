@@ -4,6 +4,12 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 01.12.2026 – P7-T1 Einwilligung und Schlüsselablage
+
+- Versionierte DE/EN-Einwilligung mit vollständigem Textnachweis und Hash, getrennt von Anmeldung/Logout.
+- Migration 6: AES-256-GCM-Credentials, native Energieintervalle/SoC, Consent-Generation und Importzustand; transaktionaler Widerruf mit sofortiger Credential-Löschung und Datenlöschung als Standard.
+- DB-Fencing auch für konkurrierende Importe, verzögerter Löschpfad bei explizitem Behalten und atomare Master-Key-Rotations-CLI. Keine neue Pflichtvariable oder Dependency; S11/Importworker separat.
+
 ## 01.12.2026 – P6-T3 Startseite und Vertiefungen
 
 - Karten ein-/ausblenden, mit Ziehen oder Knöpfen sortieren und zurücksetzen; Reihenfolge bleibt kontogebunden erhalten.

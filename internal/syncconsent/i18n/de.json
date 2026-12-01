@@ -1,0 +1,6 @@
+{
+  "purpose": "Wir bewahren Ihre Messwerte für längere Rückblicke und Vergleiche auf.",
+  "storage": "Wir speichern Energieintervalle und den Batteriefüllstand auf unseren Servern. Ihren EKD-Schlüssel speichern wir verschlüsselt, damit wir diese Daten auch nach dem Abmelden abrufen können. Rohantworten speichern wir nicht.",
+  "retention": "Wir bewahren Messwerte auf, solange das Aufbewahren aktiv ist. Beim Beenden ist das Löschen vorausgewählt und erfolgt sofort. Wählen Sie es ab, bleiben die bisherigen Messwerte noch höchstens 7 Tage erhalten. Sicherungskopien unterliegen den in der Datenschutzerklärung genannten Fristen.",
+  "revocation": "Sie können das Aufbewahren jederzeit beenden. Wir löschen dann sofort den gespeicherten Schlüssel und stoppen weitere Importe. Abmelden allein beendet das Aufbewahren nicht. Neue Werte rufen wir etwa alle 60 Minuten mit zwei Stunden Überlappung ab; bei knappem Abrufbudget später. Ältere Werte holen wir nach verfügbarem Budget nach."
+}

@@ -66,3 +66,6 @@ P6-T2: Migration 5 (Tariftabelle mit `btree_gist`-Exclusion-Constraint); bestehe
 
 
 P6-T3-Teilnachweis U22/U23/U29/U31/U49/U62: [TASK-020](tasks/020-startseite-vertiefung.md), [ADR-027](adr/027-startseite-und-batteriebeobachtungen.md). Kontogebundene Reihenfolge mit Ziehen/Knöpfen und Reset, Backend-Netzrichtung, Monats-Batteriebeobachtung ohne Tagesfanout sowie erweiterte Schwellen aus Definitionsvorgaben. B06/B07 bleiben fachlich gesperrt; kein P7-Muster-/Aufbewahren-Angebot.
+
+
+P7-T1-Teilnachweis R02/R04/R05, U37/U39: [ADR-013](adr/013-sync-einwilligung.md), [TASK-021](tasks/021-sync-einwilligung.md). Versionierte DE/EN-Consent-API, AES-256-GCM-Credentials/Rotations-CLI, Migration 6 und transaktionaler Widerruf mit Generation/DB-Fencing. Keine neue Pflichtvariable oder Provideränderung. S11/Angebot, Importworker und Fortschritt (U36/U38) bleiben separat; keine laufende Synchronisation behauptet.

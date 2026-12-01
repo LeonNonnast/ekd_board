@@ -28,6 +28,7 @@ import (
 	authsql "github.com/LeonNonnast/ekd_board/internal/auth/gen"
 	"github.com/LeonNonnast/ekd_board/internal/budget"
 	"github.com/LeonNonnast/ekd_board/internal/credentials/memory"
+	"github.com/LeonNonnast/ekd_board/internal/credentials/stored"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/cached"
 	"github.com/google/uuid"
@@ -45,6 +46,7 @@ type Factory func(string) provider.Provider
 // mu serializes credential/session updates and finite response emission.
 // Provider I/O and downstream handlers run outside mu; their results are fenced.
 type Service struct {
+	stored         *stored.Cipher
 	kpis           *kpi.Catalog
 	db             *sql.DB
 	credentials    *memory.Store

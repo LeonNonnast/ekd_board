@@ -39,6 +39,8 @@ bash scripts/container-smoke.sh
 
 Falls die lokale Docker-Konfiguration schreibgeschützt ist, funktionierte hier `DOCKER_CONFIG=/tmp/energy-docker-config docker build -t energy-dashboard:p1 .`. Details, Ergebnisse und verbleibende Freigaben: [P1-Nachweis](docs/tasks/002-p1-foundation-landing.md). `go test -race ./...` überspringt den echten DB-Test ausdrücklich, wenn TEST_DATABASE_URL fehlt. `make postgres-test` führt ihn aus. `make format` formatiert Go und Vue-Quellen. Go- und Web-Gates sind in GitHub Actions vorbereitet; kein erfolgreicher CI-Lauf wird vorgetäuscht.
 
+P7-T1 ergänzt die serverseitige [Einwilligungs-/Verschlüsselungsgrundlage](docs/tasks/021-sync-einwilligung.md), Migration 6 und `server credentials rotate-master`. Noch kein Importworker oder S11-Angebot; LIVE bleibt unverändert Standard. Keine neue Pflichtvariable.
+
 ## Betrieb und Projektgrundlagen
 
 - [Betrieb, Variablen, Railway, Rollback und Restore](docs/operations.md)

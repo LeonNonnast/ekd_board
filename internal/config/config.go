@@ -10,6 +10,7 @@ import (
 )
 
 type Config struct {
+	CredentialMasterKeyVersion                                                        int
 	TrustedProxyCIDRs                                                                 []netip.Prefix
 	Environment, Port, DatabaseURL, SessionSecret, CredentialMasterKey, PublicBaseURL string
 }
@@ -17,6 +18,14 @@ type Config struct {
 // Load never includes configuration values in errors: these may contain secrets.
 func Load(get func(string) string) (Config, error) {
 	c := Config{Environment: get("APP_ENV"), Port: get("PORT"), DatabaseURL: get("DATABASE_URL"), SessionSecret: get("SESSION_SECRET"), CredentialMasterKey: get("CREDENTIAL_MASTER_KEY"), PublicBaseURL: get("PUBLIC_BASE_URL")}
+	c.CredentialMasterKeyVersion = 1
+	if raw := get("CREDENTIAL_MASTER_KEY_VERSION"); raw != "" {
+		n, e := strconv.Atoi(raw)
+		if e != nil || n < 1 || int64(n) > 2147483647 {
+			return c, errors.New("CREDENTIAL_MASTER_KEY_VERSION requires a positive 32-bit integer")
+		}
+		c.CredentialMasterKeyVersion = n
+	}
 	if raw := get("TRUSTED_PROXY_CIDRS"); raw != "" {
 		for _, part := range strings.Split(raw, ",") {
 			prefix, e := netip.ParsePrefix(strings.TrimSpace(part))

@@ -607,3 +607,5 @@ P6-T2 lokal implementiert: [TASK-019](019-tarife-geld-einstellungen.md), [ADR-02
 
 
 P6-T3-Teilnachweis U22/U23/U29/U31/U49/U62: [TASK-020](020-startseite-vertiefung.md), [ADR-027](../adr/027-startseite-und-batteriebeobachtungen.md). Kontogebundene Reihenfolge mit Ziehen/Knöpfen und Reset, Backend-Netzrichtung, Monats-Batteriebeobachtung ohne Tagesfanout sowie erweiterte Schwellen aus Definitionsvorgaben. B06/B07 bleiben fachlich gesperrt; kein P7-Muster-/Aufbewahren-Angebot.
+
+P7-T1-Teilnachweis: [TASK-021](021-sync-einwilligung.md), [ADR-013](../adr/013-sync-einwilligung.md). Versionierte DE/EN-Consent-API, AES-256-GCM-/Rotations-CLI, Migration 6 und transaktionaler Widerruf mit DB-Fencing. Keine neue Pflichtvariable; S11/U36/U38 und Importworker bleiben P7-T2/T3. Generatorreproduktion bytegleich, Git-Teil des Generate-Gates bis zum Orchestrator-Commit rot. Keine Betriebs-/Releasefreigabe behauptet.

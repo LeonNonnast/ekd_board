@@ -1998,7 +1998,15 @@ components:
           minimum: 1
         retentionDays:
           type: integer
+          nullable: true
           minimum: 1
+          description: Null means retained while consent is active.
+        storage:
+          type: string
+          minLength: 1
+        retention:
+          type: string
+          minLength: 1
         revocation:
           type: string
           minLength: 1
@@ -2008,10 +2016,11 @@ components:
       - installationIds
       - channels
       - frequencySeconds
+      - storage
+      - retention
       - retentionDays
       - revocation
-      description: Versioned server terms, echoed exactly on grant. Frequency/retention values decided in ADR-013
-        before Sync implementation; no invented defaults.
+      description: Versioned server terms, echoed exactly on grant. Localized storage and retention terms per ADR-013. Null retentionDays means while active; revocation deletes immediately unless explicitly retained.
     ConsentChange:
       type: object
       additionalProperties: false

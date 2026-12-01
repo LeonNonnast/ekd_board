@@ -742,14 +742,17 @@ export interface components {
             timezone: components["schemas"]["Timezone"];
             tariffs: components["schemas"]["Tariff"][];
         };
-        /** @description Versioned server terms, echoed exactly on grant. Frequency/retention values decided in ADR-013 before Sync implementation; no invented defaults. */
+        /** @description Versioned server terms, echoed exactly on grant. Localized storage and retention terms per ADR-013. Null retentionDays means while active; revocation deletes immediately unless explicitly retained. */
         ConsentTerms: {
             version: string;
             purpose: string;
             installationIds: string[];
             channels: components["schemas"]["Channel"][];
             frequencySeconds: number;
-            retentionDays: number;
+            /** @description Null means retained while consent is active. */
+            retentionDays: number | null;
+            storage: string;
+            retention: string;
             revocation: string;
         };
         /** @description Grant requires matching current terms. Revocation increments generation, deletes credentials, stops jobs and fences in-flight commits. Logout alone does not revoke. */
