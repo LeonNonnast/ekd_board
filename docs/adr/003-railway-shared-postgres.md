@@ -23,3 +23,6 @@ Der Nutzer will früh eine öffentliche URL, unter der der aktuelle Stand von `m
 ## Konsequenzen
 
 `main` ist effektiv die öffentliche Umgebung: nur geprüfte Stände pushen. Backup/Restore betrifft den gemeinsamen Service; die Datenbank `ekd_board` muss einzeln wiederherstellbar sein. Railway-Proxy-Timeouts für SSE sind zu testen. Private Netzwerke sind projektgebunden, daher öffentlicher TCP-Proxy.
+
+
+Ergänzung 01.12.2026: [ADR-031](031-betriebsreife-und-metriken.md) konkretisiert Staging als eigene Railway-Umgebung mit eigener DB/Rolle `ekd_board_staging` im selben PostgreSQL-Service und Simulator. Keine zusätzliche Infrastruktur und keine Provisionierung durch diesen Implementierungstask.

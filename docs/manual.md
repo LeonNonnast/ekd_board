@@ -154,3 +154,9 @@ DE: „Mehr → Meine Daten → Daten herunterladen“ bereitet eine ZIP-Datei v
 EN: “More → My data → Download my data” prepares a ZIP file. “Ready – download file” remains available for five minutes while signed in. It contains settings, dated electricity prices, consent history and retained readings, without keys. CSV files have English and machine-readable headers. README explains time zone, snapshot time, units and calculations. Contents are limited to 32 MB; contact moin(at)nonnast(dot)dev for larger datasets.
 
 “Delete everything” first lists the affected data, then asks for confirmation. Deletion starts only after selecting the checkbox and pressing “Permanently delete account”. All sign-ins, stored keys, import jobs and retained data are removed; further fetching ends. Data at EKD remains available. Operational events remain without an account reference. A verified backup deletion period is still outstanding; contact the controller at moin(at)nonnast(dot)dev for details.
+
+## Anmeldung während eines Dienststarts / Signing in during service startup
+
+DE: „Der Dienst startet gerade“ bedeutet, dass unsere Schutzfrist noch läuft. Die angezeigte Wartezeit abwarten und dann erneut anmelden. Das ist keine Fehlermeldung von EKD; der Schlüssel muss dafür nicht ersetzt werden.
+
+EN: “The service is starting” means our protective waiting period is still active. Wait for the displayed time, then sign in again. This message does not come from EKD; you do not need to replace your key because of it.

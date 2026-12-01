@@ -8,7 +8,7 @@ import (
 
 func TestLoad(t *testing.T) {
 	secret := base64.StdEncoding.EncodeToString(make([]byte, 32))
-	production := map[string]string{"APP_ENV": "production", "DATABASE_URL": "postgres://example/db?sslmode=require", "SESSION_SECRET": secret, "CREDENTIAL_MASTER_KEY": secret, "PUBLIC_BASE_URL": "https://example.com"}
+	production := map[string]string{"APP_ENV": "production", "METRICS_TOKEN": secret, "DATABASE_URL": "postgres://example/db?sslmode=require", "SESSION_SECRET": secret, "CREDENTIAL_MASTER_KEY": secret, "PUBLIC_BASE_URL": "https://example.com"}
 	for _, tc := range []struct {
 		name  string
 		env   map[string]string
@@ -29,7 +29,7 @@ func TestLoad(t *testing.T) {
 			}
 		})
 	}
-	for _, key := range []string{"DATABASE_URL", "SESSION_SECRET", "CREDENTIAL_MASTER_KEY", "PUBLIC_BASE_URL"} {
+	for _, key := range []string{"DATABASE_URL", "SESSION_SECRET", "CREDENTIAL_MASTER_KEY", "PUBLIC_BASE_URL", "METRICS_TOKEN"} {
 		t.Run("missing_"+key, func(t *testing.T) {
 			env := map[string]string{}
 			for k, v := range production {
@@ -78,5 +78,26 @@ func TestCredentialMasterVersion(t *testing.T) {
 	})
 	if err != nil || c.CredentialMasterKeyVersion != 2 {
 		t.Fatal("explicit master version", err)
+	}
+}
+
+func TestProviderAndMetricsValidation(t *testing.T) {
+	for _, patch := range []map[string]string{
+		{"APP_ENV": "production", "PROVIDER": "sim"},
+		{"PROVIDER": "unknown"}, {"METRICS_TOKEN": "short-private-value"},
+		{"APP_ENV": "staging"},
+	} {
+		if _, err := Load(func(k string) string { return patch[k] }); err == nil {
+			t.Fatal("unsafe config accepted")
+		}
+	}
+	c, err := Load(func(k string) string {
+		if k == "PROVIDER" {
+			return "sim"
+		}
+		return ""
+	})
+	if err != nil || c.Provider != "sim" {
+		t.Fatal("local simulator", err)
 	}
 }

@@ -33,7 +33,7 @@ func TestRoutes(t *testing.T) {
 			if !strings.Contains(w.Header().Get("Content-Type"), tc.content) {
 				t.Fatal("content type", w.Header())
 			}
-			for _, k := range []string{"X-Request-ID", "Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options", "Referrer-Policy"} {
+			for _, k := range []string{"X-Request-ID", "Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options", "Referrer-Policy", "Permissions-Policy", "X-Frame-Options"} {
 				if w.Header().Get(k) == "" {
 					t.Fatal("missing", k)
 				}

@@ -378,3 +378,25 @@ func TestEmptyInstallationScopeIsValidResponse(t *testing.T) {
 		t.Fatal("empty scope must reach auth as no_installation", err)
 	}
 }
+
+func TestObserverCountsActualAttemptsWithFixedEndpointClasses(t *testing.T) {
+	for _, status := range []int{200, 304, 401, 429, 503, 0} {
+		c := testClient(func(*http.Request) (*http.Response, error) {
+			if status == 0 {
+				return nil, context.DeadlineExceeded
+			}
+			return response(status, []byte(`[]`)), nil
+		})
+		calls := 0
+		c.Observe(func(endpoint string, got int) {
+			calls++
+			if endpoint != "installations" || got != status {
+				t.Fatalf("observer: %q %d", endpoint, got)
+			}
+		})
+		_, _ = c.ListInstallations(t.Context(), provider.Conditional{})
+		if calls != 1 {
+			t.Fatal("attempt count", calls)
+		}
+	}
+}

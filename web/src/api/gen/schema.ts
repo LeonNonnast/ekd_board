@@ -365,7 +365,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        ErrorCode: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented";
+        ErrorCode: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "service_starting" | "api_rate_limited" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented";
         Error: {
             code: components["schemas"]["ErrorCode"];
             requestId: string;
@@ -783,7 +783,7 @@ export interface components {
             /** @enum {string} */
             state: "disabled" | "queued" | "running" | "paused" | "complete";
             /** @enum {string|null} */
-            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
+            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "service_starting" | "api_rate_limited" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
             monthsCompleted: number;
             monthsPending: number;
             estimatedRemainingSeconds: number | null;
@@ -798,7 +798,7 @@ export interface components {
             /** @enum {string} */
             state: "disabled" | "queued" | "running" | "paused" | "complete";
             /** @enum {string|null} */
-            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
+            reason: "key_invalid" | "key_expired" | "key_forbidden" | "no_installation" | "scope_revoked" | "service_starting" | "api_rate_limited" | "provider_rate_limited" | "provider_unavailable" | "login_rate_limited" | "session_expired" | "account_conflict" | "continuity_required" | "account_mismatch" | "invalid_request" | "tariff_overlap" | "csrf_rejected" | "not_found" | "internal_error" | "not_implemented" | null;
             completedRequests: number;
             remainingRequests: number | null;
             estimatedRemainingSeconds: number | null;
@@ -873,7 +873,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description provider_rate_limited or login_rate_limited; retryAfterSeconds from server budget. */
+        /** @description service_starting, api_rate_limited, provider_rate_limited or login_rate_limited; retryAfterSeconds from server budget. */
         RateLimited: {
             headers: {
                 "Cache-Control": components["headers"]["NoStore"];

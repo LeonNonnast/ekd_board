@@ -78,3 +78,8 @@ P7-T3-Implementierungsnachweis: [TASK-023](../docs/tasks/023-aufbewahren-oberfla
 
 
 P8-T1: [Mehr, Export und Kontolöschung](tasks/024-mehr-export-loeschen.md), [ADR-030](adr/030-export-und-kontoloeschung.md). Tenant-/vollscopegebundener ZIP-Export mit CSV DE/EN/Maschinenformat und fünf Minuten Gültigkeit, zweistufige Kontolöschung mit Job-/Consent-Fencing, vollständigem Online-Löschen und anonymen Audit-Ereignissen. Migration 8; keine neue Pflichtvariable oder Abhängigkeit. Tatsächliche Backupfrist, Review und G07 bleiben offen.
+
+
+## Betriebsreife (01.12.2026)
+
+[TASK-025](tasks/025-betriebsreife.md), [ADR-031](adr/031-betriebsreife-und-metriken.md): geschütztes `/metrics`, API-Limit/Recovery, `--migrate-only`, Restoreprobe und erweiterter Container-Smoke. Neues Pflichtsecret METRICS_TOKEN für Produktion/Staging; PROVIDER standardmäßig ekd, Produktion verweigert sim. APP_ENV=staging mit sim und eigener DB/Rolle im gemeinsamen Postgres vorbereitet, nicht provisioniert. Docker-Build nimmt nun auch eingebetteten KPI-Katalog und Schema auf. Keine zusätzliche Infrastruktur, Migration oder Dependency. Railway-/GitHub-/Backupretention-/G07-Nachweise bleiben separat; keine Railway-Variablen geändert.

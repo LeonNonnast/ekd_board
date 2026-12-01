@@ -1049,7 +1049,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     RateLimited:
-      description: provider_rate_limited or login_rate_limited; retryAfterSeconds from server budget.
+      description: service_starting, api_rate_limited, provider_rate_limited or login_rate_limited; retryAfterSeconds from server budget.
       headers: *id004
       content:
         application/json:
@@ -1085,6 +1085,8 @@ components:
       - key_forbidden
       - no_installation
       - scope_revoked
+      - service_starting
+      - api_rate_limited
       - provider_rate_limited
       - provider_unavailable
       - login_rate_limited

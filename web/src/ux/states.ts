@@ -8,6 +8,8 @@ export const states = {
   key_forbidden: { key: "auth.forbidden", action: "help" },
   no_installation: { key: "auth.noInstallation", action: "key" },
   scope_revoked: { key: "auth.revoked", action: "key" },
+  service_starting: { key: "auth.starting", action: "wait" },
+  api_rate_limited: { key: "auth.apiLimit", action: "wait" },
   provider_rate_limited: { key: "auth.providerLimit", action: "wait" },
   provider_unavailable: { key: "auth.unavailable", action: "retry" },
   login_rate_limited: { key: "auth.loginLimit", action: "wait" },

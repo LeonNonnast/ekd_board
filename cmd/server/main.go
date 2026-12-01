@@ -13,8 +13,10 @@ import (
 	"github.com/LeonNonnast/ekd_board/internal/migrations"
 	"github.com/LeonNonnast/ekd_board/internal/provider"
 	"github.com/LeonNonnast/ekd_board/internal/provider/ekd"
+	"github.com/LeonNonnast/ekd_board/internal/provider/sim"
 	"github.com/LeonNonnast/ekd_board/internal/syncconsent"
 	"github.com/LeonNonnast/ekd_board/internal/syncer"
+	"github.com/LeonNonnast/ekd_board/internal/telemetry"
 	"github.com/LeonNonnast/ekd_board/internal/webembed"
 	"log/slog"
 	"net/http"
@@ -25,8 +27,9 @@ import (
 )
 
 func run(logger *slog.Logger) error {
+	migrateOnly := len(os.Args) == 2 && os.Args[1] == "--migrate-only"
 	workerOnly := len(os.Args) == 2 && os.Args[1] == "--worker-only"
-	if len(os.Args) > 1 && !workerOnly {
+	if len(os.Args) > 1 && !workerOnly && !migrateOnly {
 		if os.Args[1] == "credentials" {
 			return runCredentials(os.Args[2:])
 		}
@@ -41,9 +44,18 @@ func run(logger *slog.Logger) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	metrics := telemetry.New(c.MetricsToken)
+	factory := func(key string) provider.Provider { return ekd.New(key).Observe(metrics.ObserveEKD) }
+	if c.Provider == "sim" {
+		simulator, e := sim.New(sim.Config{Profile: sim.AllDevices, Seed: 1, Now: time.Now().UTC()})
+		if e != nil {
+			return errors.New("simulator configuration failed")
+		}
+		factory = func(string) provider.Provider { return simulator }
+	}
 	var ready httpserver.Ready
 	var serverWorker *syncer.Service
-	var guards []func(http.Handler) http.Handler
+	guards := []func(http.Handler) http.Handler{metrics.MiddlewareRoute}
 	streams := live.New()
 	defer streams.Close()
 	if c.DatabaseURL != "" {
@@ -54,6 +66,10 @@ func run(logger *slog.Logger) error {
 			return errors.New("database startup failed; check connectivity and migration permissions")
 		}
 		defer func() { _ = database.Close() }()
+		metrics.Database(database)
+		if migrateOnly {
+			return nil
+		}
 		purgeCtx, purgeCancel := context.WithCancel(ctx)
 		purgeDone := make(chan struct{})
 		go func() {
@@ -80,7 +96,7 @@ func run(logger *slog.Logger) error {
 			if e != nil {
 				return errors.New("invalid auth secret")
 			}
-			sessions, e := auth.New(database, c.PublicBaseURL, secret, func(key string) provider.Provider { return ekd.New(key) }, c.TrustedProxyCIDRs...)
+			sessions, e := auth.New(database, c.PublicBaseURL, secret, factory, c.TrustedProxyCIDRs...)
 			clear(secret)
 			if e != nil {
 				return e
@@ -97,7 +113,7 @@ func run(logger *slog.Logger) error {
 					return e
 				}
 				sessions.ConfigureStoredCredentials(cipher)
-				worker, e := syncer.New(database, cipher, func(key string) provider.Provider { return ekd.New(key) })
+				worker, e := syncer.New(database, cipher, factory)
 				if e != nil {
 					return e
 				}
@@ -120,6 +136,9 @@ func run(logger *slog.Logger) error {
 			guards = append(guards, sessions.Middleware, streams.Middleware(sessions.LiveGrant))
 		}
 	}
+	if migrateOnly {
+		return errors.New("migration requires database configuration")
+	}
 	if workerOnly {
 		if c.DatabaseURL == "" || c.SessionSecret == "" || c.CredentialMasterKey == "" {
 			return errors.New("worker requires database and credential configuration")
@@ -127,7 +146,7 @@ func run(logger *slog.Logger) error {
 		<-ctx.Done()
 		return nil
 	}
-	server := newHTTPServer(":"+c.Port, httpserver.New(webembed.Files(), ready, logger, c.Environment == "production", guards...))
+	server := newHTTPServer(":"+c.Port, metrics.Middleware(httpserver.New(webembed.Files(), ready, logger, (c.Environment == "production" || c.Environment == "staging"), guards...)))
 
 	result := make(chan error, 1)
 	go func() { result <- server.ListenAndServe() }()

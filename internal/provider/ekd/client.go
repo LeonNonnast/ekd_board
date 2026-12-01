@@ -22,9 +22,10 @@ const maxBody = 8 << 20
 const BatteryPositiveDischarges = true
 
 type Client struct {
-	key  string
-	http *http.Client
-	now  func() time.Time
+	key     string
+	http    *http.Client
+	now     func() time.Time
+	observe func(string, int)
 }
 
 func (Client) String() string   { return "ekd.Client{redacted}" }
@@ -41,9 +42,29 @@ func New(key string) *Client {
 	return &Client{key: key, http: &http.Client{Transport: transport, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, now: time.Now}
 }
 
+// Observe installs a process-owned observer before the client is used.
+func (c *Client) Observe(fn func(string, int)) *Client { c.observe = fn; return c }
+
 var _ provider.Provider = (*Client)(nil)
 
 func (c *Client) get(ctx context.Context, path string, query url.Values, cond provider.Conditional) ([]byte, provider.Meta, error) {
+	status := 0
+	defer func() {
+		if c.observe != nil {
+			endpoint := "totals"
+			switch {
+			case path == "/customer/installation":
+				endpoint = "installations"
+			case path == "/customer/apiAccess":
+				endpoint = "key"
+			case strings.Contains(path, "/now/"):
+				endpoint = "now"
+			case strings.Contains(path, "/history/"):
+				endpoint = "history"
+			}
+			c.observe(endpoint, status)
+		}
+	}()
 	meta := provider.Meta{FetchedAt: c.now().UTC()}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+path+"?"+query.Encode(), nil)
 	if err != nil {
@@ -58,6 +79,7 @@ func (c *Client) get(ctx context.Context, path string, query url.Values, cond pr
 	if err != nil {
 		return nil, meta, &provider.Error{Class: provider.Unavailable, Canceled: errors.Is(err, context.Canceled), Deadline: errors.Is(err, context.DeadlineExceeded)}
 	}
+	status = resp.StatusCode
 	defer func() { _ = resp.Body.Close() }()
 	meta.ETag = resp.Header.Get("ETag")
 	if resp.StatusCode == http.StatusNotModified {

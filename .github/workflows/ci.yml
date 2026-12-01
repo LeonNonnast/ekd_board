@@ -33,6 +33,7 @@ jobs:
       - run: make format-check vet lint test vuln
       - run: cd web && npm audit --audit-level=high
       - run: python3 scripts/licenses.py && git diff --exit-code -- docs/licenses
+      - run: bash scripts/restore-test.sh
       - run: make build
       - run: cd web && npx playwright install --with-deps chromium && npm run test:e2e
       - run: docker build -t energy-dashboard:p1 .

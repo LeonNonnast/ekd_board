@@ -93,3 +93,6 @@ P7-T3-Implementierungsnachweis: [TASK-023](docs/tasks/023-aufbewahren-oberflaech
 
 
 P8-T1: [Mehr, Export und Kontolöschung](docs/tasks/024-mehr-export-loeschen.md), [ADR-030](docs/adr/030-export-und-kontoloeschung.md). Tenant-/vollscopegebundener ZIP-Export mit CSV DE/EN/Maschinenformat und fünf Minuten Gültigkeit, zweistufige Kontolöschung mit Job-/Consent-Fencing, vollständigem Online-Löschen und anonymen Audit-Ereignissen. Migration 8; keine neue Pflichtvariable oder Abhängigkeit. Tatsächliche Backupfrist, Review und G07 bleiben offen.
+
+
+Betriebsreife: [TASK-025](docs/tasks/025-betriebsreife.md), [ADR-031](docs/adr/031-betriebsreife-und-metriken.md). `/metrics` mit neuem Pflichtsecret METRICS_TOKEN in Produktion/Staging, globaler API-Schutz und Recovery, PROVIDER=sim außerhalb Produktion, --migrate-only und disposable Restore-/Container-Proben. Keine neue Migration/Dependency oder Railway-Änderung. Erststart-Login 429 service_starting statt EKD-Zuschreibung. Reale Retention/Staging/G07 separat.

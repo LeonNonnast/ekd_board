@@ -26,6 +26,7 @@ make api-tools                 # gesperrte API-Entwicklungswerkzeuge
 make openapi-lint generate-check # Spec/Invarianten und bytegleiche Go-/TS-Generierung
 make web-check                 # QR-Prüfung, npm ci, typecheck, lint, lint:i18n, Vitest, Build
 make format-check vet lint test vuln
+bash scripts/restore-test.sh    # Dump/Restore in frischer disposable PostgreSQL-18-DB
 make postgres-test             # echte disposable PostgreSQL-18-DB, Race-Test
 python3 scripts/licenses.py    # Lizenzen/Notices aktualisieren
 make build
@@ -106,3 +107,5 @@ P7-T3-Implementierungsnachweis: [TASK-023](docs/tasks/023-aufbewahren-oberflaech
 
 
 P8-T1: [Mehr, Export und Kontolöschung](docs/tasks/024-mehr-export-loeschen.md), [ADR-030](docs/adr/030-export-und-kontoloeschung.md). Tenant-/vollscopegebundener ZIP-Export mit CSV DE/EN/Maschinenformat und fünf Minuten Gültigkeit, zweistufige Kontolöschung mit Job-/Consent-Fencing, vollständigem Online-Löschen und anonymen Audit-Ereignissen. Migration 8; keine neue Pflichtvariable oder Abhängigkeit. Tatsächliche Backupfrist, Review und G07 bleiben offen.
+
+Betriebsreife: [TASK-025](docs/tasks/025-betriebsreife.md), [ADR-031](docs/adr/031-betriebsreife-und-metriken.md). `/metrics` verlangt METRICS_TOKEN (neu erforderlich in Produktion/Staging); PROVIDER=sim ausschließlich außerhalb Produktion. `server --migrate-only` startet keine Worker/Providerzugriffe. Staging-/Restore-/Rotationsabläufe und unbelegte Backupfristen in [operations.md](docs/operations.md).

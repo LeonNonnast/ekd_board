@@ -493,7 +493,7 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if time.Now().Before(recovery) {
-		writeFailure(w, 429, "provider_rate_limited", recovery)
+		writeFailure(w, 429, "service_starting", recovery)
 		return
 	}
 	verifier := s.verifier(key)

@@ -4,6 +4,13 @@ live_file: "unresolved: Hippocampus nicht verbunden; Live-Datensatz noch anzuleg
 
 # Changelog
 
+## 01.12.2026 – P8-T2 Betriebsreife
+
+- Container-Smoke verwendet `grep` statt `rg`; keine Ripgrep-Abhängigkeit auf Host oder CI-Runner.
+- Geschützte Prometheus-Metriken ohne private Labels; METRICS_TOKEN neu verpflichtend in Produktion/Staging. API-Limit, Größenlimit und Panic-Recovery mit Request-ID.
+- Simulator-Staging per PROVIDER=sim, produktive Sperre des Simulators; Migrations-CLI, PostgreSQL-18-Restoreprobe und Login-/SSE-/Metrik-Container-Smoke. Docker baut eingebetteten KPI-Katalog samt Schema mit.
+- Erststartschutz erhält eigenen Fehlercode service_starting und DE/EN-Countdown; Contract/Generat aktualisiert. Betrieb/Retention/Rotation/Rollback dokumentiert, tatsächliche Railway-Nachweise bleiben offen.
+
 ## 01.12.2026 – P8-T1 Mehr, Export und Löschen
 
 - „Meine Daten“ unter Mehr mit ZIP-Vorbereitung, kurz gültigem Download und zweistufiger Kontolöschung; DE/EN, mobile Bottom-Sheets und Abschlussmeldung.

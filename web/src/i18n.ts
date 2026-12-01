@@ -488,6 +488,10 @@ export const messages = {
       noInstallation:
         "Mit diesem Schlüssel ist keine Anlage verknüpft. Ist es der Schlüssel aus Ihrem eigenen App-Konto?",
       revoked: "Diese Anlage ist mit Ihrem Schlüssel nicht mehr sichtbar.",
+      starting:
+        "Der Dienst startet gerade. Bitte in {minutes} Minuten erneut versuchen.",
+      apiLimit:
+        "Der Dienst erhält gerade viele Anfragen. Bitte kurz warten.",
       providerLimit:
         "EKD begrenzt die Abfragen. Nächster Versuch in etwa {minutes} Minuten.",
       loginLimit:
@@ -1086,6 +1090,10 @@ export const messages = {
       noInstallation:
         "No system is linked to this key. Is it the key from your own app account?",
       revoked: "This system is no longer visible with your key.",
+      starting:
+        "The service is starting. Please try again in {minutes} minutes.",
+      apiLimit:
+        "The service is receiving many requests. Please wait a moment.",
       providerLimit:
         "EKD limits requests. Next attempt in about {minutes} minutes.",
       loginLimit:

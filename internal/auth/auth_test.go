@@ -791,3 +791,15 @@ func TestLoginDeadlinePreservesPreviousSession(t *testing.T) {
 		})
 	}
 }
+
+func TestLoginRecoveryIsServiceStarting(t *testing.T) {
+	h := setup(t)
+	if _, err := h.db.Exec("UPDATE provider_budget_guard SET recovery_until=now()+interval '10 minutes'"); err != nil {
+		t.Fatal(err)
+	}
+	w := h.request("POST", "/v1/auth/login", `{"apiKey":"`+testKey("first")+`"}`, nil)
+	mustStatus(t, w, 429, "service_starting")
+	if w.Header().Get("Retry-After") == "" || h.calls.Load() != 0 {
+		t.Fatal("recovery must provide retry and never call EKD")
+	}
+}

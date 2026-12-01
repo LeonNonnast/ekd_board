@@ -34,3 +34,6 @@ Genau eine Replik; Neustart verlangt Neuanmeldung trotz DB-Sitzung. DB-Ausfall, 
 ## P4-T1-Anschluss
 
 [ADR-019](019-live-sse-koordinator.md) konkretisiert den langlebigen SSE-Pfad außerhalb des endlichen Antwortpuffers: eigene Prüfung/Fencing je Event, gebündelte Scope-Revalidierung je Sitzung, RAM-Cache-Invalidierung und unmittelbare Widerrufssignale. Review-Nachbesserung: SSE-Schreibdeadline auf 100 ms je Event verkürzt; die globale Ausgabesperre bleibt gemäß dokumentierter Alternative in ADR-019 bestehen. Endliche Handler behalten ihre 25-s-Frist und abschließende Ausgabeprüfung.
+
+
+Änderung 01.12.2026 gemäß [ADR-031](031-betriebsreife-und-metriken.md): Login während `provider_budget_guard.recovery_until` liefert 429 `service_starting` statt `provider_rate_limited`, mit Retry-After und DE/EN-Countdown. Es handelt sich um den eigenen Erststartschutz, nicht um eine EKD-Antwort. Globaler API-Schutz liefert `api_rate_limited`. Fehlervertrag siehe TRD-004 §8.1.

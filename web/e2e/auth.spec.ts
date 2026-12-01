@@ -251,3 +251,24 @@ test('login error and expanded support details pass axe in light and dark', asyn
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations.filter(item => item.impact === 'critical' || item.impact === 'serious')).toEqual([]);
 });
+
+test('service recovery has its own DE/EN message and countdown', async ({ page }, testInfo) => {
+  await open(page);
+  await page.route('**/v1/auth/login', route => route.fulfill({
+    status: 429, contentType: 'application/json', headers: { 'Retry-After': '180' },
+    body: JSON.stringify({ code: 'service_starting', requestId: 'synthetic-recovery', retryAfterSeconds: 180 }),
+  }));
+  await submit(page);
+  await expect(page.getByRole('alert')).toContainText('Der Dienst startet gerade. Bitte in 3 Minuten erneut versuchen.');
+  await expect(page.getByRole('alert')).not.toContainText('EKD');
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`recovery-${width}.png`), fullPage: true });
+  }
+  await page.locator('#language').selectOption('en');
+  await expect(page.getByRole('alert')).toContainText('The service is starting. Please try again in 3 minutes.');
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
+  await page.locator('#language').selectOption('de');
+  await expect(page.getByRole('button', { name: 'Anmelden', exact: true })).toBeDisabled();
+});

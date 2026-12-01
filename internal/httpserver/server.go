@@ -44,6 +44,7 @@ func New(files fs.FS, ready Ready, logger *slog.Logger, production bool, guards 
 			logger.Info("request", "request_id", requestID, "method", req.Method, "duration_ms", time.Since(start).Milliseconds())
 		})
 	})
+	r.Use(protection(logger))
 	for _, guard := range guards {
 		r.Use(guard)
 	}

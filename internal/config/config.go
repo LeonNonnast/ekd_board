@@ -10,6 +10,7 @@ import (
 )
 
 type Config struct {
+	MetricsToken, Provider                                                            string
 	CredentialMasterKeyVersion                                                        int
 	TrustedProxyCIDRs                                                                 []netip.Prefix
 	Environment, Port, DatabaseURL, SessionSecret, CredentialMasterKey, PublicBaseURL string
@@ -18,6 +19,17 @@ type Config struct {
 // Load never includes configuration values in errors: these may contain secrets.
 func Load(get func(string) string) (Config, error) {
 	c := Config{Environment: get("APP_ENV"), Port: get("PORT"), DatabaseURL: get("DATABASE_URL"), SessionSecret: get("SESSION_SECRET"), CredentialMasterKey: get("CREDENTIAL_MASTER_KEY"), PublicBaseURL: get("PUBLIC_BASE_URL")}
+	c.MetricsToken = get("METRICS_TOKEN")
+	c.Provider = get("PROVIDER")
+	if c.Provider == "" {
+		c.Provider = "ekd"
+	}
+	if c.Provider != "ekd" && c.Provider != "sim" {
+		return c, errors.New("PROVIDER must be ekd or sim")
+	}
+	if c.Environment == "production" && c.Provider != "ekd" {
+		return c, errors.New("production requires PROVIDER=ekd")
+	}
 	c.CredentialMasterKeyVersion = 1
 	if raw := get("CREDENTIAL_MASTER_KEY_VERSION"); raw != "" {
 		n, e := strconv.Atoi(raw)
@@ -38,8 +50,8 @@ func Load(get func(string) string) (Config, error) {
 	if c.Environment == "" {
 		c.Environment = "development"
 	}
-	if c.Environment != "development" && c.Environment != "test" && c.Environment != "production" {
-		return c, errors.New("APP_ENV must be development, test or production")
+	if c.Environment != "development" && c.Environment != "test" && c.Environment != "staging" && c.Environment != "production" {
+		return c, errors.New("APP_ENV must be development, test, staging or production")
 	}
 	if c.Port == "" {
 		c.Port = "8080"
@@ -48,19 +60,19 @@ func Load(get func(string) string) (Config, error) {
 	if err != nil || p < 1 || p > 65535 {
 		return c, errors.New("PORT must be 1..65535")
 	}
-	if c.Environment == "production" && (c.DatabaseURL == "" || c.SessionSecret == "" || c.CredentialMasterKey == "" || c.PublicBaseURL == "") {
-		return c, errors.New("production requires DATABASE_URL, SESSION_SECRET, CREDENTIAL_MASTER_KEY and PUBLIC_BASE_URL")
+	if (c.Environment == "production" || c.Environment == "staging") && (c.DatabaseURL == "" || c.SessionSecret == "" || c.CredentialMasterKey == "" || c.PublicBaseURL == "" || c.MetricsToken == "") {
+		return c, errors.New("production/staging requires DATABASE_URL, SESSION_SECRET, CREDENTIAL_MASTER_KEY, PUBLIC_BASE_URL and METRICS_TOKEN")
 	}
 	if c.DatabaseURL != "" {
 		u, e := url.Parse(c.DatabaseURL)
 		if e != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") || u.Host == "" {
 			return c, errors.New("DATABASE_URL must be a PostgreSQL URL")
 		}
-		if c.Environment == "production" && u.Query().Get("sslmode") != "require" && u.Query().Get("sslmode") != "verify-full" {
+		if (c.Environment == "production" || c.Environment == "staging") && u.Query().Get("sslmode") != "require" && u.Query().Get("sslmode") != "verify-full" {
 			return c, errors.New("production DATABASE_URL requires TLS")
 		}
 	}
-	for _, s := range []string{c.SessionSecret, c.CredentialMasterKey} {
+	for _, s := range []string{c.SessionSecret, c.CredentialMasterKey, c.MetricsToken} {
 		if s != "" {
 			b, e := base64.StdEncoding.DecodeString(s)
 			if e != nil || len(b) != 32 {
@@ -72,7 +84,7 @@ func Load(get func(string) string) (Config, error) {
 		c.PublicBaseURL = "http://localhost:" + c.Port
 	}
 	u, err := url.Parse(c.PublicBaseURL)
-	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") || (u.Scheme != "http" && u.Scheme != "https") || (c.Environment == "production" && u.Scheme != "https") {
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") || (u.Scheme != "http" && u.Scheme != "https") || ((c.Environment == "production" || c.Environment == "staging") && u.Scheme != "https") {
 		return c, errors.New("PUBLIC_BASE_URL must be an origin (HTTPS in production)")
 	}
 	return c, nil

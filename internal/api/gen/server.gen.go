@@ -109,6 +109,7 @@ func (e ConclusionKey) Valid() bool {
 const (
 	ErrorCodeAccountConflict     ErrorCode = "account_conflict"
 	ErrorCodeAccountMismatch     ErrorCode = "account_mismatch"
+	ErrorCodeApiRateLimited      ErrorCode = "api_rate_limited"
 	ErrorCodeContinuityRequired  ErrorCode = "continuity_required"
 	ErrorCodeCsrfRejected        ErrorCode = "csrf_rejected"
 	ErrorCodeInternalError       ErrorCode = "internal_error"
@@ -123,6 +124,7 @@ const (
 	ErrorCodeProviderRateLimited ErrorCode = "provider_rate_limited"
 	ErrorCodeProviderUnavailable ErrorCode = "provider_unavailable"
 	ErrorCodeScopeRevoked        ErrorCode = "scope_revoked"
+	ErrorCodeServiceStarting     ErrorCode = "service_starting"
 	ErrorCodeSessionExpired      ErrorCode = "session_expired"
 	ErrorCodeTariffOverlap       ErrorCode = "tariff_overlap"
 )
@@ -133,6 +135,8 @@ func (e ErrorCode) Valid() bool {
 	case ErrorCodeAccountConflict:
 		return true
 	case ErrorCodeAccountMismatch:
+		return true
+	case ErrorCodeApiRateLimited:
 		return true
 	case ErrorCodeContinuityRequired:
 		return true
@@ -161,6 +165,8 @@ func (e ErrorCode) Valid() bool {
 	case ErrorCodeProviderUnavailable:
 		return true
 	case ErrorCodeScopeRevoked:
+		return true
+	case ErrorCodeServiceStarting:
 		return true
 	case ErrorCodeSessionExpired:
 		return true
@@ -322,6 +328,7 @@ func (e HeartbeatEventType) Valid() bool {
 const (
 	InstallationSyncStatusReasonAccountConflict     InstallationSyncStatusReason = "account_conflict"
 	InstallationSyncStatusReasonAccountMismatch     InstallationSyncStatusReason = "account_mismatch"
+	InstallationSyncStatusReasonApiRateLimited      InstallationSyncStatusReason = "api_rate_limited"
 	InstallationSyncStatusReasonContinuityRequired  InstallationSyncStatusReason = "continuity_required"
 	InstallationSyncStatusReasonCsrfRejected        InstallationSyncStatusReason = "csrf_rejected"
 	InstallationSyncStatusReasonInternalError       InstallationSyncStatusReason = "internal_error"
@@ -336,6 +343,7 @@ const (
 	InstallationSyncStatusReasonProviderRateLimited InstallationSyncStatusReason = "provider_rate_limited"
 	InstallationSyncStatusReasonProviderUnavailable InstallationSyncStatusReason = "provider_unavailable"
 	InstallationSyncStatusReasonScopeRevoked        InstallationSyncStatusReason = "scope_revoked"
+	InstallationSyncStatusReasonServiceStarting     InstallationSyncStatusReason = "service_starting"
 	InstallationSyncStatusReasonSessionExpired      InstallationSyncStatusReason = "session_expired"
 	InstallationSyncStatusReasonTariffOverlap       InstallationSyncStatusReason = "tariff_overlap"
 )
@@ -346,6 +354,8 @@ func (e InstallationSyncStatusReason) Valid() bool {
 	case InstallationSyncStatusReasonAccountConflict:
 		return true
 	case InstallationSyncStatusReasonAccountMismatch:
+		return true
+	case InstallationSyncStatusReasonApiRateLimited:
 		return true
 	case InstallationSyncStatusReasonContinuityRequired:
 		return true
@@ -374,6 +384,8 @@ func (e InstallationSyncStatusReason) Valid() bool {
 	case InstallationSyncStatusReasonProviderUnavailable:
 		return true
 	case InstallationSyncStatusReasonScopeRevoked:
+		return true
+	case InstallationSyncStatusReasonServiceStarting:
 		return true
 	case InstallationSyncStatusReasonSessionExpired:
 		return true
@@ -757,6 +769,7 @@ func (e StatusEventType) Valid() bool {
 const (
 	SyncStatusReasonAccountConflict     SyncStatusReason = "account_conflict"
 	SyncStatusReasonAccountMismatch     SyncStatusReason = "account_mismatch"
+	SyncStatusReasonApiRateLimited      SyncStatusReason = "api_rate_limited"
 	SyncStatusReasonContinuityRequired  SyncStatusReason = "continuity_required"
 	SyncStatusReasonCsrfRejected        SyncStatusReason = "csrf_rejected"
 	SyncStatusReasonInternalError       SyncStatusReason = "internal_error"
@@ -771,6 +784,7 @@ const (
 	SyncStatusReasonProviderRateLimited SyncStatusReason = "provider_rate_limited"
 	SyncStatusReasonProviderUnavailable SyncStatusReason = "provider_unavailable"
 	SyncStatusReasonScopeRevoked        SyncStatusReason = "scope_revoked"
+	SyncStatusReasonServiceStarting     SyncStatusReason = "service_starting"
 	SyncStatusReasonSessionExpired      SyncStatusReason = "session_expired"
 	SyncStatusReasonTariffOverlap       SyncStatusReason = "tariff_overlap"
 )
@@ -781,6 +795,8 @@ func (e SyncStatusReason) Valid() bool {
 	case SyncStatusReasonAccountConflict:
 		return true
 	case SyncStatusReasonAccountMismatch:
+		return true
+	case SyncStatusReasonApiRateLimited:
 		return true
 	case SyncStatusReasonContinuityRequired:
 		return true
@@ -809,6 +825,8 @@ func (e SyncStatusReason) Valid() bool {
 	case SyncStatusReasonProviderUnavailable:
 		return true
 	case SyncStatusReasonScopeRevoked:
+		return true
+	case SyncStatusReasonServiceStarting:
 		return true
 	case SyncStatusReasonSessionExpired:
 		return true

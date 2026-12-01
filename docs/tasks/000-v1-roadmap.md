@@ -615,3 +615,5 @@ P7-T2-Implementierungsnachweis R05/D06/U38/U39/U62: [TASK-022](022-sync-importwo
 
 
 P7-T3-Implementierungsnachweis: [TASK-023](../../docs/tasks/023-aufbewahren-oberflaeche.md), [ADR-029](../../docs/adr/029-aufbewahren-oberflaeche.md). Kontogebundenes Angebot ab zweiter Anmeldung und 90-Tage-Ablehnung, S11 mit versionierten Angaben, Monatsfortschritt/Widerruf, Logout-Hinweis und bestätigter Keywechsel samt Ablaufband. Bedarfsgebundene Sync-Beobachtungen (O01@1, Kernel 3) und längere Batterie-Rückblicke. Keine Migration, Abhängigkeit oder neue Pflichtvariable; Review/G07 und externe 1.0.0-Blocker bleiben offen.
+
+P8-T2 lokal implementiert: [TASK-025](025-betriebsreife.md), [ADR-031](../adr/031-betriebsreife-und-metriken.md). Geschützte Metriken, API-Schutz/Recovery, Migrations-CLI, disposable Restore-/Simulator-Containerprobe und getrenntes Staging-Konzept. Neues Pflichtsecret METRICS_TOKEN für Produktion/Staging; kein Deployment/Variablenwechsel. Reale Retention/Staging/G07 separat.
